@@ -276,18 +276,7 @@ const LVGLWidgetFlagsProperty = observer(
         declare context: React.ContextType<typeof ProjectContext>;
 
         render() {
-            // Guard: If objects array is empty or first object is SGL widget, return null immediately.
-            // This prevents accessing getLvglFlagCodes which requires lvglVersion (not available in SGL).
             if (this.props.objects.length === 0) {
-                return null;
-            }
-            try {
-                const project = ProjectEditor.getProject(this.props.objects[0]);
-                if (project && project.projectTypeTraits && project.projectTypeTraits.isZX) {
-                    return null;
-                }
-            } catch (e) {
-                // If even getting project fails, return null to be safe
                 return null;
             }
 
@@ -440,16 +429,7 @@ const LVGLWidgetStatesProperty = observer(
         declare context: React.ContextType<typeof ProjectContext>;
 
         render() {
-            // Guard: return null for empty objects or SGL projects
             if (this.props.objects.length === 0) {
-                return null;
-            }
-            try {
-                const project = ProjectEditor.getProject(this.props.objects[0]);
-                if (project && project.projectTypeTraits && project.projectTypeTraits.isZX) {
-                    return null;
-                }
-            } catch (e) {
                 return null;
             }
 
@@ -678,9 +658,7 @@ export class LVGLWidget extends Widget {
                 propertyGridGroup: generalGroup,
                 computed: true,
                 formText: `This identifier will be used in the generated source code in the "Objects" struct. It is different from the "Name" above because in the source code we are following "lowercase with underscore" naming convention.`,
-                disabled: (object: LVGLWidget) => object.codeIdentifier == undefined,
-                hideInPropertyGrid: (object: LVGLWidget) =>
-                    ProjectEditor.getProject(object).projectTypeTraits.isZX
+                disabled: (object: LVGLWidget) => object.codeIdentifier == undefined
             },
             {
                 name: "left",
@@ -792,15 +770,11 @@ export class LVGLWidget extends Widget {
             ...makeLvglExpressionProperty("hiddenFlag", "boolean", "input", ["literal", "expression"], {
                 displayName: _("lvgl.widget.hidden", "Hidden"),
                 propertyGridGroup: flagsGroup,
-                hideInPropertyGrid: (widget: LVGLWidget) =>
-                    ProjectEditor.getProject(widget).projectTypeTraits.isZX,
                 disabled: (widget: LVGLWidget) => !flagEnabledInWidget(widget, "HIDDEN")
             }),
             ...makeLvglExpressionProperty("clickableFlag", "boolean", "input", ["literal", "expression"], {
                 displayName: _("lvgl.widget.clickable", "Clickable"),
                 propertyGridGroup: flagsGroup,
-                hideInPropertyGrid: (widget: LVGLWidget) =>
-                    ProjectEditor.getProject(widget).projectTypeTraits.isZX,
                 disabled: (widget: LVGLWidget) => !flagEnabledInWidget(widget, "CLICKABLE")
             }),
             {
@@ -809,9 +783,7 @@ export class LVGLWidget extends Widget {
                 propertyGridGroup: flagsGroup,
                 propertyGridRowComponent: LVGLWidgetFlagsProperty,
                 enumerable: false,
-                hideInDocumentation: "all",
-                hideInPropertyGrid: (widget: LVGLWidget) =>
-                    ProjectEditor.getProject(widget).projectTypeTraits.isZX
+                hideInDocumentation: "all"
             },
             {
                 name: "flagScrollbarMode",
@@ -942,9 +914,7 @@ export class LVGLWidget extends Widget {
                 type: PropertyType.String,
                 propertyGridGroup: statesGroup,
                 propertyGridRowComponent: LVGLWidgetStatesProperty,
-                enumerable: false,
-                hideInPropertyGrid: (widget: LVGLWidget) =>
-                    ProjectEditor.getProject(widget).projectTypeTraits.isZX
+                enumerable: false
             },
             {
                 name: "useStyle",
@@ -960,8 +930,6 @@ export class LVGLWidget extends Widget {
                 inputPlaceholder: (widget: LVGLWidget) => {
                     return ProjectEditor.getProject(widget).lvglStyles.defaultStyles[widget.type] ?? undefined;
                 },
-                hideInPropertyGrid: (widget: LVGLWidget) =>
-                    ProjectEditor.getProject(widget).projectTypeTraits.isZX,
                 propertyMenu: (props: PropertyProps): Electron.MenuItem[] => {
                     let menuItems: Electron.MenuItem[] = [];
 
@@ -1090,9 +1058,7 @@ export class LVGLWidget extends Widget {
                 propertyGridGroup: styleGroup,
                 propertyGridCollapsable: true,
                 propertyGridRowComponent: LVGLStylesDefinitionProperty,
-                enumerable: false,
-                hideInPropertyGrid: (widget: LVGLWidget) =>
-                    ProjectEditor.getProject(widget).projectTypeTraits.isZX
+                enumerable: false
             },
             {
                 name: "group",
@@ -1100,7 +1066,6 @@ export class LVGLWidget extends Widget {
                 referencedObjectCollectionPath: "lvglGroups/groups",
                 propertyGridGroup: generalGroup,
                 hideInPropertyGrid: (widget: LVGLWidget) =>
-                    ProjectEditor.getProject(widget).projectTypeTraits.isZX ||
                     (ProjectEditor.getProject(widget).lvglGroups.groups.length == 0 && !widget.group) ||
                     widget instanceof LVGLScreenWidget
             },
@@ -1108,9 +1073,7 @@ export class LVGLWidget extends Widget {
                 name: "groupIndex",
                 type: PropertyType.Number,
                 propertyGridGroup: generalGroup,
-                hideInPropertyGrid: (widget: LVGLWidget) =>
-                    ProjectEditor.getProject(widget).projectTypeTraits.isZX ||
-                    !widget.group
+                hideInPropertyGrid: (widget: LVGLWidget) => !widget.group
             }
         ],
 

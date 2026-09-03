@@ -1467,33 +1467,6 @@ function getProjectClassInfo() {
                     }
                 }
 
-                if (
-                    projectJs.settings.general.projectType == ProjectType.ZX
-                ) {
-                    // SGL 项目：去掉 LVGL/Dashboard 风格的字段，
-                    // 确保 zxStyles 一定存在。
-                    delete projectJs.styles;
-                    delete projectJs.texts;
-                    delete projectJs.lvglStyles;
-                    delete projectJs.lvglGroups;
-
-                    if (!projectJs.zxStyles) {
-                        projectJs.zxStyles = {};
-                    }
-                    if (!projectJs.zxStyles.styles) {
-                        projectJs.zxStyles.styles = [];
-                    }
-                    if (!projectJs.zxStyles.defaultStyles) {
-                        projectJs.zxStyles.defaultStyles = {};
-                    }
-
-                    if (projectJs.themesVersion == undefined) {
-                        projectJs.themesVersion = 1;
-                        projectJs.themes = [{ name: "Default" }];
-                        projectJs.colors = [];
-                    }
-                }
-
                 if (projectJs.data) {
                     projectJs.globalVariables = projectJs.data;
                     delete projectJs.data;
@@ -1747,39 +1720,14 @@ function getProjectClassInfo() {
                             projectFeature.key == "extensionDefinitions" ||
                             projectFeature.key == "scpi" ||
                             projectFeature.key == "instrumentCommands" ||
-                            projectFeature.key == "shortcuts" ||
-                            projectFeature.key == "zxStyles"
-                        ) {
-                            return true;
-                        }
-                    } else if (
-                        project.settings.general.projectType == ProjectType.ZX
-                    ) {
-                        if (
-                            projectFeature.key == "fonts" ||
-                            projectFeature.key == "bitmaps" ||
-                            projectFeature.key == "zxStyles"
-                        ) {
-                            return true;
-                        }
-                        if (
-                            projectFeature.key == "styles" ||
-                            projectFeature.key == "texts" ||
-                            projectFeature.key == "micropython" ||
-                            projectFeature.key == "extensionDefinitions" ||
-                            projectFeature.key == "scpi" ||
-                            projectFeature.key == "instrumentCommands" ||
-                            projectFeature.key == "shortcuts" ||
-                            projectFeature.key == "lvglStyles" ||
-                            projectFeature.key == "lvglGroups"
+                            projectFeature.key == "shortcuts"
                         ) {
                             return true;
                         }
                     } else {
                         if (
                             projectFeature.key == "lvglStyles" ||
-                            projectFeature.key == "lvglGroups" ||
-                            projectFeature.key == "zxStyles"
+                            projectFeature.key == "lvglGroups"
                         ) {
                             return true;
                         }
@@ -2157,15 +2105,6 @@ export class Project extends EezObject {
             LayoutModels.STYLES_TAB,
             FlexLayout.DockLocation.RIGHT,
             this.styles != undefined || this.lvglStyles != undefined
-        );
-
-        // SGL 项目自己的样式标签
-        enableTabOnBorder(
-            this._store.layoutModels.rootEditor,
-            LayoutModels.ZX_STYLES_TAB_ID,
-            LayoutModels.ZX_STYLES_TAB,
-            FlexLayout.DockLocation.RIGHT,
-            false
         );
 
         enableTabOnBorder(

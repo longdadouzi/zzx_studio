@@ -92,8 +92,7 @@ export const enum ProjectType {
     DASHBOARD = "dashboard",
     LVGL = "lvgl",
     IEXT = "iext",
-    EEZ_GUI_LITE = "eez-gui-lite",
-    ZX = "zx"
+    EEZ_GUI_LITE = "eez-gui-lite"
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -361,8 +360,6 @@ export interface ClassInfo {
 
     componentPaletteGroupName?: string;
     componentPaletteLabel?: string;
-    /** SGL 控件支持的全局样式属性名列表，用于样式属性面板按控件类型过滤 */
-    zxSupportedStyleProperties?: string[];
     enabledInComponentPalette?: (
         projectType: ProjectType,
         projectStore?: ProjectStore

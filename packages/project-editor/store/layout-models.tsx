@@ -50,7 +50,6 @@ export class LayoutModels extends AbstractLayoutModels {
     static TEXTS_STATISTICS_TAB_ID = "TEXTS_STATISTICS";
 
     static STYLES_TAB_ID = "styles";
-    static ZX_STYLES_TAB_ID = "zx-styles";
     static FONTS_TAB_ID = "fonts";
     static BITMAPS_TAB_ID = "bitmaps";
     static THEMES_TAB_ID = "themes";
@@ -98,15 +97,6 @@ export class LayoutModels extends AbstractLayoutModels {
         name: _("lvgl.styles"),
         id: LayoutModels.STYLES_TAB_ID,
         component: "styles",
-        icon: "material:format_color_fill"
-    };
-
-    static ZX_STYLES_TAB: FlexLayout.IJsonTabNode = {
-        type: "tab",
-        enableClose: false,
-        name: _("zx.styles", "zX Styles"),
-        id: LayoutModels.ZX_STYLES_TAB_ID,
-        component: "zx-styles",
         icon: "material:format_color_fill"
     };
 
@@ -237,7 +227,6 @@ export class LayoutModels extends AbstractLayoutModels {
 
     styles: FlexLayout.Model;
     lvglStyles: FlexLayout.Model;
-    zxStyles: FlexLayout.Model;
     bitmaps: FlexLayout.Model;
     fonts: FlexLayout.Model;
     themes: FlexLayout.Model;
@@ -279,7 +268,6 @@ export class LayoutModels extends AbstractLayoutModels {
             size: 240,
             children: [
                 LayoutModels.STYLES_TAB,
-                LayoutModels.ZX_STYLES_TAB,
                 LayoutModels.FONTS_TAB,
                 LayoutModels.BITMAPS_TAB,
                 LayoutModels.THEMES_TAB,
@@ -993,58 +981,6 @@ export class LayoutModels extends AbstractLayoutModels {
                 },
                 get: () => this.lvglStyles,
                 set: action(model => (this.lvglStyles = model))
-            },
-            {
-                name: "zxStyles",
-                version: 1,
-                json: {
-                    global: LayoutModels.GLOBAL_OPTIONS,
-                    borders: [],
-                    layout: {
-                        type: "row",
-                        children: [
-                            {
-                                type: "row",
-                                children: [
-                                    {
-                                        type: "tabset",
-                                        enableTabStrip: false,
-                                        enableDrag: false,
-                                        enableDrop: false,
-                                        enableClose: false,
-                                        weight: 75,
-                                        children: [
-                                            {
-                                                type: "tab",
-                                                enableClose: false,
-                                                name: "SGL Styles",
-                                                component: "styles"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        type: "tabset",
-                                        enableTabStrip: false,
-                                        enableDrag: false,
-                                        enableDrop: false,
-                                        enableClose: false,
-                                        weight: 25,
-                                        children: [
-                                            {
-                                                type: "tab",
-                                                enableClose: false,
-                                                name: "Preview",
-                                                component: "preview"
-                                            }
-                                        ]
-                                    }
-                                ]
-                            }
-                        ]
-                    }
-                },
-                get: () => this.zxStyles,
-                set: action(model => (this.zxStyles = model))
             },
             {
                 name: "themes",

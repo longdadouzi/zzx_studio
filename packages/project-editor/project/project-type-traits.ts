@@ -51,13 +51,10 @@ class ProjectTypeTraits {
         return false;
     }
 
-    get isZX() {
-        return false;
-    }
-
     get isIEXT() {
         return false;
     }
+
 
     get isEezFlowLite() {
         return false;
@@ -237,52 +234,6 @@ class LVGLProjectTypeTraits extends ProjectTypeTraits {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-//
-// ZXProjectTypeTraits —— zX 串口屏协议
-//
-// 目前 isZX 主要是用来切换"样式属性表是 zx/ 还是 lvgl/"。
-// 其他能力（flow / runtime / 显示尺寸）保守地继承 LVGL，后续按需调整。
-//
-// TODO(zhangzx): 串口屏一般不需要 Flow，hasFlowSupport / runtimeType 以后再细调。
-//
-////////////////////////////////////////////////////////////////////////////////
-
-class ZXProjectTypeTraits extends ProjectTypeTraits {
-    override get id() {
-        return 9;
-    }
-
-    override get isZX() {
-        return true;
-    }
-
-    override get hasFlowSupport() {
-        // 串口屏暂不开放 Flow
-        return false;
-    }
-
-    override get runtimeType() {
-        // 没有 WASM 运行时（等协议解释器/WASM 准备好再切到 WASM）
-        return RuntimeType.NONE;
-    }
-
-    override get hasDisplaySizeProperty() {
-        return true;
-    }
-
-    override isVariableTypeSupportedAsNative(type: ValueType) {
-        return (
-            isEnumType(type) ||
-            type == "integer" ||
-            type == "float" ||
-            type == "double" ||
-            type == "boolean" ||
-            type == "string"
-        );
-    }
-}
-
-////////////////////////////////////////////////////////////////////////////////
 
 class IEXTProjectTypeTraits extends ProjectTypeTraits {
     override get id() {
@@ -404,16 +355,6 @@ export function isNotLVGLProject(object: IEezObject) {
     return !project.projectTypeTraits.isLVGL;
 }
 
-export function isZXProject(object: IEezObject) {
-    const project = ProjectEditor.getProject(object);
-    return project.projectTypeTraits.isZX;
-}
-
-export function isNotZXProject(object: IEezObject) {
-    const project = ProjectEditor.getProject(object);
-    return !project.projectTypeTraits.isZX;
-}
-
 export function isIEXTProject(object: IEezObject) {
     const project = ProjectEditor.getProject(object);
     return project.projectTypeTraits.isIEXT;
@@ -450,8 +391,6 @@ export function createProjectTypeTraits(project: Project) {
         return new DashboardProjectTypeTraits(project);
     if (projectType === ProjectType.LVGL)
         return new LVGLProjectTypeTraits(project);
-    if (projectType === ProjectType.ZX)
-        return new ZXProjectTypeTraits(project);
     if (projectType === ProjectType.IEXT)
         return new IEXTProjectTypeTraits(project);
     if (projectType === ProjectType.EEZ_GUI_LITE)

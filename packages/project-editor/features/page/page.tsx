@@ -409,9 +409,7 @@ export class Page extends Flow {
                 type: PropertyType.JSON,
                 propertyGridGroup: generalGroup,
                 disabled: (object: Page) =>
-                    isLVGLProject(object) ||
-                    isEezGuiLiteProject(object) ||
-                    ProjectEditor.getProject(object).projectTypeTraits.isZX
+                    isLVGLProject(object) || isEezGuiLiteProject(object)
             },
             {
                 name: "left",
@@ -465,9 +463,7 @@ export class Page extends Flow {
                 referencedObjectCollectionPath: "settings/build/configurations",
                 propertyGridGroup: generalGroup,
                 disabled: object =>
-                    isDashboardProject(object) ||
-                    isLVGLProject(object) ||
-                    ProjectEditor.getProject(object).projectTypeTraits.isZX
+                    isDashboardProject(object) || isLVGLProject(object)
             },
             {
                 name: "portrait",

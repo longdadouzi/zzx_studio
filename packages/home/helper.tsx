@@ -7,8 +7,7 @@ import {
     LVGL_WITH_FLOW_PROJECT_ICON,
     MICROPYTHON_ICON,
     APPLET_ICON,
-    IEXT_PROJECT_ICON,
-    ZX_PROJECT_ICON
+    IEXT_PROJECT_ICON
 } from "project-editor/ui-components/icons";
 
 export function getProjectIcon(
@@ -25,10 +24,6 @@ export function getProjectIcon(
         return hasFlowSupport
             ? LVGL_WITH_FLOW_PROJECT_ICON(size)
             : LVGL_PROJECT_ICON(size);
-    }
-
-    if (projectType == ProjectType.ZX) {
-        return ZX_PROJECT_ICON(size);
     }
 
     const isProject = filePath.endsWith(".eez-project");
