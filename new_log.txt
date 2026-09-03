@@ -1,0 +1,10 @@
+
+[i18n] Loaded 685 translations for "zh-CN"
+[second-instance] commandLine: [
+  'E:\\software\\QT\\studio-master\\node_modules\\electron\\dist\\electron.exe',
+  '--trace-warnings',
+  '--trace-deprecation',
+  '--allow-file-access-from-files',
+  '--disable-renderer-backgrounding',
+  '.'
+]
