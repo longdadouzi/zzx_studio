@@ -177,7 +177,8 @@ export class WasmRuntime extends RemoteRuntime {
     async doStartRuntime(isDebuggerActive: boolean) {
         // await new Promise(resolve => setTimeout(resolve, 100));
 
-        if (this.projectStore.projectTypeTraits.isLVGL) {
+        if (this.projectStore.projectTypeTraits.isLVGL ||
+            this.projectStore.projectTypeTraits.isZZX) {
             for (const font of this.projectStore.project.fonts) {
                 await font.getLvglBinFileAsync();
             }
@@ -251,7 +252,8 @@ export class WasmRuntime extends RemoteRuntime {
             initJSObjectsMap(this.assetsMap, this.wasmModuleId);
         }
 
-        if (this.projectStore.projectTypeTraits.isLVGL) {
+        if (this.projectStore.projectTypeTraits.isLVGL ||
+            this.projectStore.projectTypeTraits.isZZX) {
             await preloadAllBitmaps(this.projectStore);
         }
 
@@ -273,7 +275,8 @@ export class WasmRuntime extends RemoteRuntime {
                       (1 <<
                           MessagesToDebugger.MESSAGE_TO_DEBUGGER_COMPONENT_EXECUTION_STATE_CHANGED),
             this.onWorkerMessage,
-            this.projectStore.projectTypeTraits.isLVGL
+            (this.projectStore.projectTypeTraits.isLVGL ||
+                this.projectStore.projectTypeTraits.isZZX)
                 ? this.projectStore.project.settings.general.lvglVersion
                 : undefined,
             this.displayWidth,

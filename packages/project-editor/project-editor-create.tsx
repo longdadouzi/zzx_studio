@@ -122,6 +122,7 @@ import { Variable } from "project-editor/features/variable/variable";
 import { ArrayProperty } from "project-editor/ui-components/PropertyGrid/ArrayElementProperty";
 import { EmbeddedPropertyGrid } from "project-editor/ui-components/PropertyGrid/EmbeddedPropertyGrid";
 import { LVGLStyle } from "project-editor/lvgl/style";
+import { ZzxStyle } from "project-editor/zzx/style";
 import { Property } from "./ui-components/PropertyGrid/Property";
 import { getProjectStore } from "project-editor/store";
 
@@ -140,10 +141,25 @@ import { FlowTabState } from "project-editor/flow/flow-tab-state";
 import { Color, ThemeColorsClipboardData } from "project-editor/features/style/theme";
 import { UserProperty } from "./flow/user-property";
 import { LVGLActionComponent } from "project-editor/lvgl/actions";
+import { ZzxActionComponent } from "project-editor/zzx/actions";
 import { FlowEditor } from "project-editor/flow/editor/editor";
 import { newComponentMenuItem } from "project-editor/flow/editor/ComponentsPalette";
 
 import { LVGLPageEditorRuntime } from "project-editor/lvgl/page-runtime";
+import { ZzxPageEditorRuntime } from "project-editor/zzx/page-runtime";
+import {
+    ZzxWidget,
+    ZzxScreenWidget,
+    ZzxContainerWidget,
+    ZzxPanelWidget,
+    ZzxUserWidgetWidget,
+    ZzxTabWidget,
+    ZzxRollerWidget,
+    ZzxButtonMatrixWidget,
+    ZzxLedWidget,
+    ZzxTabviewWidget,
+    ZzxDropdownWidget
+} from "project-editor/zzx/widgets/internal";
 
 export async function createProjectEditor(
     homeTabs: Tabs | undefined,
@@ -225,6 +241,20 @@ export async function createProjectEditor(
         LVGLStyleClass: LVGLStyle,
         LVGLActionComponentClass: LVGLActionComponent,
         LVGLPageEditorRuntimeClass: LVGLPageEditorRuntime,
+        ZzxWidgetClass: ZzxWidget,
+        ZzxScreenWidgetClass: ZzxScreenWidget,
+        ZzxContainerWidgetClass: ZzxContainerWidget,
+        ZzxPanelWidgetClass: ZzxPanelWidget,
+        ZzxUserWidgetWidgetClass: ZzxUserWidgetWidget,
+        ZzxTabviewWidgetClass: ZzxTabviewWidget,
+        ZzxTabWidgetClass: ZzxTabWidget,
+        ZzxDropdownWidgetClass: ZzxDropdownWidget,
+        ZzxRollerWidgetClass: ZzxRollerWidget,
+        ZzxButtonMatrixWidgetClass: ZzxButtonMatrixWidget,
+        ZzxLedWidgetClass: ZzxLedWidget,
+        ZzxStyleClass: ZzxStyle,
+        ZzxActionComponentClass: ZzxActionComponent,
+        ZzxPageEditorRuntimeClass: ZzxPageEditorRuntime,
         getProject,
         getProjectStore,
         getFlow,

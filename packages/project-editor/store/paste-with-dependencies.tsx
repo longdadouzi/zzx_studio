@@ -2040,12 +2040,14 @@ export function copyObjects(
             const flowFragment = new ProjectEditor.FlowFragmentClass();
             setParent(flowFragment, object);
 
-            if (destinationProjectStore.projectTypeTraits.isLVGL) {
+            if (destinationProjectStore.projectTypeTraits.isLVGL ||
+                destinationProjectStore.projectTypeTraits.isZZX) {
                 flowFragment.components = [];
 
                 object.components.forEach(component => {
                     if (
-                        component instanceof ProjectEditor.LVGLScreenWidgetClass
+                        component instanceof ProjectEditor.LVGLScreenWidgetClass ||
+                        component instanceof ProjectEditor.ZzxScreenWidgetClass
                     ) {
                         component.children.forEach(child => {
                             flowFragment.components.push(child);

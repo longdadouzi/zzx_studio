@@ -32,13 +32,15 @@ export function getAllComponentClasses(
 
         if (
             (projectStore.projectTypeTraits.isFirmware ||
-                projectStore.projectTypeTraits.isLVGL) &&
+                projectStore.projectTypeTraits.isLVGL ||
+                projectStore.projectTypeTraits.isZZX) &&
             projectStore.projectTypeTraits.hasFlowSupport
         ) {
             return (
                 objectClassInfo.objectClass.classInfo.flowComponentId !=
                     undefined ||
-                (projectStore.projectTypeTraits.isLVGL &&
+                ((projectStore.projectTypeTraits.isLVGL ||
+                    projectStore.projectTypeTraits.isZZX) &&
                     isProperSubclassOf(
                         objectClassInfo.objectClass.classInfo,
                         ProjectEditor.WidgetClass.classInfo
@@ -53,14 +55,16 @@ export function getAllComponentClasses(
     if (baseClass == ProjectEditor.WidgetClass) {
         for (const pageAsset of projectStore.project._assets.pages) {
             if (pageAsset.page.isUsedAsUserWidget) {
-                const widgetName = projectStore.projectTypeTraits.isLVGL
+                const widgetName = projectStore.projectTypeTraits.isLVGL ||
+                    projectStore.projectTypeTraits.isZZX
                     ? "LVGLUserWidgetWidget"
                     : "UserWidgetWidget";
 
                 userWidgets.push({
                     id: `${widgetName}<${pageAsset.name}>`,
                     name: widgetName,
-                    objectClass: projectStore.projectTypeTraits.isLVGL
+                    objectClass: projectStore.projectTypeTraits.isLVGL ||
+                        projectStore.projectTypeTraits.isZZX
                         ? ProjectEditor.LVGLUserWidgetWidgetClass
                         : ProjectEditor.UserWidgetWidgetClass,
                     displayName: pageAsset.name,

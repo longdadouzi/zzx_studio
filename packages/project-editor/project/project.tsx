@@ -766,16 +766,22 @@ export const PROJECT_TYPE_NAMES: { [key: string]: string } = {
     [ProjectType.FIRMWARE]: "EEZ-GUI",
     [ProjectType.FIRMWARE_MODULE]: "EEZ-GUI Library",
     [ProjectType.LVGL]: "LVGL",
-    [ProjectType.EEZ_GUI_LITE]: "EEZ-GUI Lite"
+    [ProjectType.EEZ_GUI_LITE]: "EEZ-GUI Lite",
+    [ProjectType.ZZX]: "zZX"
 };
 
 export type LVGLVersion = "8.4.0" | "9.2.2" | "9.3.0" | "9.4.0" | "9.5.0";
+// zZX project version (1.0 only)
+export type ZzxProjectVersion = "8.4.0";
+// zZX runtime LVGL version — supports all LVGL versions used by ZZX widgets
+export type ZzxVersion = LVGLVersion;
 
 export class General extends EezObject {
     projectVersion: ProjectVersion = "v3";
     projectType: ProjectType;
     commandsProtocol: CommandsProtocolType;
     lvglVersion: LVGLVersion;
+    zzxVersion: ZzxProjectVersion;
     commandsDocFolder?: string;
     masterProject: string;
     extensions: ExtensionDirective[];
@@ -890,6 +896,18 @@ export class General extends EezObject {
                 enumDisallowUndefined: true,
                 disabled: (general: General) =>
                     general.projectType != ProjectType.LVGL
+            },
+            {
+                name: "zzxVersion",
+                displayName: "zZX version",
+                type: PropertyType.Enum,
+                enumItems: [
+                    { id: "1.0", label: "1.0" }
+                ],
+                enumDisallowUndefined: true,
+                disabled: (general: General) =>
+                    general.projectType != ProjectType.ZZX,
+                defaultValue: "1.0"
             },
             {
                 name: "commandsDocFolder",

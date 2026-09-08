@@ -11,6 +11,7 @@ import { ProjectContext } from "project-editor/project/context";
 import { Style } from "./style";
 import * as eezGuiDraw from "project-editor/flow/editor/eez-gui-draw";
 import { LVGLStylesNavigation } from "project-editor/lvgl/style";
+import { ZzxStylesNavigation } from "project-editor/zzx/style";
 
 import { StylesTreeNavigation } from "project-editor/features/style/StylesTreeNavigation";
 import type { Project } from "project-editor/project/project";
@@ -29,6 +30,9 @@ export const StylesTab = observer(
         }
 
         render() {
+            if (this.context.projectTypeTraits.isZZX) {
+                return <ZzxStylesNavigation />;
+            }
             return this.context.projectTypeTraits.isLVGL ? (
                 <LVGLStylesNavigation />
             ) : (

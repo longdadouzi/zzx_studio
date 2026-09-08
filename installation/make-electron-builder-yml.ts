@@ -21,13 +21,6 @@ async function getExtraResource() {
         to: "eez-framework-amalgamation/" + file
     }));
 
-    let eezGuiLite = (
-        await fs.promises.readdir("./resources/eez-gui-lite")
-    ).map(file => ({
-        from: "./resources/eez-gui-lite/" + file,
-        to: "eez-gui-lite/" + file
-    }));
-
     let dockerBuild = (
         await fs.promises.readdir("./resources/docker-build")
     ).map(file => ({
@@ -38,7 +31,6 @@ async function getExtraResource() {
     return [
         ...extraResources,
         ...eezFrameworkAmalgamation,
-        ...eezGuiLite,
         ...dockerBuild,
         ...[
             {

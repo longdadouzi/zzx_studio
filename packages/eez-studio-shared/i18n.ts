@@ -26,10 +26,8 @@ export function _(key: string, fallback?: string): string {
         return fallback !== undefined ? fallback : key;
     }
     const result = translations[key] ?? fallback ?? key;
-    if (key.startsWith("ui.") || key.startsWith("lvgl.")) {
-        if (result === fallback) {
-            console.error(`[i18n] MISSING TRANSLATION: key="${key}", fallback="${fallback}", translationsLoaded=${translationsLoaded}, hasKey=${key in translations}`);
-        }
+    if ((key.startsWith("ui.") || key.startsWith("lvgl.")) && !(key in translations)) {
+        console.error(`[i18n] MISSING TRANSLATION: key="${key}", fallback="${fallback}"`);
     }
     return result;
 }

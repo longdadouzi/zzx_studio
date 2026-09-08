@@ -48,3 +48,14 @@ tools/lvgl-api/build
 /test/**
 
 .claude
+
+
+
+electron-stderr.log
+electron-stdout.log
+npm-start.log.prev
+scripts-tmp/
+stderr.log
+stdout.log
+wizard-debug.log
+wizard-debug.log.prev2

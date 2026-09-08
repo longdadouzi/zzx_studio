@@ -120,12 +120,12 @@ export const PropertiesPanel = observer(
                 title = "Multiple objects selected";
             }
 
-            // if LVGL project show properties for both Page object and Screen widget object
+            // if LVGL/ZZX project show properties for both Page object and Screen widget object
             let secondObject;
             if (
                 objects.length == 1 &&
                 objects[0] instanceof ProjectEditor.PageClass &&
-                this.context.projectTypeTraits.isLVGL
+                (this.context.projectTypeTraits.isLVGL || this.context.projectTypeTraits.isZZX)
             ) {
                 secondObject = objects[0].lvglScreenWidget;
             }

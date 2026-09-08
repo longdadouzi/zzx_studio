@@ -158,7 +158,7 @@ export class DisplayDataWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -400,7 +400,7 @@ export class TextWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD,
 
         flowComponentId: WIDGET_TYPE_TEXT,
@@ -821,7 +821,7 @@ export class MultilineTextWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -1004,7 +1004,7 @@ export class RectangleWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD,
 
         flowComponentId: WIDGET_TYPE_RECTANGLE,
@@ -1201,7 +1201,7 @@ export class BitmapWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -1439,7 +1439,7 @@ export class ButtonWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD,
 
         flowComponentId: WIDGET_TYPE_BUTTON,
@@ -1636,7 +1636,7 @@ registerClass("ButtonWidget", ButtonWidget);
 export class ToggleButtonWidget extends Widget {
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -1754,7 +1754,7 @@ registerClass("ToggleButtonWidget", ToggleButtonWidget);
 export class ButtonGroupWidget extends Widget {
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -2003,7 +2003,7 @@ export class BarGraphWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -2381,7 +2381,7 @@ export class YTGraphWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -2495,7 +2495,7 @@ registerClass("YTGraphWidget", YTGraphWidget);
 export class UpDownWidget extends Widget {
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -2691,7 +2691,7 @@ export class ListGraphWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -2845,7 +2845,7 @@ registerClass("ListGraphWidget", ListGraphWidget);
 export class ProgressWidget extends Widget {
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -3045,7 +3045,7 @@ export class AppViewWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -3154,7 +3154,7 @@ export class ScrollBarWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -3359,7 +3359,7 @@ registerClass("ScrollBarWidget", ScrollBarWidget);
 export class CanvasWidget extends Widget {
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -3527,7 +3527,7 @@ class LineChartLine extends EezObject {
 export class LineChartEmbeddedWidget extends Widget {
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -4509,7 +4509,7 @@ export class GaugeEmbeddedWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -4968,7 +4968,7 @@ export class InputEmbeddedWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -5215,7 +5215,7 @@ export class RollerWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -5394,7 +5394,7 @@ registerClass("RollerWidget", RollerWidget);
 export class SwitchWidget extends Widget {
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD,
 
         componentPaletteGroupName: "!1Input",
@@ -5515,7 +5515,7 @@ export class SliderWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -5682,7 +5682,7 @@ export class DropDownListWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
@@ -5845,7 +5845,7 @@ export class QRCodeWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 

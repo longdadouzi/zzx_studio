@@ -1462,7 +1462,8 @@ export const TimelineKeyframePropertyUI = observer(
                         {this.renderProperty("width")}
                         {this.renderProperty("height")}
 
-                        {this.context.projectTypeTraits.isLVGL &&
+                        {(this.context.projectTypeTraits.isLVGL ||
+                            this.context.projectTypeTraits.isZZX) &&
                             this.renderProperty("scale", 0)}
 
                         {this.context.projectTypeTraits.isDashboard &&
@@ -1472,7 +1473,8 @@ export const TimelineKeyframePropertyUI = observer(
 
                         {this.context.projectTypeTraits.isDashboard &&
                             this.renderProperty("rotate", -360, 360)}
-                        {this.context.projectTypeTraits.isLVGL &&
+                        {(this.context.projectTypeTraits.isLVGL ||
+                            this.context.projectTypeTraits.isZZX) &&
                             this.renderProperty("rotate", -3600, 3600)}
 
                         {this.renderProperty("opacity", 0, 1)}

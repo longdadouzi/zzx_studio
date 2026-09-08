@@ -20,7 +20,7 @@ export function getProjectIcon(
         return IEXT_PROJECT_ICON(size);
     }
 
-    if (projectType == ProjectType.LVGL) {
+    if (projectType == ProjectType.LVGL || projectType == ProjectType.ZZX) {
         return hasFlowSupport
             ? LVGL_WITH_FLOW_PROJECT_ICON(size)
             : LVGL_PROJECT_ICON(size);

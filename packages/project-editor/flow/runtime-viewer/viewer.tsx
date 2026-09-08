@@ -511,7 +511,8 @@ export const Canvas = observer(
 
                 scale = 1;
             } else if (
-                (this.props.flowContext.projectStore.projectTypeTraits.isLVGL &&
+                ((this.props.flowContext.projectStore.projectTypeTraits.isLVGL ||
+                    this.props.flowContext.projectStore.projectTypeTraits.isZZX) &&
                     runMode &&
                     this.props.flowContext.projectStore.runtime instanceof
                         ProjectEditor.WasmRuntimeClass) ||
@@ -772,6 +773,7 @@ export const FlowViewer = observer(
                 this.flowContext.flowState ||
                 this.flowContext.flow instanceof ProjectEditor.ActionClass ||
                 this.flowContext.projectStore.projectTypeTraits.isLVGL ||
+                this.flowContext.projectStore.projectTypeTraits.isZZX ||
                 this.flowContext.projectStore.projectTypeTraits.isEezGuiLite;
 
             const lvglCreateInProgress = isLVGLCreateInProgress(

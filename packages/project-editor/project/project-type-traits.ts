@@ -64,6 +64,10 @@ class ProjectTypeTraits {
         return false;
     }
 
+    get isZZX() {
+        return false;
+    }
+
     get hasFlowSupport() {
         return false;
     }
@@ -263,6 +267,22 @@ class EezGuiLiteProjectTypeTraits extends FirmwareProjectTypeTraits {
 
 ////////////////////////////////////////////////////////////////////////////////
 
+// zZX-超值型: 复用 LVGL 全部工程化能力（组件面板 / 属性 / 运行时 / 模板）
+// 通过继承 LVGLProjectTypeTraits，所有 isLVGLProject(...) 自动为 zZX 返回 true
+class ZZXProjectTypeTraits extends LVGLProjectTypeTraits {
+    override get id() {
+        return 9;
+    }
+    override get isLVGL() {
+        return false;
+    }
+    override get isZZX() {
+        return true;
+    }
+}
+
+////////////////////////////////////////////////////////////////////////////////
+
 export function isDashboardProject(object: IEezObject) {
     const project = ProjectEditor.getProject(object);
     return project.projectTypeTraits.isDashboard;
@@ -347,12 +367,12 @@ export function isV3OrNewerProject(object: IEezObject) {
 
 export function isLVGLProject(object: IEezObject) {
     const project = ProjectEditor.getProject(object);
-    return project.projectTypeTraits.isLVGL;
+    return project.projectTypeTraits.isLVGL || project.projectTypeTraits.isZZX;
 }
 
 export function isNotLVGLProject(object: IEezObject) {
     const project = ProjectEditor.getProject(object);
-    return !project.projectTypeTraits.isLVGL;
+    return !project.projectTypeTraits.isLVGL && !project.projectTypeTraits.isZZX;
 }
 
 export function isIEXTProject(object: IEezObject) {
@@ -395,6 +415,14 @@ export function createProjectTypeTraits(project: Project) {
         return new IEXTProjectTypeTraits(project);
     if (projectType === ProjectType.EEZ_GUI_LITE)
         return new EezGuiLiteProjectTypeTraits(project);
+    if (projectType === ProjectType.ZZX) {
+        console.log("[ZZX] createProjectTypeTraits → ZZXProjectTypeTraits", {
+            projectType,
+            zzxVersion: project.settings.general.zzxVersion,
+            lvglVersion: project.settings.general.lvglVersion
+        });
+        return new ZZXProjectTypeTraits(project);
+    }
 
     return new ProjectTypeTraits(project);
 }

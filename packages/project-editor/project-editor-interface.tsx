@@ -99,7 +99,21 @@ import type {
     LVGLTabviewWidget,
     LVGLDropdownWidget
 } from "project-editor/lvgl/widgets";
+import type {
+    ZzxWidget,
+    ZzxScreenWidget,
+    ZzxContainerWidget,
+    ZzxPanelWidget,
+    ZzxUserWidgetWidget,
+    ZzxTabWidget,
+    ZzxRollerWidget,
+    ZzxButtonMatrixWidget,
+    ZzxLedWidget,
+    ZzxTabviewWidget,
+    ZzxDropdownWidget
+} from "project-editor/zzx/widgets/internal";
 import type { LVGLStyle } from "project-editor/lvgl/style";
+import type { ZzxStyle } from "project-editor/zzx/style";
 import type { Property } from "project-editor/ui-components/PropertyGrid/Property";
 import type { getProjectStore } from "project-editor/store";
 
@@ -117,10 +131,12 @@ import type { FlowTabState } from "project-editor/flow/flow-tab-state";
 import type { Color, ThemeColorsClipboardData } from "project-editor/features/style/theme";
 import type { UserProperty } from "project-editor/flow/user-property";
 import type { LVGLActionComponent } from "project-editor/lvgl/actions";
+import type { ZzxActionComponent } from "project-editor/zzx/actions";
 import type { FlowEditor } from "project-editor/flow/editor/editor";
 import type { newComponentMenuItem } from "project-editor/flow/editor/ComponentsPalette";
 
 import type { LVGLPageEditorRuntime } from "project-editor/lvgl/page-runtime";
+import type { ZzxPageEditorRuntime } from "project-editor/zzx/page-runtime";
 
 export interface IProjectEditor {
     homeTabs?: Tabs;
@@ -181,7 +197,21 @@ export interface IProjectEditor {
     LVGLLedWidgetClass: typeof LVGLLedWidget;
     LVGLStyleClass: typeof LVGLStyle;
     LVGLActionComponentClass: typeof LVGLActionComponent;
+    ZzxWidgetClass: typeof ZzxWidget;
+    ZzxScreenWidgetClass: typeof ZzxScreenWidget;
+    ZzxContainerWidgetClass: typeof ZzxContainerWidget;
+    ZzxPanelWidgetClass: typeof ZzxPanelWidget;
+    ZzxUserWidgetWidgetClass: typeof ZzxUserWidgetWidget;
+    ZzxTabviewWidgetClass: typeof ZzxTabviewWidget;
+    ZzxTabWidgetClass: typeof ZzxTabWidget;
+    ZzxDropdownWidgetClass: typeof ZzxDropdownWidget;
+    ZzxRollerWidgetClass: typeof ZzxRollerWidget;
+    ZzxButtonMatrixWidgetClass: typeof ZzxButtonMatrixWidget;
+    ZzxLedWidgetClass: typeof ZzxLedWidget;
+    ZzxStyleClass: typeof ZzxStyle;
+    ZzxActionComponentClass: typeof ZzxActionComponent;
     LVGLPageEditorRuntimeClass: typeof LVGLPageEditorRuntime;
+    ZzxPageEditorRuntimeClass: typeof ZzxPageEditorRuntime;
     getProject: typeof getProject;
     getProjectStore: typeof getProjectStore;
     getFlow: typeof getFlow;

@@ -30,9 +30,9 @@ import type { Style } from "project-editor/features/style/style";
 
 ////////////////////////////////////////////////////////////////////////////////
 
-// make sure LVGL widget ends up inside LVGLScreenWidget
+// make sure LVGL/ZZX widget ends up inside LVGLScreenWidget/ZzxScreenWidget
 function fixParentObject(parentObject: IEezObject, object: EezObject) {
-    if (object instanceof ProjectEditor.LVGLWidgetClass) {
+    if (object instanceof ProjectEditor.LVGLWidgetClass || object instanceof ProjectEditor.ZzxWidgetClass) {
         const page = ProjectEditor.getPage(parentObject);
         if (page && page.lvglScreenWidget && parentObject == page.components) {
             return page.lvglScreenWidget.children;
@@ -456,7 +456,8 @@ function ensureUniqueProperties(
     });
 
     const project = ProjectEditor.getProject(parentObject);
-    if (project.projectTypeTraits.isLVGL) {
+    if (project.projectTypeTraits.isLVGL ||
+        project.projectTypeTraits.isZZX) {
         // make sure LVGL widget identifiers are unique
         const newLvglWidgets: LVGLWidget[] = [];
 

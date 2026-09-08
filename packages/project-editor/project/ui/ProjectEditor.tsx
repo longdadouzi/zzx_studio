@@ -32,6 +32,8 @@ import { LogsPanel } from "project-editor/flow/debugger/LogsPanel";
 import { ListNavigation } from "project-editor/ui-components/ListNavigation";
 import { VariablesTab } from "project-editor/features/variable/VariablesNavigation";
 import { StylesTab } from "project-editor/features/style/StylesNavigation";
+import { LVGLStylesNavigation } from "project-editor/lvgl/style";
+import { ZzxStylesNavigation } from "project-editor/zzx/style";
 import { FontsTab } from "project-editor/features/font/FontsNavigation";
 import { BitmapsTab } from "project-editor/features/bitmap/BitmapsNavigation";
 import { TextsTab } from "project-editor/features/texts/navigation";
@@ -155,6 +157,18 @@ const Content = observer(
             }
 
             if (component === "styles") {
+                // Route to the right styles panel based on project type
+                console.log("[ProjectEditor] styles factory:", {
+                    projectType: this.context.project?.settings?.general?.projectType,
+                    isZZX: this.context.projectTypeTraits.isZZX,
+                    isLVGL: this.context.projectTypeTraits.isLVGL
+                });
+                if (this.context.projectTypeTraits.isZZX) {
+                    return <ZzxStylesNavigation />;
+                }
+                if (this.context.projectTypeTraits.isLVGL) {
+                    return <LVGLStylesNavigation />;
+                }
                 return <StylesTab />;
             }
 

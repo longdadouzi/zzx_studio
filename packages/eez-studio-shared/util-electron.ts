@@ -216,6 +216,10 @@ export function readBinaryFile(filePath: string) {
 
 export async function readJsObjectFromFile(filePath: string) {
     let data = await readTextFile(filePath);
+    // Strip UTF-8 BOM if present
+    if (data.charCodeAt(0) === 0xFEFF) {
+        data = data.slice(1);
+    }
     return JSON.parse(data);
 }
 

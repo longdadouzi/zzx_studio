@@ -308,7 +308,7 @@ export class ContainerWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL,
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX,
 
         componentPaletteGroupName: "!1Containers",
 
@@ -850,7 +850,7 @@ export class ListWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
         componentPaletteGroupName: "!1Containers",
@@ -1060,7 +1060,7 @@ export class GridWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
         componentPaletteGroupName: "!1Containers",
@@ -1288,7 +1288,7 @@ export class SelectWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL,
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX,
 
         componentPaletteGroupName: "!1Containers",
 
@@ -1319,7 +1319,7 @@ export class SelectWidget extends Widget {
                             .toString();
                     }
 
-                    return `${label} âž” ${childLabel}`;
+                    return `${label} âž?${childLabel}`;
                 },
 
                 interceptAddObject: (widgets: Widget[], object: Widget) => {
@@ -1648,7 +1648,7 @@ export class UserWidgetWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL,
+            projectType !== ProjectType.LVGL && projectType !== ProjectType.ZZX,
 
         componentPaletteGroupName: "!1Containers",
 

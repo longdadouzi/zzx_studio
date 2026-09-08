@@ -37,7 +37,6 @@ import { openProject } from "home/tabs-store";
 import { settingsController } from "home/settings";
 
 import {
-    EEZ_GUI_PROJECT_ICON,
     LVGL_PROJECT_ICON,
     LVGL_WITH_FLOW_PROJECT_ICON
 } from "project-editor/ui-components/icons";
@@ -122,16 +121,45 @@ interface IProjectType {
 const EEZ_PROJECT_TEMPLATES_BASE_URL =
     "https://raw.githubusercontent.com/eez-open/eez-project-templates/master/";
 
-// Helper function to convert GitHub URL to local path if local templates are enabled
+// Warn once when falling back to GitHub so developers know local templates are missing
+let _warnedGitHubFallback = false;
+function warnGitHubFallbackOnce(relativePath: string, localTemplatePath: string) {
+    if (_warnedGitHubFallback) return;
+    _warnedGitHubFallback = true;
+    console.warn(
+        `[ZZX Studio] Local template not found: ${relativePath}\n` +
+        `  Local path checked: ${localTemplatePath}\n` +
+        `  Falling back to GitHub (may be slow or blocked in China).\n` +
+        `  To fix: copy template files to build/project-editor/templates/ or set localTemplatesPath in settings.\n` +
+        `  This warning will only show once per session.`
+    );
+}
+
+// Helper function to get local path for bundled templates
+// For ZZX, templates are bundled at build/project-editor/templates/ — no network needed.
+// For other project types, also try the bundled path first.
 function getTemplatePathOrUrl(relativePath: string): string {
+    // __dirname for Wizard.js is build/project-editor/project/ui/
+    // templates/ is at build/project-editor/templates/ (two levels up from project/ui/)
+    const localTemplatePath = path.join(
+        __dirname + "/../..",
+        "templates",
+        relativePath.replace(/^templates\//, "")
+    );
+    // For bundled templates (templates/...), always return the local path.
+    // fs.existsSync may not work reliably in renderer process, so we trust the build.
+    if (relativePath.startsWith("templates/")) {
+        return localTemplatePath;
+    }
+    // For non-template resources (e.g. fonts), use settings if configured
     if (
         settingsController.useLocalTemplates &&
         settingsController.localTemplatesPath
     ) {
-        // Convert to local path
         return path.join(settingsController.localTemplatesPath, relativePath);
     }
-    // Use GitHub URL — encode each path segment so spaces/special chars work
+    // Fall back to GitHub for non-template resources
+    warnGitHubFallbackOnce(relativePath, localTemplatePath);
     return (
         EEZ_PROJECT_TEMPLATES_BASE_URL +
         relativePath
@@ -146,20 +174,18 @@ async function loadTemplateFile(
     pathOrUrl: string,
     resultType: "json" | "buffer"
 ): Promise<any> {
+    // If it's a local path (not http/https), use filesystem directly
     if (
-        settingsController.useLocalTemplates &&
-        settingsController.localTemplatesPath &&
         !pathOrUrl.startsWith("http://") &&
         !pathOrUrl.startsWith("https://")
     ) {
-        // Load from local file system
         if (resultType === "json") {
             return readJsObjectFromFile(pathOrUrl);
         } else {
             return fs.promises.readFile(pathOrUrl);
         }
     }
-    // Load from URL
+    // It's a URL — fetch it
     return fetchUrlOrReadFromCache(pathOrUrl, resultType);
 }
 
@@ -651,16 +677,6 @@ export class WizardModel {
     get standardProjectTypes(): IProjectType[] {
         return [
             {
-                id: "firmware",
-                projectType: PROJECT_TYPE_NAMES[ProjectType.FIRMWARE],
-                image: EEZ_GUI_PROJECT_ICON(128),
-                projectName: "EEZ-GUI",
-                description: "Start your new EEZ-GUI project development here.",
-                projectFileUrl: getTemplatePathOrUrl(
-                    "templates/firmware.eez-project"
-                )
-            },
-            {
                 id: "LVGL",
                 projectType: PROJECT_TYPE_NAMES[ProjectType.LVGL],
                 image: LVGL_PROJECT_ICON(128),
@@ -708,6 +724,17 @@ export class WizardModel {
                         "templates/v0.23.0/LVGL with EEZ Flow-9.0.eez-project"
                     )
                 }
+            },
+            {
+                id: ProjectType.ZZX,  // = "zZX" — used as project type id
+                projectType: PROJECT_TYPE_NAMES[ProjectType.ZZX],
+                image: LVGL_PROJECT_ICON(128),
+                projectName: "zZX-超值型",
+                description: "Start your new zZX-超值型 project development here.",
+                // ZZX has its own template (ZZX-1.0.eez-project) — no version mapping needed
+                projectFileUrl: getTemplatePathOrUrl(
+                    "templates/v0.23.0/ZZX-1.0.eez-project"
+                )
             }
         ].filter(projectType => this.searchFilter(projectType));
     }
@@ -1021,7 +1048,17 @@ export class WizardModel {
         runMode: boolean,
         openProjectWhenDone: boolean = true
     ) => {
+        const dbg = (msg: string) => {
+            try {
+                require("fs").appendFileSync(
+                    "wizard-debug.log",
+                    `[${new Date().toISOString()}] ${msg}\n`
+                );
+            } catch {}
+        };
+        dbg(`createProject start: type=${this.type} name=${this.name} loc=${this.location}`);
         if (this.createProjectInProgress) {
+            dbg(`already in progress, returning false`);
             return false;
         }
 
@@ -1037,6 +1074,7 @@ export class WizardModel {
                 this.validateLocation();
 
                 if (this.nameError || this.locationError) {
+                    dbg(`validate failed: nameError=${this.nameError} locationError=${this.locationError}`);
                     return false;
                 }
 
@@ -1335,7 +1373,9 @@ export class WizardModel {
                     let projectTemplate;
 
                     try {
+                        console.log("[Wizard] calling loadEezProject for type=" + this.type);
                         projectTemplate = await this.loadEezProject();
+                        console.log("[Wizard] loadEezProject OK, projectType=" + projectTemplate?.settings?.general?.projectType);
                     } catch (err) {
                         console.error("[Wizard] loadEezProject FAILED for type=" + this.type, err);
                         runInAction(() => {
@@ -1353,6 +1393,12 @@ export class WizardModel {
                     ) {
                         projectTemplate.settings.general.lvglVersion =
                             this.lvglVersion;
+                    }
+
+                    // zZX 模板复用 LVGL 模板，这里把 projectType 改写为 zZX
+                    if (this.type == ProjectType.ZZX) {
+                        projectTemplate.settings.general.projectType = ProjectType.ZZX;
+                        projectTemplate.settings.general.zzxVersion = "1.0";
                     }
 
                     let projectTemplateStr = JSON.stringify(
@@ -1440,7 +1486,18 @@ export class WizardModel {
                 this.saveOptions(SaveOptionsFlags.All);
 
                 if (openProjectWhenDone) {
-                    openProject(projectFilePath, runMode);
+                    // Defer openProject so wizard UI closes immediately,
+                    // instead of waiting for projectStore init (which can hang
+                    // for zZX projects that share LVGL runtime).
+                    setTimeout(() => {
+                        try {
+                            console.log("[Wizard] about to call openProject, projectFilePath=" + projectFilePath);
+                            openProject(projectFilePath, runMode);
+                            console.log("[Wizard] openProject returned");
+                        } catch (err) {
+                            console.error("[Wizard] openProject FAILED", err);
+                        }
+                    }, 0);
                 }
 
                 runInAction(() => {
@@ -1450,15 +1507,17 @@ export class WizardModel {
                 return true;
             } catch (err) {
                 console.error(err);
+                dbg(`inner catch: ${(err as Error)?.message || err}`);
                 this.projectCreationError = `Failed to create a new project${
                     this.progress ? ' at: "' + this.progress + '"' : ""
-                }!`;
+                }! Detail: ${(err as Error)?.message || err}`;
             } finally {
                 runInAction(() => {
                     this.progress = "";
                 });
             }
 
+            dbg(`return false at end of inner catch`);
             return false;
         } finally {
             runInAction(() => {
@@ -1797,13 +1856,17 @@ const ProjectTypeComponent = observer(
                                         : undefined,
                                 "LVGL version":
                                     projectType.projectType ==
-                                    PROJECT_TYPE_NAMES[ProjectType.LVGL]
+                                        PROJECT_TYPE_NAMES[ProjectType.LVGL] ||
+                                    projectType.projectType ==
+                                        PROJECT_TYPE_NAMES[ProjectType.ZZX]
                                         ? this.props.wizardModel.section ==
                                               "templates" &&
                                           (projectType.id == "LVGL" ||
                                               projectType.id ==
                                                   "LVGL with EEZ Flow")
                                             ? "8.x | 9.x"
+                                            : projectType.id == ProjectType.ZZX
+                                            ? "8.4.0"
                                             : undefined
                                         : undefined
                             }}

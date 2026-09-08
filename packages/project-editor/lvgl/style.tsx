@@ -767,6 +767,11 @@ export const LVGLStylesNavigation = observer(
             var component = node.getComponent();
 
             if (component === "styles") {
+                // ZZX has its own styles panel - skip LVGL factory for ZZX projects
+                console.log("[LVGLStylesNavigation] factory called, isZZX:", this.context.projectTypeTraits.isZZX);
+                if (this.context.projectTypeTraits.isZZX) {
+                    return null;
+                }
                 return (
                     <LVGLStylesTreeNavigation
                         id={"lvgl-styles"}
@@ -788,6 +793,7 @@ export const LVGLStylesNavigation = observer(
         };
 
         render() {
+            console.log("[LVGLStylesNavigation] render called, isLVGL:", this.context.projectTypeTraits.isLVGL, "isZZX:", this.context.projectTypeTraits.isZZX);
             return (
                 <FlexLayoutContainer
                     model={this.context.layoutModels.lvglStyles}

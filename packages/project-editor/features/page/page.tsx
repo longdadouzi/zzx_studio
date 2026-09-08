@@ -589,7 +589,7 @@ export class Page extends Flow {
             // migrate old LVGL project so that all root widgets are childs of the single LVGLScreenWidget
             if (
                 !jsObject.isUsedAsUserWidget &&
-                project.projectTypeTraits.isLVGL
+                (project.projectTypeTraits.isLVGL || project.projectTypeTraits.isZZX)
             ) {
                 const widgets = [];
                 const actions = [];
@@ -597,46 +597,85 @@ export class Page extends Flow {
                 for (let i = 0; i < jsObject.components.length; i++) {
                     const component = jsObject.components[i];
                     if (
-                        component.type.startsWith("LVGL") &&
-                        component.type.endsWith("Widget")
+                        component.type.startsWith("LVGL") ||
+                        component.type.startsWith("Zzx")
                     ) {
-                        widgets.push(component);
+                        if (component.type.endsWith("Widget")) {
+                            widgets.push(component);
+                        }
                     } else {
                         actions.push(component);
                     }
                 }
 
-                // is migration required?
-                if (
-                    !(
-                        widgets.length == 1 &&
-                        widgets[0].type == "LVGLScreenWidget"
-                    )
-                ) {
-                    // do migration
-                    jsObject.components = [
-                        ...actions,
-                        {
-                            type: "LVGLScreenWidget",
-                            left: jsObject.left,
-                            top: jsObject.top,
-                            width: jsObject.width,
-                            height: jsObject.height,
-                            leftUnit: "px",
-                            topUnit: "px",
-                            widthUnit: "px",
-                            heightUnit: "px",
-                            scrollbarMode: "auto",
-                            scrollDirection: "all",
-                            hiddenFlagType: "literal",
-                            clickableFlagType: "literal",
-                            checkedStateType: "literal",
-                            disabledStateType: "literal",
-                            flags: "PRESS_LOCK|CLICK_FOCUSABLE|GESTURE_BUBBLE|SNAPPABLE|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_CHAIN",
-                            clickableFlag: true,
-                            children: widgets
-                        }
-                    ];
+                // is migration required for LVGL?
+                if (project.projectTypeTraits.isLVGL) {
+                    if (
+                        !(
+                            widgets.length == 1 &&
+                            widgets[0].type == "LVGLScreenWidget"
+                        )
+                    ) {
+                        // do migration
+                        jsObject.components = [
+                            ...actions,
+                            {
+                                type: "LVGLScreenWidget",
+                                left: jsObject.left,
+                                top: jsObject.top,
+                                width: jsObject.width,
+                                height: jsObject.height,
+                                leftUnit: "px",
+                                topUnit: "px",
+                                widthUnit: "px",
+                                heightUnit: "px",
+                                scrollbarMode: "auto",
+                                scrollDirection: "all",
+                                hiddenFlagType: "literal",
+                                clickableFlagType: "literal",
+                                checkedStateType: "literal",
+                                disabledStateType: "literal",
+                                flags: "PRESS_LOCK|CLICK_FOCUSABLE|GESTURE_BUBBLE|SNAPPABLE|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_CHAIN",
+                                clickableFlag: true,
+                                children: widgets
+                            }
+                        ];
+                    }
+                }
+
+                // is migration required for ZZX?
+                if (project.projectTypeTraits.isZZX) {
+                    if (
+                        !(
+                            widgets.length == 1 &&
+                            widgets[0].type == "ZzxScreenWidget"
+                        )
+                    ) {
+                        // do migration
+                        jsObject.components = [
+                            ...actions,
+                            {
+                                type: "ZzxScreenWidget",
+                                left: jsObject.left,
+                                top: jsObject.top,
+                                width: jsObject.width,
+                                height: jsObject.height,
+                                leftUnit: "px",
+                                topUnit: "px",
+                                widthUnit: "px",
+                                heightUnit: "px",
+                                scrollbarMode: "auto",
+                                scrollDirection: "all",
+                                hiddenFlagType: "literal",
+                                clickableFlagType: "literal",
+                                checkedStateType: "literal",
+                                disabledStateType: "literal",
+                                flags: "PRESS_LOCK|CLICK_FOCUSABLE|GESTURE_BUBBLE|SNAPPABLE|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_CHAIN",
+                                clickableFlag: true,
+                                children: widgets
+                            }
+                        ];
+                    }
                 }
             }
 
@@ -713,6 +752,38 @@ export class Page extends Flow {
         addObjectHook: (page: Page, parent: IEezObject) => {
             page.isUsedAsUserWidget =
                 parent == ProjectEditor.getProject(parent).userWidgets;
+
+            // For ZZX projects, auto-add ZzxScreenWidget as the root component
+            const project = ProjectEditor.getProject(parent);
+            if (project.projectTypeTraits.isZZX && !page.isUsedAsUserWidget) {
+                if (page.components.length === 0) {
+                    const zzxScreenWidgetJsObject: any = {
+                        type: "ZzxScreenWidget",
+                        left: page.left,
+                        top: page.top,
+                        width: page.width,
+                        height: page.height,
+                        leftUnit: "px",
+                        topUnit: "px",
+                        widthUnit: "px",
+                        heightUnit: "px",
+                        scrollbarMode: "auto",
+                        scrollDirection: "all",
+                        hiddenFlagType: "literal",
+                        clickableFlagType: "literal",
+                        checkedStateType: "literal",
+                        disabledStateType: "literal",
+                        flags: "PRESS_LOCK|CLICK_FOCUSABLE|GESTURE_BUBBLE|SNAPPABLE|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_CHAIN",
+                        clickableFlag: true,
+                        children: []
+                    };
+                    page.components.push(createObject<Widget>(
+                        project._store,
+                        zzxScreenWidgetJsObject,
+                        Widget
+                    ));
+                }
+            }
         },
 
         getIcon: (page: Page) =>
@@ -1177,12 +1248,16 @@ export class Page extends Flow {
     }
 
     get lvglScreenWidget() {
-        return this.isUsedAsUserWidget ||
-            !ProjectEditor.getProject(this).projectTypeTraits.isLVGL
-            ? undefined
-            : (this.components.find(
-                component => component instanceof Widget
-            ) as LVGLWidget);
+        if (this.isUsedAsUserWidget) {
+            return undefined;
+        }
+        const project = ProjectEditor.getProject(this);
+        if (!project.projectTypeTraits.isLVGL && !project.projectTypeTraits.isZZX) {
+            return undefined;
+        }
+        return (this.components.find(
+            component => component instanceof Widget
+        ) as LVGLWidget);
     }
 
     lvglCreate(
