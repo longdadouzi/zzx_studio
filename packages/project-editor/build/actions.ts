@@ -31,7 +31,7 @@ function buildActionsFuncsDecl(
             "action_",
             action,
             NamingConvention.UnderscoreLowerCase
-        )}(${projectStore.projectTypeTraits.isLVGL ? "lv_event_t * e" : ""});`;
+        )}(${projectStore.projectTypeTraits.isLVGL || projectStore.projectTypeTraits.isZZX ? "lv_event_t * e" : ""});`;
     });
 
     return actions.join("\n");
