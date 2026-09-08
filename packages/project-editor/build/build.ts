@@ -451,7 +451,8 @@ function anythingToBuild(projectStore: ProjectStore) {
         project.settings.build.files.length > 0 ||
         projectStore.masterProject ||
         project.projectTypeTraits.isDashboard ||
-        project.projectTypeTraits.isLVGL
+        project.projectTypeTraits.isLVGL ||
+        project.projectTypeTraits.isZZX
     );
 }
 
@@ -618,7 +619,10 @@ export async function build(
                 configurationBuildResults
             );
 
-            if (project.projectTypeTraits.isLVGL) {
+            if (
+                project.projectTypeTraits.isLVGL ||
+                project.projectTypeTraits.isZZX
+            ) {
                 await generateSourceCodeForEezFramework(
                     project,
                     destinationFolderPath || "",

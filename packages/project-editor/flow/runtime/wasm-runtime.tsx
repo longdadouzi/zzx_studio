@@ -75,6 +75,7 @@ import type {
 import type { Page } from "project-editor/features/page/page";
 import { createWasmWorker } from "project-editor/flow/runtime/wasm-worker";
 import { LVGLPageViewerRuntime } from "project-editor/lvgl/page-runtime";
+import { ZzxPageViewerRuntime } from "project-editor/zzx/page-runtime";
 import { getClassByName } from "project-editor/core/object";
 import { FLOW_EVENT_KEYDOWN } from "project-editor/flow/runtime/flow-events";
 import { preloadAllBitmaps } from "project-editor/features/bitmap/bitmap";
@@ -150,6 +151,7 @@ export class WasmRuntime extends RemoteRuntime {
     componentProperties = new ComponentProperties(this);
 
     lgvlPageRuntime: LVGLPageViewerRuntime | undefined;
+    zzxPageRuntime: ZzxPageViewerRuntime | undefined;
 
     selectedDashboardTheme: string | undefined;
 
@@ -176,9 +178,18 @@ export class WasmRuntime extends RemoteRuntime {
 
     async doStartRuntime(isDebuggerActive: boolean) {
         // await new Promise(resolve => setTimeout(resolve, 100));
+        console.log(
+            "[ZZX-FLOW] doStartRuntime",
+            "wasm-runtime.tsx:181",
+            "isDebuggerActive=", isDebuggerActive,
+            "isLVGL=", this.projectStore.projectTypeTraits.isLVGL,
+            "isZZX=", this.projectStore.projectTypeTraits.isZZX,
+            "lvglVersion=", this.projectStore.project.settings.general.lvglVersion
+        );
 
         if (this.projectStore.projectTypeTraits.isLVGL ||
             this.projectStore.projectTypeTraits.isZZX) {
+            console.log("[ZZX-FLOW] preloading fonts", "wasm-runtime.tsx:189");
             for (const font of this.projectStore.project.fonts) {
                 await font.getLvglBinFileAsync();
             }
@@ -206,9 +217,21 @@ export class WasmRuntime extends RemoteRuntime {
         if (!result) {
             result = await this.projectStore.buildAssets();
         }
+        console.log(
+            "[ZZX-FLOW] buildAssets result",
+            "wasm-runtime.tsx:223",
+            "result=", result ? "ok" : "undefined",
+            "hasGUI_ASSETS_DATA_MAP_JS=", !!(result && (result as any).GUI_ASSETS_DATA_MAP_JS)
+        );
 
         const outputSection = this.projectStore.outputSectionsStore.getSection(
             Section.OUTPUT
+        );
+        console.log(
+            "[ZZX-FLOW] outputSection",
+            "wasm-runtime.tsx:228",
+            "numErrors=", outputSection.numErrors,
+            "numWarnings=", outputSection.numWarnings
         );
         if (outputSection.numErrors > 0 || outputSection.numWarnings > 0) {
             this.projectStore.layoutModels.selectTab(
@@ -223,6 +246,11 @@ export class WasmRuntime extends RemoteRuntime {
         }
 
         this.assetsMap = result.GUI_ASSETS_DATA_MAP_JS as AssetsMap;
+        console.log(
+            "[ZZX-FLOW] assetsMap",
+            "wasm-runtime.tsx:243",
+            "assetsMap=", this.assetsMap ? "ok" : "undefined"
+        );
         if (!this.assetsMap) {
             this.stopRuntimeWithError("Build error");
             this.projectStore.setEditorMode();
@@ -297,6 +325,8 @@ export class WasmRuntime extends RemoteRuntime {
 
         if (this.projectStore.projectTypeTraits.isLVGL) {
             this.lgvlPageRuntime = new LVGLPageViewerRuntime(this);
+        } else if (this.projectStore.projectTypeTraits.isZZX) {
+            this.zzxPageRuntime = new ZzxPageViewerRuntime(this);
         }
     }
 
@@ -325,6 +355,9 @@ export class WasmRuntime extends RemoteRuntime {
 
         if (this.lgvlPageRuntime) {
             this.lgvlPageRuntime.unmount();
+        }
+        if (this.zzxPageRuntime) {
+            this.zzxPageRuntime.unmount();
         }
 
         if (this.worker) {
@@ -414,11 +447,16 @@ export class WasmRuntime extends RemoteRuntime {
         if (workerToRenderMessage.getLvglScreenByName) {
             return this.lgvlPageRuntime?.getLvglScreenByName(
                 workerToRenderMessage.getLvglScreenByName.name
+            ) ?? this.zzxPageRuntime?.getLvglScreenByName(
+                workerToRenderMessage.getLvglScreenByName.name
             );
         }
         
         if (workerToRenderMessage.getLvglObjectByName) {
             return this.lgvlPageRuntime?.getLvglObjectByName(
+                workerToRenderMessage.getLvglObjectByName.name,
+                []
+            ) ?? this.zzxPageRuntime?.getLvglObjectByName(
                 workerToRenderMessage.getLvglObjectByName.name,
                 []
             );
@@ -427,11 +465,15 @@ export class WasmRuntime extends RemoteRuntime {
         if (workerToRenderMessage.getLvglGroupByName) {
             return this.lgvlPageRuntime?.getLvglGroupByName(
                 workerToRenderMessage.getLvglGroupByName.name
+            ) ?? this.zzxPageRuntime?.getLvglGroupByName(
+                workerToRenderMessage.getLvglGroupByName.name
             );
         }
         
         if (workerToRenderMessage.getLvglStyleByName) {
             return this.lgvlPageRuntime?.getLvglStyleByName(
+                workerToRenderMessage.getLvglStyleByName.name
+            ) ?? this.zzxPageRuntime?.getLvglStyleByName(
                 workerToRenderMessage.getLvglStyleByName.name
             );
         }
@@ -439,6 +481,8 @@ export class WasmRuntime extends RemoteRuntime {
         if (workerToRenderMessage.getLvglImageByName) {
             return (
                 this.lgvlPageRuntime?.getBitmapPtrByName(
+                    workerToRenderMessage.getLvglImageByName.name
+                ) ?? this.zzxPageRuntime?.getBitmapPtrByName(
                     workerToRenderMessage.getLvglImageByName.name
                 ) ?? 0
             );
@@ -448,6 +492,8 @@ export class WasmRuntime extends RemoteRuntime {
             return (
                 this.lgvlPageRuntime?.getFontPtrByName(
                     workerToRenderMessage.getLvglFontByName.name
+                ) ?? this.zzxPageRuntime?.getFontPtrByName(
+                    workerToRenderMessage.getLvglFontByName.name
                 ) ?? 0
             );
         }
@@ -455,11 +501,17 @@ export class WasmRuntime extends RemoteRuntime {
         if (workerToRenderMessage.getLvglObjectNameFromIndex) {
             return this.lgvlPageRuntime?.getLvglObjectNameFromIndex(
                 workerToRenderMessage.getLvglObjectNameFromIndex.index
+            ) ?? this.zzxPageRuntime?.getLvglObjectNameFromIndex(
+                workerToRenderMessage.getLvglObjectNameFromIndex.index
             );
         }
         
         if (workerToRenderMessage.lvglObjAddStyle) {
             this.lgvlPageRuntime?.addStyle(
+                workerToRenderMessage.lvglObjAddStyle.targetObj,
+                workerToRenderMessage.lvglObjAddStyle.styleIndex
+            );
+            this.zzxPageRuntime?.addStyle(
                 workerToRenderMessage.lvglObjAddStyle.targetObj,
                 workerToRenderMessage.lvglObjAddStyle.styleIndex
             );
@@ -471,11 +523,18 @@ export class WasmRuntime extends RemoteRuntime {
                 workerToRenderMessage.lvglObjRemoveStyle.targetObj,
                 workerToRenderMessage.lvglObjRemoveStyle.styleIndex
             );
+            this.zzxPageRuntime?.removeStyle(
+                workerToRenderMessage.lvglObjRemoveStyle.targetObj,
+                workerToRenderMessage.lvglObjRemoveStyle.styleIndex
+            );
             return;
         }
         
         if (workerToRenderMessage.lvglSetColorTheme) {
             this.lgvlPageRuntime?.setColorTheme(
+                workerToRenderMessage.lvglSetColorTheme.themeName
+            );
+            this.zzxPageRuntime?.setColorTheme(
                 workerToRenderMessage.lvglSetColorTheme.themeName
             );
             return;
@@ -485,6 +544,9 @@ export class WasmRuntime extends RemoteRuntime {
             this.lgvlPageRuntime?.lvglCreateScreen(
                 workerToRenderMessage.lvglCreateScreen.screenIndex
             );
+            this.zzxPageRuntime?.lvglCreateScreen(
+                workerToRenderMessage.lvglCreateScreen.screenIndex
+            );
             return;
         }
         
@@ -492,16 +554,25 @@ export class WasmRuntime extends RemoteRuntime {
             this.lgvlPageRuntime?.lvglDeleteScreen(
                 workerToRenderMessage.lvglDeleteScreen.screenIndex
             );
+            this.zzxPageRuntime?.lvglDeleteScreen(
+                workerToRenderMessage.lvglDeleteScreen.screenIndex
+            );
             return;
         }
         
         if (workerToRenderMessage.lvglScreenTick) {
             this.lgvlPageRuntime?.lvglScreenTick();
+            this.zzxPageRuntime?.lvglScreenTick();
             return;
         }
         
         if (workerToRenderMessage.lvglOnEventHandler) {
             this.lgvlPageRuntime?.lvglOnEventHandler(
+                workerToRenderMessage.lvglOnEventHandler.obj,
+                workerToRenderMessage.lvglOnEventHandler.eventCode,
+                workerToRenderMessage.lvglOnEventHandler.event
+            );
+            this.zzxPageRuntime?.lvglOnEventHandler(
                 workerToRenderMessage.lvglOnEventHandler.obj,
                 workerToRenderMessage.lvglOnEventHandler.eventCode,
                 workerToRenderMessage.lvglOnEventHandler.event
@@ -562,6 +633,9 @@ export class WasmRuntime extends RemoteRuntime {
 
             if (this.lgvlPageRuntime) {
                 this.lgvlPageRuntime.mount();
+            }
+            if (this.zzxPageRuntime) {
+                this.zzxPageRuntime.mount();
             }
 
             this.debuggerConnection.onConnected();

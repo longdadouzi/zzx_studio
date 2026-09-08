@@ -1040,7 +1040,8 @@ export class General extends EezObject {
                     return (
                         general.projectType != ProjectType.FIRMWARE &&
                         general.projectType != ProjectType.FIRMWARE_MODULE &&
-                        general.projectType != ProjectType.LVGL
+                        general.projectType != ProjectType.LVGL &&
+                        general.projectType != ProjectType.ZZX
                     );
                 }
             },

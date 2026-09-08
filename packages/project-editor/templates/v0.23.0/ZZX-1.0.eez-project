@@ -11,7 +11,7 @@
       "zzxVersion": "1.0",
       "extensions": [],
       "imports": [],
-      "flowSupport": false,
+      "flowSupport": true,
       "displayWidth": 800,
       "displayHeight": 480,
       "displayBorderRadius": 0,

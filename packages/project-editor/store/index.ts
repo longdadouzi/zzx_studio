@@ -1330,7 +1330,13 @@ export class ProjectStore {
         }
 
         if (this.runtime) {
-            if (this.runtime.isDebuggerActive) {
+            if (this.runtime.isStopped) {
+                // Runtime exists but is stopped - need to restart it
+                runInAction(() => {
+                    this.runtime = undefined;
+                });
+                this.setRuntimeMode(false);
+            } else if (this.runtime.isDebuggerActive) {
                 this.runtime.toggleDebugger();
             }
         } else {
@@ -1345,6 +1351,12 @@ export class ProjectStore {
         }
 
         if (!this.runtime) {
+            this.setRuntimeMode(true);
+        } else if (this.runtime.isStopped) {
+            // Runtime exists but is stopped - need to restart it
+            runInAction(() => {
+                this.runtime = undefined;
+            });
             this.setRuntimeMode(true);
         } else {
             if (!this.runtime.isDebuggerActive) {

@@ -1858,21 +1858,23 @@ const ProjectTypeComponent = observer(
                                     projectType.displayHeight != undefined
                                         ? `${projectType.displayWidth} x ${projectType.displayHeight}`
                                         : undefined,
-                                "LVGL version":
-                                    projectType.projectType ==
-                                        PROJECT_TYPE_NAMES[ProjectType.LVGL] ||
-                                    projectType.projectType ==
-                                        PROJECT_TYPE_NAMES[ProjectType.ZZX]
-                                        ? this.props.wizardModel.section ==
-                                              "templates" &&
-                                          (projectType.id == "LVGL" ||
-                                              projectType.id ==
-                                                  "LVGL with EEZ Flow")
-                                            ? "8.x | 9.x"
-                                            : projectType.id == ProjectType.ZZX
-                                            ? "8.4.0"
-                                            : undefined
-                                        : undefined
+                                ...(projectType.projectType == PROJECT_TYPE_NAMES[ProjectType.LVGL]
+                                    ? {
+                                          "LVGL version":
+                                              this.props.wizardModel.section ==
+                                                      "templates" &&
+                                              (projectType.id == "LVGL" ||
+                                                  projectType.id ==
+                                                      "LVGL with EEZ Flow")
+                                                  ? "8.x | 9.x"
+                                                  : undefined
+                                      }
+                                    : {}),
+                                ...(projectType.projectType == PROJECT_TYPE_NAMES[ProjectType.ZZX]
+                                    ? {
+                                          "zZX version": "1.0"
+                                      }
+                                    : {})
                             }}
                         />
                     </div>
