@@ -71,6 +71,7 @@ import { validators } from "eez-studio-shared/validation";
 import * as eezGuiDraw from "project-editor/flow/editor/eez-gui-draw";
 import type { WasmRuntime } from "project-editor/flow/runtime/wasm-runtime";
 import { LVGLPage } from "project-editor/lvgl/Page";
+import { ZzxPage } from "project-editor/zzx/Page";
 import type { LVGLPageRuntime } from "project-editor/lvgl/page-runtime";
 import type { LVGLBuild } from "project-editor/lvgl/build";
 import { visitObjects } from "project-editor/core/search";
@@ -587,9 +588,10 @@ export class Page extends Flow {
             }
 
             // migrate old LVGL project so that all root widgets are childs of the single LVGLScreenWidget
+            // ZZX projects do NOT use ScreenWidget - they keep flat structure like Dashboard
             if (
                 !jsObject.isUsedAsUserWidget &&
-                (project.projectTypeTraits.isLVGL || project.projectTypeTraits.isZZX)
+                project.projectTypeTraits.isLVGL
             ) {
                 const widgets = [];
                 const actions = [];
@@ -621,41 +623,6 @@ export class Page extends Flow {
                             ...actions,
                             {
                                 type: "LVGLScreenWidget",
-                                left: jsObject.left,
-                                top: jsObject.top,
-                                width: jsObject.width,
-                                height: jsObject.height,
-                                leftUnit: "px",
-                                topUnit: "px",
-                                widthUnit: "px",
-                                heightUnit: "px",
-                                scrollbarMode: "auto",
-                                scrollDirection: "all",
-                                hiddenFlagType: "literal",
-                                clickableFlagType: "literal",
-                                checkedStateType: "literal",
-                                disabledStateType: "literal",
-                                flags: "PRESS_LOCK|CLICK_FOCUSABLE|GESTURE_BUBBLE|SNAPPABLE|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_CHAIN",
-                                clickableFlag: true,
-                                children: widgets
-                            }
-                        ];
-                    }
-                }
-
-                // is migration required for ZZX?
-                if (project.projectTypeTraits.isZZX) {
-                    if (
-                        !(
-                            widgets.length == 1 &&
-                            widgets[0].type == "ZzxScreenWidget"
-                        )
-                    ) {
-                        // do migration
-                        jsObject.components = [
-                            ...actions,
-                            {
-                                type: "ZzxScreenWidget",
                                 left: jsObject.left,
                                 top: jsObject.top,
                                 width: jsObject.width,
@@ -752,38 +719,6 @@ export class Page extends Flow {
         addObjectHook: (page: Page, parent: IEezObject) => {
             page.isUsedAsUserWidget =
                 parent == ProjectEditor.getProject(parent).userWidgets;
-
-            // For ZZX projects, auto-add ZzxScreenWidget as the root component
-            const project = ProjectEditor.getProject(parent);
-            if (project.projectTypeTraits.isZZX && !page.isUsedAsUserWidget) {
-                if (page.components.length === 0) {
-                    const zzxScreenWidgetJsObject: any = {
-                        type: "ZzxScreenWidget",
-                        left: page.left,
-                        top: page.top,
-                        width: page.width,
-                        height: page.height,
-                        leftUnit: "px",
-                        topUnit: "px",
-                        widthUnit: "px",
-                        heightUnit: "px",
-                        scrollbarMode: "auto",
-                        scrollDirection: "all",
-                        hiddenFlagType: "literal",
-                        clickableFlagType: "literal",
-                        checkedStateType: "literal",
-                        disabledStateType: "literal",
-                        flags: "PRESS_LOCK|CLICK_FOCUSABLE|GESTURE_BUBBLE|SNAPPABLE|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_CHAIN",
-                        clickableFlag: true,
-                        children: []
-                    };
-                    page.components.push(createObject<Widget>(
-                        project._store,
-                        zzxScreenWidgetJsObject,
-                        Widget
-                    ));
-                }
-            }
         },
 
         getIcon: (page: Page) =>
@@ -992,6 +927,23 @@ export class Page extends Flow {
                         flowContext={flowContext}
                     />
                     <LVGLPage page={this} flowContext={flowContext} />
+                </>
+            );
+        }
+
+        if (flowContext.projectStore.projectTypeTraits.isZZX) {
+            // ZZX Studio: ZZX projects must use ZzxPage (drives
+            // ZzxPageEditorRuntime + ZZX's SimulatorLVGLCode) — otherwise
+            // the canvas isn't mounted at all (ZZX projects fall through to
+            // the dashboard fallback below) and the page is rendered as
+            // transparent empty.
+            return (
+                <>
+                    <ComponentEnclosure
+                        component={this}
+                        flowContext={flowContext}
+                    />
+                    <ZzxPage page={this} flowContext={flowContext} />
                 </>
             );
         }
@@ -1252,7 +1204,12 @@ export class Page extends Flow {
             return undefined;
         }
         const project = ProjectEditor.getProject(this);
-        if (!project.projectTypeTraits.isLVGL && !project.projectTypeTraits.isZZX) {
+        // ZZX Studio: ZZX projects also use a Screen widget as the page root
+        // (ZzxScreenWidget in zzx/widgets/Screen.tsx). The original guard
+        // only admitted projectTypeTraits.isLVGL, which made
+        // page.lvglScreenWidget always undefined for ZZX → runtime crashed
+        // at zzx/page-runtime.ts:1655 (`lvglScreenWidget!.localStyles`).
+        if (!isLVGLProject(project)) {
             return undefined;
         }
         return (this.components.find(

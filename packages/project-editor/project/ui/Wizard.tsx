@@ -1396,8 +1396,12 @@ export class WizardModel {
                     }
 
                     // zZX 模板复用 LVGL 模板，这里把 projectType 改写为 zZX
+                    // 参考 LVGL 模板处理：把模板里硬编码的 lvglVersion 强制覆盖为 ZZX 实际支持的版本。
+                    // 否则模板里的 "8.3" 不在 zzx/lvgl-versions.ts 的 versions 表里，
+                    // 运行时 getVersionProperty() 拿到 undefined.version_8 → 模板显示异常。
                     if (this.type == ProjectType.ZZX) {
                         projectTemplate.settings.general.projectType = ProjectType.ZZX;
+                        projectTemplate.settings.general.lvglVersion = "8.4.0";
                         projectTemplate.settings.general.zzxVersion = "1.0";
                     }
 
