@@ -1852,6 +1852,7 @@ export class Component extends EezObject {
                 type: PropertyType.Array,
                 typeClass: CustomInput,
                 propertyGridGroup: flowGroup,
+                hideInPropertyGrid: true,
                 partOfNavigation: false,
                 enumerable: false,
                 defaultValue: [],
@@ -1866,6 +1867,7 @@ export class Component extends EezObject {
                 type: PropertyType.Array,
                 typeClass: CustomOutput,
                 propertyGridGroup: flowGroup,
+                hideInPropertyGrid: true,
                 partOfNavigation: false,
                 enumerable: false,
                 defaultValue: [],
@@ -1878,6 +1880,7 @@ export class Component extends EezObject {
                 name: "catchError",
                 type: PropertyType.Boolean,
                 propertyGridGroup: flowGroup,
+                hideInPropertyGrid: true,
                 disabled: (component: Component) =>
                     !component.catchError &&
                     (isNotProjectWithFlowSupport(component) ||
@@ -2905,6 +2908,7 @@ export class Widget extends Component {
                 name: "outputWidgetHandle",
                 type: PropertyType.Boolean,
                 propertyGridGroup: flowGroup,
+                hideInPropertyGrid: true,
                 disabled: isNotDashboardProject,
                 checkboxStyleSwitch: true
             }
