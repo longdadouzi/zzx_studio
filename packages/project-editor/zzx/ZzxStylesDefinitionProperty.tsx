@@ -33,7 +33,7 @@ import {
 } from "project-editor/zzx/page-runtime";
 import { ITreeNode, Tree } from "eez-studio-ui/tree";
 import { Checkbox } from "project-editor/ui-components/PropertyGrid/Checkbox";
-import { LVGL_STYLE_STATES } from "project-editor/zzx/lvgl-constants";
+import { getStyleStatesForPart } from "project-editor/zzx/lvgl-constants";
 
 type TreeNodeData =
     | {
@@ -255,7 +255,7 @@ export const ZzxStylesDefinitionTree = observer(
         getNumModificationsForPart(part: ZzxParts) {
             let result = 0;
 
-            for (const state of LVGL_STYLE_STATES) {
+            for (const state of getStyleStatesForPart(part)) {
                 for (const propertiesGroup of lvglProperties) {
                     result += getNumModificationsForPropertiesGroup(
                         this.props.objects,
@@ -350,7 +350,7 @@ export const ZzxStylesDefinitionTree = observer(
                                               : `${partLabel} (${numModifications})`}
                                       </span>
                                   ),
-                                  children: LVGL_STYLE_STATES.map(state => {
+                                  children: getStyleStatesForPart(part).map(state => {
                                       const numModifications =
                                           this.getNumModificationsForPartAndState(
                                               part,

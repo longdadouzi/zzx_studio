@@ -526,6 +526,8 @@ export function getValueLabel(
 
 ////////////////////////////////////////////////////////////////////////////////
 
+export const GLOBAL_VARIABLE_BASIC_TYPE_NAMES = ["integer", "string"];
+
 export const VariableTypeSelect = observer(
     class VariableTypeSelect extends React.Component<{
         value: string;
@@ -533,6 +535,8 @@ export const VariableTypeSelect = observer(
         project: Project;
         readOnly?: boolean;
         forwardRef?: any;
+        basicTypeNames?: string[];
+        basicTypesOnly?: boolean;
     }> {
         static contextType = ProjectContext;
         declare context: React.ContextType<typeof ProjectContext>;
@@ -638,13 +642,17 @@ export const VariableTypeSelect = observer(
 
             const { value, onChange, project } = this.props;
 
-            const basicTypeNames = this.props.project.projectTypeTraits.isLVGL
-                ? this.props.project.projectTypeTraits.hasFlowSupport
-                    ? LVGL_FLOW_BASIC_TYPE_NAMES
-                    : LVGL_BASIC_TYPE_NAMES
-                : this.props.project.projectTypeTraits.isDashboard
-                ? BASIC_TYPE_NAMES
-                : FIRMWARE_BASIC_TYPE_NAMES;
+            const basicTypeNames =
+                this.props.basicTypeNames ??
+                (this.props.project.projectTypeTraits.isLVGL
+                    ? this.props.project.projectTypeTraits.hasFlowSupport
+                        ? LVGL_FLOW_BASIC_TYPE_NAMES
+                        : LVGL_BASIC_TYPE_NAMES
+                    : this.props.project.projectTypeTraits.isDashboard
+                      ? BASIC_TYPE_NAMES
+                      : FIRMWARE_BASIC_TYPE_NAMES);
+
+            const showExtendedTypes = !this.props.basicTypesOnly;
 
             const basicTypes = basicTypeNames.map(basicTypeName => {
                 return (
@@ -662,6 +670,7 @@ export const VariableTypeSelect = observer(
             });
 
             const objectTypes =
+                showExtendedTypes &&
                 this.props.project.projectTypeTraits.hasFlowSupport &&
                 !this.props.project.projectTypeTraits.isLVGL
                     ? [...project._store.objectVariableTypes.keys()].map(
@@ -687,7 +696,8 @@ export const VariableTypeSelect = observer(
                 ...getSystemEnums(this.props.project._store)
             ];
 
-            const enums = enumTypes.map(enumDef => (
+            const enums = showExtendedTypes
+                ? enumTypes.map(enumDef => (
                 <li
                     key={enumDef.name}
                     value={addType(`enum:${enumDef.name}`)}
@@ -698,7 +708,8 @@ export const VariableTypeSelect = observer(
                 >
                     {`enum:${enumDef.name}`}
                 </li>
-            ));
+            ))
+                : [];
 
             const structureTypes = [
                 ...project.variables.structures,
@@ -707,9 +718,10 @@ export const VariableTypeSelect = observer(
                     : SYSTEM_STRUCTURES)
             ];
 
-            const structures = this.props.project.projectTypeTraits
-                .hasFlowSupport
-                ? structureTypes.map(struct => (
+            const structures =
+                showExtendedTypes &&
+                this.props.project.projectTypeTraits.hasFlowSupport
+                    ? structureTypes.map(struct => (
                       <li
                           key={struct.name}
                           value={addType(`struct:${struct.name}`)}
@@ -721,11 +733,12 @@ export const VariableTypeSelect = observer(
                           {`struct:${struct.name}`}
                       </li>
                   ))
-                : [];
+                    : [];
 
             const arrayOfBasicTypes =
-                !this.props.project.projectTypeTraits.isLVGL ||
-                this.props.project.projectTypeTraits.hasFlowSupport
+                showExtendedTypes &&
+                (!this.props.project.projectTypeTraits.isLVGL ||
+                    this.props.project.projectTypeTraits.hasFlowSupport)
                     ? basicTypeNames.map(basicTypeName => {
                           return (
                               <li
@@ -745,6 +758,7 @@ export const VariableTypeSelect = observer(
                     : [];
 
             const arrayOfObjects =
+                showExtendedTypes &&
                 this.props.project.projectTypeTraits.hasFlowSupport &&
                 !this.props.project.projectTypeTraits.isLVGL
                     ? [...project._store.objectVariableTypes.keys()].map(
@@ -767,9 +781,10 @@ export const VariableTypeSelect = observer(
                       )
                     : [];
 
-            const arrayOfEnums = this.props.project.projectTypeTraits
-                .hasFlowSupport
-                ? project.variables.enums.map(enumDef => (
+            const arrayOfEnums =
+                showExtendedTypes &&
+                this.props.project.projectTypeTraits.hasFlowSupport
+                    ? project.variables.enums.map(enumDef => (
                       <li
                           key={enumDef.name}
                           value={addType(`array:enum:${enumDef.name}`)}
@@ -781,11 +796,12 @@ export const VariableTypeSelect = observer(
                           {`array:enum:${enumDef.name}`}
                       </li>
                   ))
-                : [];
+                    : [];
 
-            const arrayOfStructures = this.props.project.projectTypeTraits
-                .hasFlowSupport
-                ? structureTypes.map(struct => (
+            const arrayOfStructures =
+                showExtendedTypes &&
+                this.props.project.projectTypeTraits.hasFlowSupport
+                    ? structureTypes.map(struct => (
                       <li
                           key={struct.name}
                           value={addType(`array:struct:${struct.name}`)}
@@ -799,7 +815,7 @@ export const VariableTypeSelect = observer(
                           {`array:struct:${struct.name}`}
                       </li>
                   ))
-                : [];
+                    : [];
 
             const portal = ReactDOM.createPortal(
                 <div
@@ -1016,6 +1032,35 @@ export const VariableTypeFieldComponent = observer(
                     }}
                     project={this.project}
                     readOnly={false}
+                />
+            );
+        }
+    }
+);
+
+export const GlobalVariableTypeFieldComponent = observer(
+    class GlobalVariableTypeFieldComponent extends FieldComponent {
+        get project() {
+            return this.props.dialogContext as Project;
+        }
+
+        render() {
+            return (
+                <VariableTypeSelect
+                    value={
+                        this.props.values[this.props.fieldProperties.name] ?? ""
+                    }
+                    onChange={(value: string) => {
+                        runInAction(() => {
+                            this.props.values["defaultValue"] =
+                                getDefaultValueForType(this.project, value);
+                        });
+                        this.props.onChange(value);
+                    }}
+                    project={this.project}
+                    readOnly={false}
+                    basicTypeNames={GLOBAL_VARIABLE_BASIC_TYPE_NAMES}
+                    basicTypesOnly={true}
                 />
             );
         }

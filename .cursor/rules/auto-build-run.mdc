@@ -1,0 +1,49 @@
+---
+description: Auto rebuild and run Electron app after code changes
+alwaysApply: true
+---
+
+# Auto Build & Run After Changes
+
+After making any code changes in this repository, automatically rebuild and run the app before finishing the task.
+
+## Build commands
+
+- **TypeScript/TSX-only changes** in `packages/`: run `npm run build-src`
+- **CSS, WASM, LVGL tools, or other assets changed**: run `npm run build`
+- **First run or uncertain scope**: run `npm run build`
+
+Run all commands from the repository root (`D:\Code\0908\studio-master_lqy`).
+
+## Run command
+
+After a successful build, start the app:
+
+```bash
+npm start
+```
+
+Run `npm start` in the background if a long-running dev session is expected.
+
+## Windows notes
+
+- Prefer Git Bash if PowerShell hits `node-gyp` or path issues
+- If Electron is already running, stop the previous instance before starting a new one so changes are picked up
+
+## Agent workflow
+
+1. Make code changes
+2. Run the appropriate build command and wait for success
+3. Start or restart the app with `npm start`
+4. Commit changes to local git (see below)
+5. Report build/run/commit status to the user
+
+## Auto commit
+
+After a successful build and run, automatically commit all related changes to local git.
+
+- Write a brief commit message in Chinese (1-2 sentences) describing the purpose of the change
+- Stage only files changed in the current task (include `.cursor/rules/` when rules were added or updated)
+- Do not push unless the user explicitly asks
+- Do not commit secrets (`.env`, credentials, etc.)
+- Follow the repository's existing commit message style

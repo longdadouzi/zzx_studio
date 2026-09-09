@@ -57,6 +57,7 @@ import {
     variableTypeProperty,
     migrateType,
     VariableTypeFieldComponent,
+    GlobalVariableTypeFieldComponent,
     isObjectType,
     isIntegerVariable,
     isEnumVariable,
@@ -570,9 +571,11 @@ export class Variable extends EezObject {
                 );
             }
 
+            const isLocalVariable = !!ProjectEditor.getFlow(parent);
+
             const result = await showGenericDialog({
                 dialogDefinition: {
-                    title: ProjectEditor.getFlow(parent)
+                    title: isLocalVariable
                         ? "New Local Variable"
                         : "New Global Variable",
                     fields: [
@@ -590,7 +593,9 @@ export class Variable extends EezObject {
                         },
                         {
                             name: "type",
-                            type: VariableTypeFieldComponent,
+                            type: isLocalVariable
+                                ? VariableTypeFieldComponent
+                                : GlobalVariableTypeFieldComponent,
                             validators: [validators.required]
                         },
                         {

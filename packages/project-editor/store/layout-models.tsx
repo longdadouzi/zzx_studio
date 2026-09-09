@@ -392,7 +392,7 @@ export class LayoutModels extends AbstractLayoutModels {
         return [
             {
                 name: "rootEditor",
-                version: 118,
+                version: 119,
                 json: {
                     global: LayoutModels.GLOBAL_OPTIONS,
                     borders: this.borders,
@@ -407,11 +407,7 @@ export class LayoutModels extends AbstractLayoutModels {
                                         type: "tabset",
                                         weight: 1,
                                         enableClose: false,
-                                        children: [
-                                            LayoutModels.PAGES_TAB,
-                                            LayoutModels.WIDGETS_TAB,
-                                            LayoutModels.ACTIONS_TAB
-                                        ]
+                                        children: [LayoutModels.PAGES_TAB]
                                     },
                                     {
                                         type: "tabset",
@@ -560,7 +556,7 @@ export class LayoutModels extends AbstractLayoutModels {
             },
             {
                 name: "rootRuntime",
-                version: 55,
+                version: 56,
                 json: {
                     global: LayoutModels.GLOBAL_OPTIONS,
                     layout: {
@@ -574,11 +570,7 @@ export class LayoutModels extends AbstractLayoutModels {
                                     {
                                         type: "tabset",
                                         weight: 1,
-                                        children: [
-                                            LayoutModels.PAGES_TAB,
-                                            LayoutModels.WIDGETS_TAB,
-                                            LayoutModels.ACTIONS_TAB
-                                        ]
+                                        children: [LayoutModels.PAGES_TAB]
                                     },
                                     {
                                         type: "tabset",
