@@ -25,6 +25,11 @@ import {
     readJsObjectFromFile
 } from "eez-studio-shared/util-electron";
 import { stringCompare } from "eez-studio-shared/string";
+import {
+    DEFAULT_PROJECTS_FOLDER,
+    migrateProjectsFolder,
+    PROJECT_FILE_EXTENSION
+} from "eez-studio-shared/project-file";
 import { _ } from "eez-studio-shared/i18n";
 
 import { showDialog } from "eez-studio-ui/dialog";
@@ -199,16 +204,16 @@ enum SaveOptionsFlags {
 export class WizardModel {
     section: "templates" | "examples" = "templates";
     folder: string | undefined = "_allTemplates";
-    type: string | undefined = "dashboard";
+    type: string | undefined = ProjectType.ZZX;
 
     static makeTemplatesWizardModel() {
         const wizardModel = new WizardModel();
 
         wizardModel.section = "templates";
         wizardModel.folder = "_allTemplates";
-        wizardModel.type = "dashboard";
+        wizardModel.type = ProjectType.ZZX;
 
-        wizardModel.location = getHomePath("eez-projects");
+        wizardModel.location = getHomePath(DEFAULT_PROJECTS_FOLDER);
 
         return wizardModel;
     }
@@ -221,7 +226,7 @@ export class WizardModel {
         wizardModel.type = undefined;
 
         wizardModel.location = getHomePath(
-            "eez-projects" + path.sep + "examples"
+            DEFAULT_PROJECTS_FOLDER + path.sep + "examples"
         );
 
         return wizardModel;
@@ -229,13 +234,7 @@ export class WizardModel {
 
     _name: string | undefined;
     get name() {
-        if (this._name != undefined) {
-            return this._name;
-        }
-
-        return this.selectedProjectType
-            ? this.selectedProjectType.defaultProjectName
-            : undefined;
+        return this._name;
     }
     set name(value: string | undefined) {
         runInAction(() => {
@@ -245,7 +244,7 @@ export class WizardModel {
 
     nameError: string | undefined;
 
-    location: string | undefined = getHomePath("eez-projects");
+    location: string | undefined = getHomePath(DEFAULT_PROJECTS_FOLDER);
     locationError: string | undefined;
 
     createDirectory: boolean = true;
@@ -348,7 +347,7 @@ export class WizardModel {
                     this.folder = options.folder;
                     this.type = options.type;
 
-                    this.location = options.location;
+                    this.location = migrateProjectsFolder(options.location);
                     this.createDirectory = options.createDirectory;
                     this.bb3ProjectOption = options.bb3ProjectOption;
                     this.bb3ProjectFile = options.bb3ProjectFile;
@@ -991,7 +990,7 @@ export class WizardModel {
         if (!this.projectFolderPath) {
             return undefined;
         }
-        return `${this.projectFolderPath}${path.sep}${this.name}.eez-project`;
+        return `${this.projectFolderPath}${path.sep}${this.name}${PROJECT_FILE_EXTENSION}`;
     }
 
     getResourceFilePath(resourceFileRelativePath: string) {
@@ -2573,7 +2572,7 @@ class FileBrowserInput extends React.Component<{
         const result = await dialog.showOpenDialog(getCurrentWindow(), {
             properties: ["openFile"],
             filters: [
-                { name: "EEZ Project", extensions: ["eez-project"] },
+                { name: "ZZX Project", extensions: ["zzx-project", "eez-project"] },
                 { name: "All Files", extensions: ["*"] }
             ]
         });

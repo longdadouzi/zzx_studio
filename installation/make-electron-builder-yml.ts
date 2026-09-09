@@ -113,6 +113,12 @@ files.push(
 
         fileAssociations: [
             {
+                ext: "zzx-project",
+                name: "ZZX Studio Project",
+                role: "Editor",
+                mimeType: "application/x-zzx-project"
+            },
+            {
                 ext: "eez-project",
                 name: "ZZX Studio Project",
                 role: "Editor",
@@ -200,7 +206,10 @@ files.push(
             synopsis: packageJson.description,
             description:
                 "ZZX Studio is a cross-platform visual development tool for serial port screens (串口屏).",
-            mimeTypes: ["application/x-eez-project"]
+            mimeTypes: [
+                "application/x-zzx-project",
+                "application/x-eez-project"
+            ]
         }
     };
 

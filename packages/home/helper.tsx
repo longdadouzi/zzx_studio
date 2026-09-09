@@ -1,3 +1,4 @@
+import { isProjectFile } from "eez-studio-shared/project-file";
 import { ProjectType } from "project-editor/project/project";
 import {
     DASHBOARD_PROJECT_ICON,
@@ -26,7 +27,7 @@ export function getProjectIcon(
             : LVGL_PROJECT_ICON(size);
     }
 
-    const isProject = filePath.endsWith(".eez-project");
+    const isProject = isProjectFile(filePath);
     if (!isProject || projectType == ProjectType.DASHBOARD) {
         return DASHBOARD_PROJECT_ICON(size);
     }

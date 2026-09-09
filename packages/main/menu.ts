@@ -10,10 +10,7 @@ import {
 } from "electron";
 import { autorun, runInAction } from "mobx";
 
-import {
-    importInstrumentDefinitionFile,
-    openHomeWindow
-} from "main/home-window";
+import { openHomeWindow } from "main/home-window";
 import {
     IWindow,
     setForceQuit,
@@ -25,6 +22,12 @@ import { settings, getLocale } from "main/settings";
 import { APP_NAME } from "main/util";
 import { undoManager } from "eez-studio-shared/store";
 import { isDev } from "eez-studio-shared/util-electron";
+import {
+    DASHBOARD_FILE_EXT,
+    isDashboardFile,
+    isProjectFile,
+    PROJECT_OPEN_FILE_FILTER
+} from "eez-studio-shared/project-file";
 import { _s as _, __, loadSyncTranslations } from "eez-studio-shared/i18n";
 
 // Load sync translations on startup
@@ -59,10 +62,10 @@ async function openProjectWithFileDialog(focusedWindow: BaseWindow) {
     const result = await dialog.showOpenDialog(focusedWindow, {
         properties: ["openFile"],
         filters: [
-            { name: "EEZ Project", extensions: ["eez-project"] },
+            PROJECT_OPEN_FILE_FILTER,
             {
                 name: "EEZ Dashboard",
-                extensions: ["eez-dashboard"]
+                extensions: [DASHBOARD_FILE_EXT]
             },
             { name: "All Files", extensions: ["*"] }
         ]
@@ -78,10 +81,7 @@ export function openFile(
     focusedWindow?: any,
     runMode?: boolean
 ) {
-    if (
-        filePath.toLowerCase().endsWith(".eez-project") ||
-        filePath.toLowerCase().endsWith(".eez-dashboard")
-    ) {
+    if (isProjectFile(filePath) || isDashboardFile(filePath)) {
         if (!focusedWindow) {
             focusedWindow = BrowserWindow.getFocusedWindow() || undefined;
         }
@@ -114,10 +114,6 @@ export function saveDebugInfo(focusedWindow?: any) {
 
 function createNewProject() {
     BrowserWindow.getFocusedWindow()!.webContents.send("new-project");
-}
-
-function addInstrument() {
-    BrowserWindow.getFocusedWindow()!.webContents.send("add-instrument");
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -183,13 +179,6 @@ function buildFileMenu(win: IWindow | undefined) {
             accelerator: "CmdOrCtrl+N",
             click: function (item, focusedWindow) {
                 createNewProject();
-            }
-        },
-        {
-            label: _("menu.file.addInstrument"),
-            accelerator: "CmdOrCtrl+Alt+N",
-            click: function (item, focusedWindow) {
-                addInstrument();
             }
         },
         {
@@ -302,31 +291,6 @@ function buildFileMenu(win: IWindow | undefined) {
             });
         }
     }
-
-    fileMenuSubmenu.push(
-        {
-            type: "separator"
-        },
-        {
-            label: _("menu.file.importInstrumentDefinition"),
-            click: async function (item: any, focusedWindow: any) {
-                const result = await dialog.showOpenDialog(focusedWindow, {
-                    properties: ["openFile"],
-                    filters: [
-                        {
-                            name: "Instrument Definition Files",
-                            extensions: ["zip"]
-                        },
-                        { name: "All Files", extensions: ["*"] }
-                    ]
-                });
-                const filePaths = result.filePaths;
-                if (filePaths && filePaths[0]) {
-                    importInstrumentDefinitionFile(filePaths[0]);
-                }
-            }
-        }
-    );
 
     if (win?.activeTabType === "project") {
         fileMenuSubmenu.push(
@@ -611,44 +575,6 @@ function buildViewMenu(win: IWindow | undefined) {
             click: function (item) {
                 if (win) {
                     win.browserWindow.webContents.send("openTab", "home");
-                }
-            }
-        },
-        {
-            label: _("menu.view.history"),
-            click: function (item) {
-                if (win) {
-                    win.browserWindow.webContents.send("openTab", "history");
-                }
-            }
-        },
-        {
-            label: _("menu.view.shortcutsAndGroups"),
-            click: function (item) {
-                if (win) {
-                    win.browserWindow.webContents.send(
-                        "openTab",
-                        "shortcutsAndGroups"
-                    );
-                }
-            }
-        },
-        {
-            label: _("menu.view.notebooks"),
-            click: function (item) {
-                if (win) {
-                    win.browserWindow.webContents.send(
-                        "openTab",
-                        "homeSection_notebooks"
-                    );
-                }
-            }
-        },
-        {
-            label: _("menu.view.extensions"),
-            click: function (item) {
-                if (win) {
-                    win.browserWindow.webContents.send("openTab", "extensions");
                 }
             }
         },

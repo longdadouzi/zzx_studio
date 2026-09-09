@@ -1,10 +1,10 @@
-import path from "path";
 import type { Socket } from "net";
 import { action, observable, runInAction, makeObservable } from "mobx";
 import net from "net";
 import _ from "lodash";
 
 import * as notification from "eez-studio-ui/notification";
+import { getFileNameWithoutExtension } from "eez-studio-shared/util-electron";
 
 import type { InstrumentObject } from "instrument/instrument-object";
 import type { ConnectionParameters } from "instrument/connection/interface";
@@ -204,9 +204,8 @@ export class RemoteRuntime extends RuntimeBase {
                     "."
             );
 
-            const destinationFileName = `${path.basename(
-                this.projectStore.filePath || "",
-                ".eez-project"
+            const destinationFileName = `${getFileNameWithoutExtension(
+                this.projectStore.filePath || ""
             )}.app`;
 
             const sourceFilePath = `${destinationFolderPath}/${destinationFileName}`;

@@ -3,6 +3,7 @@ import path from "path";
 import fs from "fs";
 
 import { guid } from "eez-studio-shared/guid";
+import { getFileNameWithoutExtension } from "eez-studio-shared/util-electron";
 
 import {
     action,
@@ -740,15 +741,9 @@ export abstract class RuntimeBase implements IRuntime {
 
     async saveDebugInfo() {
         let defaultPath;
-        if (this.projectStore.filePath?.endsWith(".eez-project")) {
-            defaultPath = path.basename(
-                this.projectStore.filePath!,
-                ".eez-project"
-            );
-        } else {
-            defaultPath = path.basename(
-                this.projectStore.filePath!,
-                ".eez-dashboard"
+        if (this.projectStore.filePath) {
+            defaultPath = getFileNameWithoutExtension(
+                this.projectStore.filePath
             );
         }
 

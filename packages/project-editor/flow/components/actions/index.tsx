@@ -3008,8 +3008,9 @@ export class OnEventActionComponent extends ActionComponent {
         flowComponentId: COMPONENT_TYPE_ON_EVENT_ACTION,
         componentPaletteGroupName: "GUI",
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL && 
-            projectType !== ProjectType.EEZ_GUI_LITE,
+            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.EEZ_GUI_LITE &&
+            projectType !== ProjectType.ZZX,
 
         properties: [
             {
@@ -3101,7 +3102,8 @@ export class ShowPageActionComponent extends ActionComponent {
         flowComponentId: COMPONENT_TYPE_SHOW_PAGE_ACTION,
         componentPaletteGroupName: "GUI",
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL,
+            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.ZZX,
         properties: [
             {
                 name: "page",
@@ -3192,8 +3194,9 @@ export class ShowMessageBoxActionComponent extends ActionComponent {
         componentPaletteGroupName: "GUI",
         enabledInComponentPalette: (projectType: ProjectType) =>
             projectType !== ProjectType.LVGL &&
-            projectType !== ProjectType.DASHBOARD && 
-            projectType !== ProjectType.EEZ_GUI_LITE,
+            projectType !== ProjectType.DASHBOARD &&
+            projectType !== ProjectType.EEZ_GUI_LITE &&
+            projectType !== ProjectType.ZZX,
         properties: [
             {
                 name: "messageType",
@@ -3312,8 +3315,9 @@ export class ShowKeyboardActionComponent extends ActionComponent {
         componentPaletteGroupName: "GUI",
         enabledInComponentPalette: (projectType: ProjectType) =>
             projectType !== ProjectType.LVGL &&
-            projectType !== ProjectType.DASHBOARD && 
-            projectType !== ProjectType.EEZ_GUI_LITE,
+            projectType !== ProjectType.DASHBOARD &&
+            projectType !== ProjectType.EEZ_GUI_LITE &&
+            projectType !== ProjectType.ZZX,
         properties: [
             makeExpressionProperty(
                 {
@@ -3442,8 +3446,9 @@ export class ShowKeypadActionComponent extends ActionComponent {
         componentPaletteGroupName: "GUI",
         enabledInComponentPalette: (projectType: ProjectType) =>
             projectType !== ProjectType.LVGL &&
-            projectType !== ProjectType.DASHBOARD && 
-            projectType !== ProjectType.EEZ_GUI_LITE,
+            projectType !== ProjectType.DASHBOARD &&
+            projectType !== ProjectType.EEZ_GUI_LITE &&
+            projectType !== ProjectType.ZZX,
         properties: [
             makeExpressionProperty(
                 {
@@ -3571,8 +3576,9 @@ export class SelectLanguageActionComponent extends ActionComponent {
         flowComponentId: COMPONENT_TYPE_SELECT_LANGUAGE_ACTION,
         componentPaletteGroupName: "GUI",
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL && 
-            projectType !== ProjectType.EEZ_GUI_LITE,
+            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.EEZ_GUI_LITE &&
+            projectType !== ProjectType.ZZX,
         properties: [
             makeExpressionProperty(
                 {
@@ -3629,8 +3635,9 @@ export class SetPageDirectionActionComponent extends ActionComponent {
         flowComponentId: COMPONENT_TYPE_SET_PAGE_DIRECTION_ACTION,
         componentPaletteGroupName: "GUI",
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL && 
-            projectType !== ProjectType.EEZ_GUI_LITE,
+            projectType !== ProjectType.LVGL &&
+            projectType !== ProjectType.EEZ_GUI_LITE &&
+            projectType !== ProjectType.ZZX,
         properties: [
             {
                 name: "direction",
@@ -3708,8 +3715,9 @@ export class OverrideStyleActionComponent extends ActionComponent {
         componentPaletteGroupName: "GUI",
         enabledInComponentPalette: (projectType: ProjectType) =>
             projectType !== ProjectType.LVGL &&
-            projectType !== ProjectType.DASHBOARD && 
-            projectType !== ProjectType.EEZ_GUI_LITE,
+            projectType !== ProjectType.DASHBOARD &&
+            projectType !== ProjectType.EEZ_GUI_LITE &&
+            projectType !== ProjectType.ZZX,
         properties: [
             {
                 name: "fromStyle",

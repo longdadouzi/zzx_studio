@@ -16,6 +16,11 @@ import { observer } from "mobx-react";
 import { ButtonAction, IconAction } from "eez-studio-ui/action";
 
 import { stringCompare } from "eez-studio-shared/string";
+import {
+    DASHBOARD_FILE_EXTENSION,
+    getProjectFileExtension,
+    isProjectFile
+} from "eez-studio-shared/project-file";
 import { _ } from "eez-studio-shared/i18n";
 
 import { IListNode, List, ListContainer, ListItem } from "eez-studio-ui/list";
@@ -102,9 +107,11 @@ class OpenProjectsStore {
             const mruItem = this.selectedMruItem;
 
             if (mruItem) {
-                const isProject = mruItem.filePath.endsWith(".eez-project");
+                const isProject = isProjectFile(mruItem.filePath);
 
-                let extension = isProject ? ".eez-project" : ".eez-dashboard";
+                let extension = isProject
+                    ? getProjectFileExtension(mruItem.filePath)
+                    : DASHBOARD_FILE_EXTENSION;
 
                 const baseName = path.basename(mruItem.filePath, extension);
 
@@ -314,14 +321,15 @@ export const Projects = observer(
                                 renderNode={(node: IListNode<IMruItem>) => {
                                     let mruItem = node.data;
 
-                                    const isProject =
-                                        mruItem.filePath.endsWith(
-                                            ".eez-project"
-                                        );
+                                    const isProject = isProjectFile(
+                                        mruItem.filePath
+                                    );
 
                                     let extension = isProject
-                                        ? ".eez-project"
-                                        : ".eez-dashboard";
+                                        ? getProjectFileExtension(
+                                              mruItem.filePath
+                                          )
+                                        : DASHBOARD_FILE_EXTENSION;
 
                                     const baseName = path.basename(
                                         mruItem.filePath,

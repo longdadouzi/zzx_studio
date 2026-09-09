@@ -504,7 +504,7 @@ export class ImportDirective extends EezObject {
                 name: "projectFilePath",
                 type: PropertyType.RelativeFile,
                 fileFilters: [
-                    { name: "EEZ Project", extensions: ["eez-project"] },
+                    { name: "ZZX Project", extensions: ["zzx-project", "eez-project"] },
                     { name: "All Files", extensions: ["*"] }
                 ],
                 isOptional: false
@@ -925,7 +925,7 @@ export class General extends EezObject {
                 name: "masterProject",
                 type: PropertyType.RelativeFile,
                 fileFilters: [
-                    { name: "EEZ Project", extensions: ["eez-project"] },
+                    { name: "ZZX Project", extensions: ["zzx-project", "eez-project"] },
                     { name: "All Files", extensions: ["*"] }
                 ],
                 disabled: (general: General) => {
@@ -1076,13 +1076,13 @@ export class General extends EezObject {
             },
             {
                 name: "embedBitmaps",
-                displayName: _("settings.embedBitmaps", "Embed bitmaps inside eez-project file"),
+                displayName: _("settings.embedBitmaps", "Embed bitmaps inside zzx-project file"),
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true
             },
             {
                 name: "embedFonts",
-                displayName: _("settings.embedFonts", "Embed fonts inside eez-project file"),
+                displayName: _("settings.embedFonts", "Embed fonts inside zzx-project file"),
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true,
                 disabled: (general: General) => {

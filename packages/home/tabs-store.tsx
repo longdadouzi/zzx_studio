@@ -12,11 +12,12 @@ import {
     makeObservable,
     IReactionDisposer
 } from "mobx";
-import * as path from "path";
 
 import { dockerBuildState } from "project-editor/lvgl/docker-build/docker-build-state";
 
 import { onSimpleMessage } from "eez-studio-shared/util-renderer";
+import { isProjectFile } from "eez-studio-shared/project-file";
+import { getFileNameWithoutExtension } from "eez-studio-shared/util-electron";
 import { _ } from "eez-studio-shared/i18n";
 
 import {
@@ -30,7 +31,6 @@ import { ITab } from "eez-studio-ui/tabs";
 import * as notification from "eez-studio-ui/notification";
 
 import type { InstrumentObject } from "instrument/instrument-object";
-import type * as InstrumentObjectModule from "instrument/instrument-object";
 import type { HistoryViewComponent } from "instrument/window/history/history-view";
 import type * as HistoryViewModule from "instrument/window/history/history-view";
 
@@ -796,12 +796,10 @@ export class ProjectEditorTab implements IHomeTab {
         }
 
         if (this.filePath) {
-            if (this.filePath.endsWith(".eez-project")) {
-                return path.basename(this.filePath, ".eez-project");
+            if (isProjectFile(this.filePath)) {
+                return getFileNameWithoutExtension(this.filePath);
             }
-            return (
-                path.basename(this.filePath, ".eez-dashboard") + " dashboard"
-            );
+            return getFileNameWithoutExtension(this.filePath) + " dashboard";
         }
 
         return "Untitled project";
@@ -1059,14 +1057,6 @@ export class Tabs {
                 "instrument/instrument-object"
             );
 
-            if (location.search) {
-                const instrumentId = location.search.substring(1);
-                if (instruments.get(instrumentId)) {
-                    this.openTabById(instrumentId, true);
-                    return;
-                }
-            }
-
             const tabsJSON = window.localStorage.getItem("home/tabs");
             if (tabsJSON) {
                 const savedTabs: ISavedTab[] = JSON.parse(tabsJSON);
@@ -1089,12 +1079,18 @@ export class Tabs {
                 }
 
                 for (const savedTab of savedTabs) {
-                    if (savedTab.id) {
-                        try {
-                            this.openTabById(savedTab.id, savedTab.active);
-                        } catch (err) {
-                            console.error(err);
-                        }
+                    if (
+                        !savedTab.id ||
+                        savedTab.id == "history" ||
+                        savedTab.id == "shortcutsAndGroups" ||
+                        savedTab.id.startsWith("homeSection_")
+                    ) {
+                        continue;
+                    }
+                    try {
+                        this.openTabById(savedTab.id, savedTab.active);
+                    } catch (err) {
+                        console.error(err);
                     }
                 }
             }
@@ -1170,10 +1166,12 @@ export class Tabs {
     openTabById(tabId: string, makeActive: boolean) {
         let tab;
 
-        if (tabId == "extensions" || tabId == "settings") {
+        if (tabId == "settings") {
             const { homeTabStore } =
                 require("home/home-tab") as typeof HomeTabModule;
-            runInAction(() => (homeTabStore.activeTab = tabId));
+            runInAction(() => (homeTabStore.activeTab = "settings"));
+            tab = this.findTab("home");
+        } else if (tabId == "extensions") {
             tab = this.findTab("home");
         } else {
             tab = this.findTab(tabId);
@@ -1196,14 +1194,8 @@ export class Tabs {
                         return;
                     }
                     tab = this.addProjectTab(filePath, true);
-                } else {
-                    const { instruments } =
-                        require("instrument/instrument-object") as typeof InstrumentObjectModule;
-                    const instrument = instruments.get(tabId);
-                    if (instrument) {
-                        tab = this.addInstrumentTab(instrument);
-                    }
                 }
+                // Instrument windows are no longer opened from Home.
             }
         }
 

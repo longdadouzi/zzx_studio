@@ -5,7 +5,8 @@ import { createTransformer } from "mobx-utils";
 import {
     writeTextFile as originalWriteTextFile,
     writeBinaryData as originalWriteBinaryData,
-    makeFolder
+    makeFolder,
+    getFileNameWithoutExtension
 } from "eez-studio-shared/util-electron";
 
 import type { BuildResult } from "project-editor/store/features";
@@ -379,7 +380,7 @@ async function generateFiles(
             undefined,
             destinationFolderPath +
                 "/" +
-                path.basename(projectStore.filePath || "", ".eez-project") +
+                getFileNameWithoutExtension(projectStore.filePath || "") +
                 (project.projectTypeTraits.isApplet ? ".app" : ".res")
         );
 
@@ -387,7 +388,7 @@ async function generateFiles(
             await trackedWriteTextFile(
                 destinationFolderPath +
                     "/" +
-                    path.basename(projectStore.filePath || "", ".eez-project") +
+                    getFileNameWithoutExtension(projectStore.filePath || "") +
                     ".py",
                 project.micropython.code
             );
@@ -643,9 +644,8 @@ export async function build(
             // Disable tracking after file generation
             disableBuildTracking();
         } else {
-            const baseName = path.basename(
-                projectStore.filePath || "",
-                ".eez-project"
+            const baseName = getFileNameWithoutExtension(
+                projectStore.filePath || ""
             );
 
             const destinationFilePath =

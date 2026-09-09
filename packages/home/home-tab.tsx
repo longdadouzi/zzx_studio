@@ -12,12 +12,7 @@ import {
     wizardModelTemplates,
     wizardModelExamples
 } from "project-editor/project/ui/Wizard";
-import {
-    ExtensionsManager,
-    extensionsManagerStore
-} from "./extensions-manager/extensions-manager";
 import { Projects } from "home/open-projects";
-import { Instruments, defaultInstrumentsStore } from "home/instruments";
 import { HOME_TAB_OPEN_ICON } from "project-editor/ui-components/icons";
 import { instrumentDatabases } from "eez-studio-shared/db";
 
@@ -26,14 +21,8 @@ import { instrumentDatabases } from "eez-studio-shared/db";
 const SAVED_OPTIONS_VERSION = 1;
 
 class HomeTabStore {
-    activeTab:
-        | "open"
-        | "create"
-        | "examples"
-        | "run"
-        | "instruments"
-        | "extensions"
-        | "settings" = "open";
+    activeTab: "open" | "create" | "examples" | "run" | "settings" =
+        "open";
 
     constructor() {
         this.loadOptions();
@@ -51,7 +40,15 @@ class HomeTabStore {
             try {
                 const options = JSON.parse(optionsJSON);
                 if (options.version == SAVED_OPTIONS_VERSION) {
-                    this.activeTab = options.activeTab;
+                    if (
+                        options.activeTab === "open" ||
+                        options.activeTab === "create" ||
+                        options.activeTab === "examples" ||
+                        options.activeTab === "run" ||
+                        options.activeTab === "settings"
+                    ) {
+                        this.activeTab = options.activeTab;
+                    }
                 }
             } catch (err) {
                 console.error(err);
@@ -88,12 +85,6 @@ const HOME_TAB_EXAMPLES_ICON = (
         <path d="M20 2v12l10-6-10-6z" />
         <path d="M28 14v8H4V6h10V4H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h8v4H8v2h16v-2h-4v-4h8a2 2 0 0 0 2-2v-8h-2ZM18 28h-4v-4h4v4Z" />
         <path d="M0 0h32v32H0z" fill="none" />
-    </svg>
-);
-
-const HOME_TAB_INSTRUMENTS_ICON = (
-    <svg viewBox="-50 -50 1124 1124" fill="currentcolor">
-        <path d="M128 896h896v128H0V0h128v896zm18.4-450.2 236.6-.2L443 205h81l74.4 318.6L662.6 314l81.4-.6L796.6 448l226.8-2.4.4 84H746.4l-41-104.2-60 289h-75l-89.6-333.2-32.6 148.4-301.8.2v-84z" />
     </svg>
 );
 
@@ -174,50 +165,6 @@ export const Home = observer(
                                     "EezStudio_HomeTab_NavigationItem",
                                     {
                                         selected:
-                                            homeTabStore.activeTab ==
-                                            "instruments"
-                                    }
-                                )}
-                                onClick={action(() => {
-                                    homeTabStore.activeTab = "instruments";
-                                })}
-                                title={_("home.instrumentsHint")}
-                            >
-                                <Icon
-                                    icon={HOME_TAB_INSTRUMENTS_ICON}
-                                    size={32}
-                                />{" "}
-                                {_("home.instruments")}
-                            </div>
-                            <div
-                                className={classNames(
-                                    "EezStudio_HomeTab_NavigationItem",
-                                    {
-                                        selected:
-                                            homeTabStore.activeTab ==
-                                            "extensions"
-                                    }
-                                )}
-                                onClick={action(() => {
-                                    homeTabStore.activeTab = "extensions";
-                                })}
-                                title={_("home.extensionsHint")}
-                            >
-                                <Icon
-                                    icon={"material:extension"}
-                                    size={32}
-                                    attention={
-                                        extensionsManagerStore
-                                            .newVersionsInAllSections.length > 0
-                                    }
-                                />
-                                {_("home.extensions")}
-                            </div>
-                            <div
-                                className={classNames(
-                                    "EezStudio_HomeTab_NavigationItem",
-                                    {
-                                        selected:
                                             homeTabStore.activeTab == "settings"
                                     }
                                 )}
@@ -271,15 +218,6 @@ export const Home = observer(
                             <div style={{ margin: "auto" }}></div>
                         )
                         */}
-                        {homeTabStore.activeTab == "instruments" && (
-                            <Instruments
-                                instrumentsStore={defaultInstrumentsStore}
-                                size="M"
-                            />
-                        )}
-                        {homeTabStore.activeTab == "extensions" && (
-                            <ExtensionsManager />
-                        )}
                         {homeTabStore.activeTab == "settings" && <Settings />}
                     </div>
                 </div>

@@ -1,5 +1,10 @@
 import { dialog, getCurrentWindow } from "@electron/remote";
 import { getFileNameWithoutExtension } from "eez-studio-shared/util-electron";
+import {
+    ensureProjectFileExtension,
+    PROJECT_FILE_EXTENSION,
+    PROJECT_SAVE_FILE_FILTER
+} from "eez-studio-shared/project-file";
 import { IExtension } from "eez-studio-shared/extensions/extension";
 import { installExtension } from "eez-studio-shared/extensions/extensions";
 
@@ -145,22 +150,16 @@ export function importInstrumentDefinition(
                     defaultPath:
                         getFileNameWithoutExtension(
                             instrumentDefinitionFilePath
-                        ) + ".eez-project",
+                        ) + PROJECT_FILE_EXTENSION,
                     filters: [
-                        {
-                            name: "EEZ Project",
-                            extensions: ["eez-project"]
-                        },
+                        PROJECT_SAVE_FILE_FILTER,
                         { name: "All Files", extensions: ["*"] }
                     ]
                 });
                 let projectFilePath = result.filePath;
                 if (projectFilePath) {
-                    if (
-                        !projectFilePath.toLowerCase().endsWith(".eez-project")
-                    ) {
-                        projectFilePath += ".eez-project";
-                    }
+                    projectFilePath =
+                        ensureProjectFileExtension(projectFilePath);
 
                     importInstrumentDefinitionAsProject(
                         instrumentDefinitionFilePath,

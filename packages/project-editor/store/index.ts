@@ -15,6 +15,12 @@ import type * as MousetrapModule from "mousetrap";
 import update, { Spec } from "immutability-helper";
 
 import { confirmSave } from "eez-studio-shared/util-renderer";
+import {
+    isProjectFile,
+    PROJECT_SAVE_FILE_FILTER,
+    ensureProjectFileExtension
+} from "eez-studio-shared/project-file";
+import { getFileNameWithoutExtension } from "eez-studio-shared/util-electron";
 
 import * as notification from "eez-studio-ui/notification";
 
@@ -562,12 +568,11 @@ export class ProjectStore {
                 return getScrapbookItemTabTitle(this.filePath);
             }
 
-            if (this.filePath.endsWith(".eez-project")) {
-                return path.basename(this.filePath, ".eez-project");
+            if (isProjectFile(this.filePath)) {
+                return getFileNameWithoutExtension(this.filePath);
             } else {
                 return (
-                    path.basename(this.filePath, ".eez-dashboard") +
-                    " dashboard"
+                    getFileNameWithoutExtension(this.filePath) + " dashboard"
                 );
             }
         } else {
@@ -706,19 +711,14 @@ export class ProjectStore {
             if (!this.filePath || saveAs) {
                 const result = await dialog.showSaveDialog(getCurrentWindow(), {
                     filters: [
-                        {
-                            name: "EEZ Project",
-                            extensions: ["eez-project"]
-                        },
+                        PROJECT_SAVE_FILE_FILTER,
                         { name: "All Files", extensions: ["*"] }
                     ],
                     defaultPath: this.filePath
                 });
                 let filePath = result.filePath;
                 if (filePath) {
-                    if (!filePath.toLowerCase().endsWith(".eez-project")) {
-                        filePath += ".eez-project";
-                    }
+                    filePath = ensureProjectFileExtension(filePath);
                     runInAction(() => {
                         this.filePath = filePath;
                     });

@@ -1217,7 +1217,7 @@ export class ZzxActionComponent extends ActionComponent {
         componentPaletteGroupName: "!2LVGL",
         componentPaletteLabel: _("lvgl.component"),
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType === ProjectType.LVGL,
+            projectType === ProjectType.ZZX,
         properties: [
             {
                 name: "actions",

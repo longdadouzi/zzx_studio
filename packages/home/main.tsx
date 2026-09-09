@@ -12,8 +12,6 @@ import { getNodeModuleFolders } from "eez-studio-shared/extensions/yarn";
 import * as notification from "eez-studio-ui/notification";
 import { showAboutBox } from "eez-studio-ui/about-box";
 
-import type * as ImportInstrumentDefinitionModule from "instrument/import-instrument-definition";
-
 import { handleDragAndDrop } from "home/drag-and-drop";
 import { loadTabs, ProjectEditorTab, tabs } from "home/tabs-store";
 import { settingsController } from "home/settings";
@@ -23,7 +21,6 @@ import { openProject } from "home/tabs-store";
 import { LineMarkers } from "project-editor/flow/connection-line/ConnectionLineComponent";
 
 import "home/settings";
-import { extensionsCatalog } from "./extensions-manager/catalog";
 import { buildProject } from "home/build-project";
 import { layoutModels } from "eez-studio-ui/side-dock";
 
@@ -81,15 +78,6 @@ ipcRenderer.on("set-locale", async (event, locale) => {
     app.exit();
 });
 
-ipcRenderer.on(
-    "importInstrumentDefinitionFile",
-    (sender: any, filePath: string) => {
-        const { importInstrumentDefinition } =
-            require("instrument/import-instrument-definition") as typeof ImportInstrumentDefinitionModule;
-        importInstrumentDefinition(filePath);
-    }
-);
-
 ipcRenderer.on("show-about-box", async () => {
     showAboutBox();
 });
@@ -137,20 +125,6 @@ ipcRenderer.on("new-project", async (sender: any, filePath: any) => {
     showNewProjectWizard();
 });
 
-ipcRenderer.on("add-instrument", async (sender: any, filePath: any) => {
-    const { showAddInstrumentDialog } = await import(
-        "instrument/add-instrument-dialog"
-    );
-
-    const { defaultInstrumentsStore } = await import("home/instruments");
-
-    showAddInstrumentDialog(instrumentId => {
-        setTimeout(() => {
-            defaultInstrumentsStore.selectedInstrumentId = instrumentId;
-        }, 100);
-    });
-});
-
 const Main = observer(
     class Main extends React.Component<{ children: React.ReactNode }> {
         render() {
@@ -177,8 +151,6 @@ async function main() {
     }
 
     await loadExtensions(nodeModuleFolders);
-
-    extensionsCatalog.load();
 
     // Load translations
     const { loadCurrentTranslations } = await import("eez-studio-shared/i18n");

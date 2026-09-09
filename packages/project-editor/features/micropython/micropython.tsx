@@ -1,4 +1,3 @@
-import path from "path";
 import React from "react";
 import { observable, makeObservable } from "mobx";
 
@@ -11,6 +10,7 @@ import {
 import { ProjectContext } from "project-editor/project/context";
 import { CodeEditor } from "eez-studio-ui/code-editor";
 import * as notification from "eez-studio-ui/notification";
+import { getFileNameWithoutExtension } from "eez-studio-shared/util-electron";
 import { updateObject } from "project-editor/store";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import { showSelectInstrumentDialog } from "project-editor/flow/components/actions/instrument";
@@ -132,15 +132,13 @@ export class MicroPython extends EezObject {
                 projectStore.project.settings.build.destinationFolder || "."
             );
 
-            const resDestinationFileName = `${path.basename(
-                projectStore.filePath || "",
-                ".eez-project"
+            const resDestinationFileName = `${getFileNameWithoutExtension(
+                projectStore.filePath || ""
             )}.res`;
             const resSourceFilePath = `${destinationFolderPath}/${resDestinationFileName}`;
 
-            const pyDestinationFileName = `${path.basename(
-                projectStore.filePath || "",
-                ".eez-project"
+            const pyDestinationFileName = `${getFileNameWithoutExtension(
+                projectStore.filePath || ""
             )}.py`;
             const pySourceFilePath = `${destinationFolderPath}/${pyDestinationFileName}`;
 
