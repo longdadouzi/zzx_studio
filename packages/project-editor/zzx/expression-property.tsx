@@ -140,6 +140,13 @@ const ZzxProperty = observer(
                 }
             }
 
+            const typeEnumItems =
+                typeof typePropertyInfo.enumItems === "function"
+                    ? typePropertyInfo.enumItems(objects[0])
+                    : typePropertyInfo.enumItems;
+            const showTypeSelector =
+                typeEnumItems != undefined && typeEnumItems.length > 1;
+
             return (
                 <>
                     <div className="EezStudio_LVGProperty">
@@ -152,12 +159,14 @@ const ZzxProperty = observer(
                             />
                         </div>
 
-                        <Property
-                            propertyInfo={typePropertyInfo}
-                            objects={objects}
-                            readOnly={readOnly}
-                            updateObject={updateObject}
-                        />
+                        {showTypeSelector && (
+                            <Property
+                                propertyInfo={typePropertyInfo}
+                                objects={objects}
+                                readOnly={readOnly}
+                                updateObject={updateObject}
+                            />
+                        )}
                     </div>
                     {bitmap && bitmap.imageSrc && (
                         <img

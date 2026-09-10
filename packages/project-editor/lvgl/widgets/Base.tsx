@@ -767,7 +767,7 @@ export class LVGLWidget extends Widget {
                 typeClass: LVGLWidget,
                 hideInPropertyGrid: true
             },
-            ...makeLvglExpressionProperty("hiddenFlag", "boolean", "input", ["literal", "expression"], {
+            ...makeLvglExpressionProperty("hiddenFlag", "boolean", "input", ["literal"], {
                 displayName: _("lvgl.widget.hidden", "Hidden"),
                 propertyGridGroup: flagsGroup,
                 disabled: (widget: LVGLWidget) => !flagEnabledInWidget(widget, "HIDDEN")
@@ -775,6 +775,7 @@ export class LVGLWidget extends Widget {
             ...makeLvglExpressionProperty("clickableFlag", "boolean", "input", ["literal", "expression"], {
                 displayName: _("lvgl.widget.clickable", "Clickable"),
                 propertyGridGroup: flagsGroup,
+                hideInPropertyGrid: true,
                 disabled: (widget: LVGLWidget) => !flagEnabledInWidget(widget, "CLICKABLE")
             }),
             {
@@ -783,6 +784,7 @@ export class LVGLWidget extends Widget {
                 propertyGridGroup: flagsGroup,
                 propertyGridRowComponent: LVGLWidgetFlagsProperty,
                 enumerable: false,
+                hideInPropertyGrid: true,
                 hideInDocumentation: "all"
             },
             {
