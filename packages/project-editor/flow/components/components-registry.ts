@@ -166,6 +166,11 @@ const VISIBLE_BASIC_ACTION_COMPONENTS = new Set([
     "CounterActionComponent"
 ]);
 
+// Temporarily hide these action components from the GUI palette group.
+const HIDDEN_GUI_ACTION_COMPONENTS = new Set([
+    "SetColorThemeActionComponent"
+]);
+
 export function getGroups(
     allComponentClasses: IObjectClassInfo[],
     projectStore: ProjectStore | undefined,
@@ -205,6 +210,13 @@ export function getGroups(
         if (
             groupName === "!3Basic" &&
             !VISIBLE_BASIC_ACTION_COMPONENTS.has(componentClass.name)
+        ) {
+            return;
+        }
+
+        if (
+            groupName === "!4GUI" &&
+            HIDDEN_GUI_ACTION_COMPONENTS.has(componentClass.name)
         ) {
             return;
         }
