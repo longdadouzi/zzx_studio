@@ -1010,7 +1010,7 @@ const pad_radial_property_info: LVGLPropertyInfo = {
         extDraw: false
     }
 };
-const pad_row_property_info: LVGLPropertyInfo = {
+export const pad_row_property_info: LVGLPropertyInfo = {
     name: "pad_row",
     displayName: _("style.padRow", "Pad Row"),
     type: PropertyType.Number,
@@ -1023,7 +1023,7 @@ const pad_row_property_info: LVGLPropertyInfo = {
         extDraw: false
     }
 };
-const pad_column_property_info: LVGLPropertyInfo = {
+export const pad_column_property_info: LVGLPropertyInfo = {
     name: "pad_column",
     displayName: _("style.padColumn", "Pad Column"),
     type: PropertyType.Number,
@@ -2648,9 +2648,7 @@ export const lvglProperties: LVGLPropertiesGroup[] = [
             pad_bottom_property_info,
             pad_left_property_info,
             pad_right_property_info,
-            pad_radial_property_info,
-            pad_row_property_info,
-            pad_column_property_info
+            pad_radial_property_info
         ]
     },
 
