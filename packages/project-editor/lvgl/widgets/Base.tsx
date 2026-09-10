@@ -599,8 +599,6 @@ export class LVGLWidget extends Widget {
     checkedStateType: LVGLPropertyType;
     disabledState: string | boolean;
     disabledStateType: LVGLPropertyType;
-    focusedState: string | boolean;
-    focusedStateType: LVGLPropertyType;
     states: string;
 
     useStyle: string;
@@ -915,17 +913,12 @@ export class LVGLWidget extends Widget {
                 displayName: _("lvgl.widget.disabled", "Disabled"),
                 propertyGridGroup: statesGroup
             }),
-            ...makeLvglExpressionProperty("focusedState", "boolean", "input", ["literal"], {
-                displayName: _("lvgl.widget.focused", "Focused"),
-                propertyGridGroup: statesGroup
-            }),
             {
                 name: "states",
                 type: PropertyType.String,
                 propertyGridGroup: statesGroup,
                 propertyGridRowComponent: LVGLWidgetStatesProperty,
-                enumerable: false,
-                hideInPropertyGrid: true
+                enumerable: false
             },
             {
                 name: "useStyle",
@@ -1244,7 +1237,6 @@ export class LVGLWidget extends Widget {
             clickableFlagType: "literal",
             checkedStateType: "literal",
             disabledStateType: "literal",
-            focusedStateType: "literal",
             group: "",
             groupIndex: 0
         },
@@ -1359,8 +1351,6 @@ export class LVGLWidget extends Widget {
             checkedStateType: observable,
             disabledState: observable,
             disabledStateType: observable,
-            focusedState: observable,
-            focusedStateType: observable,
             states: observable,
             useStyle: observable,
             localStyles: observable,
@@ -2031,38 +2021,7 @@ export class LVGLWidget extends Widget {
                     code.tickChangeEnd();
                 });
             });
-        }
-
-        if (this.focusedStateType == "expression") {
-            code.addToTick("focusedState", () => {
-
-                const new_val = code.evalBooleanProperty(
-                    "bool",
-                    "new_val",
-                    this.focusedState as string,
-                    "Failed to evaluate Focused state"
-                );
-
-                const cur_val = code.callObjectFunctionWithAssignment(
-                    "bool",
-                    "cur_val",
-                    "lv_obj_has_state",
-                    code.constant("LV_STATE_FOCUSED")
-                );
-
-                code.ifNotEqual(new_val, cur_val, () => {
-                    code.tickChangeStart();
-
-                    code.if(new_val, () => {
-                        code.callObjectFunction("lv_obj_add_state", code.constant("LV_STATE_FOCUSED"));
-                    }, () => {
-                        code.callObjectFunction(code.isV9 ? "lv_obj_remove_state" : "lv_obj_clear_state", code.constant("LV_STATE_FOCUSED"));
-                    });
-
-                    code.tickChangeEnd();
-                });
-            });
-        }
+        }        
     }
 
     stylesToCode(code: LVGLCode) {

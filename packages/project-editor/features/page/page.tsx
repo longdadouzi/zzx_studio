@@ -637,7 +637,6 @@ export class Page extends Flow {
                                 clickableFlagType: "literal",
                                 checkedStateType: "literal",
                                 disabledStateType: "literal",
-                                focusedStateType: "literal",
                                 flags: "PRESS_LOCK|CLICK_FOCUSABLE|GESTURE_BUBBLE|SNAPPABLE|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_CHAIN",
                                 clickableFlag: true,
                                 children: widgets
