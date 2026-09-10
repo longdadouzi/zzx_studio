@@ -611,6 +611,7 @@ export class LVGLWidget extends Widget {
     groupIndex: number;
 
     _lvglObj: number | undefined;
+    _styleEditorPreviewState: string | undefined;
     _refreshRelativePosition: number = 0;
 
     _xScroll: number = 0;
@@ -1494,6 +1495,16 @@ export class LVGLWidget extends Widget {
     ////////////////////////////////////////////////////////////////////////////////
 
     get allStates() {
+        if (this._styleEditorPreviewState !== undefined) {
+            if (
+                this._styleEditorPreviewState === "DEFAULT" ||
+                this._styleEditorPreviewState === ""
+            ) {
+                return "";
+            }
+            return this._styleEditorPreviewState;
+        }
+
         const states = this.states.split("|") as (keyof typeof LVGL_STATE_CODES)[];
 
         LVGL_REACTIVE_STATES.forEach(state => {
