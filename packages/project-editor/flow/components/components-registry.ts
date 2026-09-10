@@ -154,6 +154,18 @@ export function getComponentGroupName(
 //  !7 -> "User Widgets"
 //  !8 -> "User Actions"
 
+// Temporarily keep only these action components in the Basic palette group.
+const VISIBLE_BASIC_ACTION_COMPONENTS = new Set([
+    "StartActionComponent",
+    "EndActionComponent",
+    "SetVariableActionComponent",
+    "SwitchActionComponent",
+    "CompareActionComponent",
+    "DelayActionComponent",
+    "LoopActionComponent",
+    "CounterActionComponent"
+]);
+
 export function getGroups(
     allComponentClasses: IObjectClassInfo[],
     projectStore: ProjectStore | undefined,
@@ -189,6 +201,13 @@ export function getGroups(
         }
 
         const groupName = getComponentGroupName(componentClass);
+
+        if (
+            groupName === "!3Basic" &&
+            !VISIBLE_BASIC_ACTION_COMPONENTS.has(componentClass.name)
+        ) {
+            return;
+        }
 
         let componentClasses = groups.get(groupName);
         if (!componentClasses) {
