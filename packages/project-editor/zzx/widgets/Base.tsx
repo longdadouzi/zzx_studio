@@ -767,19 +767,15 @@ export class ZzxWidget extends Widget {
                 typeClass: ZzxWidget,
                 hideInPropertyGrid: true
             },
-            ...makeLvglExpressionProperty("hiddenFlag", "boolean", "input", ["literal"], {
+            ...makeLvglExpressionProperty("hiddenFlag", "boolean", "input", ["literal", "expression"], {
                 displayName: _("lvgl.widget.hidden", "Hidden"),
                 propertyGridGroup: flagsGroup,
-                disabled: (widget: ZzxWidget) => !flagEnabledInWidget(widget, "HIDDEN"),
-                type: PropertyType.Boolean,
-                checkboxStyleSwitch: true,
-                propertyGridColumnComponent: undefined
+                disabled: (widget: ZzxWidget) => !flagEnabledInWidget(widget, "HIDDEN")
             }),
             ...makeLvglExpressionProperty("clickableFlag", "boolean", "input", ["literal", "expression"], {
                 displayName: _("lvgl.widget.clickable", "Clickable"),
                 propertyGridGroup: flagsGroup,
-                disabled: (widget: ZzxWidget) => !flagEnabledInWidget(widget, "CLICKABLE"),
-                hideInPropertyGrid: true
+                disabled: (widget: ZzxWidget) => !flagEnabledInWidget(widget, "CLICKABLE")
             }),
             {
                 name: "widgetFlags",
@@ -787,8 +783,7 @@ export class ZzxWidget extends Widget {
                 propertyGridGroup: flagsGroup,
                 propertyGridRowComponent: ZzxWidgetFlagsProperty,
                 enumerable: false,
-                hideInDocumentation: "all",
-                hideInPropertyGrid: true
+                hideInDocumentation: "all"
             },
             {
                 name: "flagScrollbarMode",
