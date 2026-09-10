@@ -943,6 +943,7 @@ export class General extends EezObject {
                 defaultValue: [],
                 partOfNavigation: false,
                 enumerable: false,
+                hideInPropertyGrid: true,
                 formText:
                     "After adding an extension, you need to reload the project to see the changes. To reload the project select 'Reload Project' from the 'File' menu.",
                 disabled: (general: General) =>
@@ -953,6 +954,7 @@ export class General extends EezObject {
                 type: PropertyType.Array,
                 typeClass: ImportDirective,
                 defaultValue: [],
+                hideInPropertyGrid: true,
                 disabled: (general: General) => {
                     const project = getProject(general);
                     return (
@@ -1396,18 +1398,7 @@ export class Settings extends EezObject {
                 type: PropertyType.Object,
                 typeClass: Build,
                 hideInPropertyGrid: true,
-                enumerable: (
-                    object: IEezObject,
-                    propertyInfo: PropertyInfo
-                ) => {
-                    const projectStore = getProjectStore(object);
-                    return (
-                        (!projectStore.projectTypeTraits.isDashboard &&
-                            !projectStore.masterProjectEnabled) ||
-                        projectStore.project.settings.general.projectType ==
-                            ProjectType.FIRMWARE
-                    );
-                }
+                enumerable: false
             }
         ],
         hideInProperties: true,

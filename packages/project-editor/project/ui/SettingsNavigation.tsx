@@ -23,8 +23,7 @@ import type { ProjectEditorFeature } from "project-editor/store/features";
 import {
     BuildFile,
     General,
-    ImportDirective,
-    ProjectType
+    ImportDirective
 } from "project-editor/project/project";
 import { ProjectContext } from "project-editor/project/context";
 import { Panel } from "project-editor/ui-components/Panel";
@@ -33,7 +32,6 @@ import {
     TreeAdapter,
     TreeObjectAdapter
 } from "project-editor/core/objectAdapter";
-import { ProjectEditor } from "project-editor/project-editor-interface";
 import { IconAction } from "eez-studio-ui/action";
 import { Tree } from "project-editor/ui-components/Tree";
 import { CodeEditor } from "eez-studio-ui/code-editor";
@@ -44,7 +42,7 @@ import {
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const ProjectFeature = observer(
+export const ProjectFeature = observer(
     class ProjectFeature extends React.Component<
         {
             projectFeature: ProjectEditorFeature;
@@ -361,105 +359,9 @@ export const SettingsContent = observer(
 
         render() {
             if (this.object === this.context.project.settings.general) {
-                let projectFeatures = ProjectEditor.extensions
-                    .filter(extension => {
-                        if (extension.key == "micropython") {
-                            return this.context.projectTypeTraits.isResource;
-                        }
-
-                        if (extension.key == "extensionDefinitions") {
-                            return (
-                                this.context.project.settings.general
-                                    .projectType == ProjectType.FIRMWARE ||
-                                this.context.project.settings.general
-                                    .projectType == ProjectType.IEXT
-                            );
-                        }
-
-                        if (extension.key == "scpi") {
-                            return (
-                                this.context.project.settings.general
-                                    .commandsProtocol == "SCPI" &&
-                                this.context.project.extensionDefinitions !=
-                                    undefined
-                            );
-                        }
-
-                        if (extension.key == "instrumentCommands") {
-                            return (
-                                this.context.project.settings.general
-                                    .commandsProtocol == "PROPRIETARY" &&
-                                this.context.project.extensionDefinitions !=
-                                    undefined
-                            );
-                        }
-
-                        if (extension.key == "shortcuts") {
-                            return (
-                                this.context.project.extensionDefinitions !=
-                                undefined
-                            );
-                        }
-
-                        if (extension.key == "texts") {
-                            return (
-                                this.context.projectTypeTraits.hasFlowSupport &&
-                                !this.context.projectTypeTraits.isLVGL
-                            );
-                        }
-
-                        if (this.context.projectTypeTraits.isLVGL) {
-                            if (
-                                extension.key == "styles" ||
-                                extension.key == "texts" ||
-                                extension.key == "micropython" ||
-                                extension.key == "extensionDefinitions" ||
-                                extension.key == "scpi" ||
-                                extension.key == "instrumentCommands" ||
-                                extension.key == "shortcuts"
-                            ) {
-                                return false;
-                            }
-                        } else if (this.context.projectTypeTraits.isIEXT) {
-                            if (
-                                extension.key == "userPages" ||
-                                extension.key == "userWidgets" ||
-                                extension.key == "actions" ||
-                                extension.key == "variables" ||
-                                extension.key == "styles" ||
-                                extension.key == "lvglStyles" ||
-                                extension.key == "lvglGroups" ||
-                                extension.key == "fonts" ||
-                                extension.key == "bitmaps" ||
-                                extension.key == "texts" ||
-                                extension.key == "micropython"
-                            ) {
-                                return false;
-                            }
-                        } else {
-                            if (
-                                extension.key == "lvglStyles" ||
-                                extension.key == "lvglGroups"
-                            ) {
-                                return false;
-                            }
-                        }
-                        return true;
-                    })
-                    .map(extension => (
-                        <ProjectFeature
-                            key={extension.name}
-                            projectFeature={extension}
-                        />
-                    ));
-
                 return (
                     <div className="EezStudio_SettingsEditor">
                         <PropertyGrid objects={[this.object]} />
-                        <h3>Project features</h3>
-                        <div className="d-flex flex-wrap">
-                            {projectFeatures}
-                        </div>
                     </div>
                 );
             } else {
