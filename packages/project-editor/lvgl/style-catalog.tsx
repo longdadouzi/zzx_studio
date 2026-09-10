@@ -95,6 +95,7 @@ interface LVGLStyleProp {
 
 export type LVGLPropertyInfo = PropertyInfo & {
     lvglStyleProp: LVGLStyleProp;
+    hiddenInPropertyPanel?: boolean;
 };
 
 export class PropertyValueHolder extends EezObject {
@@ -349,6 +350,7 @@ const align_property_info = makeEnumPropertyInfo(
 
 const transform_width_property_info: LVGLPropertyInfo = {
     name: "transform_width",
+    hiddenInPropertyPanel: true,
     type: PropertyType.Number,
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_TRANSFORM_WIDTH,
@@ -363,6 +365,7 @@ const transform_width_property_info: LVGLPropertyInfo = {
 
 const transform_height_property_info: LVGLPropertyInfo = {
     name: "transform_height",
+    hiddenInPropertyPanel: true,
     type: PropertyType.Number,
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_TRANSFORM_HEIGHT,
@@ -407,6 +410,7 @@ const translate_y_property_info: LVGLPropertyInfo = {
 
 export const transform_zoom_property_info: LVGLPropertyInfo = {
     name: "transform_zoom",
+    hiddenInPropertyPanel: true,
     type: PropertyType.Number,
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_TRANSFORM_ZOOM,
@@ -451,6 +455,7 @@ export const transform_scale_y_property_info: LVGLPropertyInfo = {
 
 export const transform_angle_property_info: LVGLPropertyInfo = {
     name: "transform_angle",
+    hiddenInPropertyPanel: true,
     type: PropertyType.Number,
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_TRANSFORM_ANGLE,
@@ -479,6 +484,7 @@ export const transform_rotation_property_info: LVGLPropertyInfo = {
 
 const transform_pivot_x_property_info: LVGLPropertyInfo = {
     name: "transform_pivot_x",
+    hiddenInPropertyPanel: true,
     displayName: _("style.transformPivotX", "Transform pivot X"),
     type: PropertyType.Number,
     lvglStyleProp: {
@@ -493,6 +499,7 @@ const transform_pivot_x_property_info: LVGLPropertyInfo = {
 };
 const transform_pivot_y_property_info: LVGLPropertyInfo = {
     name: "transform_pivot_y",
+    hiddenInPropertyPanel: true,
     displayName: _("style.transformPivotY", "Transform pivot Y"),
     type: PropertyType.Number,
     lvglStyleProp: {

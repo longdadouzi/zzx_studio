@@ -461,11 +461,13 @@ export const LVGLStylesDefinitionGroupProperties = observer(
             return (
                 <div className="EezStudio_LVGLStylesDefinition_GroupProperties">
                     {propertiesGroup.properties
-                        .filter(propertyInfo =>
-                            isLvglStylePropertySupported(
-                                this.context.project,
-                                propertyInfo
-                            )
+                        .filter(
+                            propertyInfo =>
+                                !propertyInfo.hiddenInPropertyPanel &&
+                                isLvglStylePropertySupported(
+                                    this.context.project,
+                                    propertyInfo
+                                )
                         )
                         .map(propertyInfo => {
                             let definedValues = stylesDefinitions.map(
@@ -738,7 +740,10 @@ function getNumModificationsForPropertiesGroup(
     );
 
     for (const propertyInfo of propertiesGroup.properties) {
-        if (!isLvglStylePropertySupported(objects[0], propertyInfo)) {
+        if (
+            propertyInfo.hiddenInPropertyPanel ||
+            !isLvglStylePropertySupported(objects[0], propertyInfo)
+        ) {
             continue;
         }
 
