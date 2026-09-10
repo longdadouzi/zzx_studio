@@ -353,18 +353,15 @@ export const LVGL_STYLE_STATES = [
     "SCROLLED"
 ];
 
-export const LVGL_STYLE_STATES_MAIN_SCROLLBAR = [
+export const LVGL_STYLE_STATES_PROPERTY_PANEL = [
     "DEFAULT",
     "CHECKED",
     "DISABLED",
     "FOCUSED"
 ];
 
-export function getStyleStatesForPart(part: string): string[] {
-    if (part === "MAIN" || part === "SCROLLBAR") {
-        return LVGL_STYLE_STATES_MAIN_SCROLLBAR;
-    }
-    return LVGL_STYLE_STATES;
+export function getStyleStatesForPart(_part: string): string[] {
+    return LVGL_STYLE_STATES_PROPERTY_PANEL;
 }
 
 export const LV_STATE_ENUM_NAME = "LV_STATE";
