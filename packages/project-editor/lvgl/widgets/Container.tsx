@@ -228,6 +228,10 @@ export class LVGLContainerWidget extends LVGLWidget {
     }
 
     isStyleOverriden(propertyInfo: LVGLPropertyInfo) {
+        if (this.localStyles.hasModifications) {
+            return true;
+        }
+
         if (this.localStyles.getPropertyValue(propertyInfo, "MAIN", "DEFAULT") != undefined) {
             return true;
         }

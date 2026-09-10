@@ -228,6 +228,10 @@ export class ZzxContainerWidget extends ZzxWidget {
     }
 
     isStyleOverriden(propertyInfo: ZzxPropertyInfo) {
+        if (this.localStyles.hasModifications) {
+            return true;
+        }
+
         if (this.localStyles.getPropertyValue(propertyInfo, "MAIN", "DEFAULT") != undefined) {
             return true;
         }
