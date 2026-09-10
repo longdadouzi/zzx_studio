@@ -903,11 +903,11 @@ export class ZzxWidget extends Widget {
                 enumDisallowUndefined: false,
                 propertyGridGroup: flagsGroup
             },
-            ...makeLvglExpressionProperty("checkedState", "boolean", "assignable", ["literal", "expression"], {
+            ...makeLvglExpressionProperty("checkedState", "boolean", "assignable", ["literal"], {
                 displayName: _("lvgl.widget.checked", "Checked"),
                 propertyGridGroup: statesGroup
             }),
-            ...makeLvglExpressionProperty("disabledState", "boolean", "input", ["literal", "expression"], {
+            ...makeLvglExpressionProperty("disabledState", "boolean", "input", ["literal"], {
                 displayName: _("lvgl.widget.disabled", "Disabled"),
                 propertyGridGroup: statesGroup
             }),
