@@ -2572,6 +2572,11 @@ export interface ZzxPropertiesGroup {
     groupName: string;
     groupDescription: string;
     properties: ZzxPropertyInfo[];
+    hiddenInPropertyPanel?: boolean;
+}
+
+export function getLvglPropertiesForPropertyPanel() {
+    return lvglProperties.filter(group => !group.hiddenInPropertyPanel);
 }
 
 export const lvglProperties: ZzxPropertiesGroup[] = [
@@ -2656,6 +2661,7 @@ export const lvglProperties: ZzxPropertiesGroup[] = [
         groupName: _("style.margin", "MARGIN"),
         groupDescription:
             _("style.marginDesc", "Properties to describe spacing around an object. Very similar to the margin properties in HTML."),
+        hiddenInPropertyPanel: true,
         properties: [
             margin_top_property_info,
             margin_bottom_property_info,
@@ -2707,6 +2713,7 @@ export const lvglProperties: ZzxPropertiesGroup[] = [
         groupName: _("style.outline", "OUTLINE"),
         groupDescription:
             _("style.outlineDesc", "Properties to describe the outline. It's like a border but drawn outside of the rectangles."),
+        hiddenInPropertyPanel: true,
         properties: [
             outline_width_property_info,
             outline_color_property_info,
@@ -2719,6 +2726,7 @@ export const lvglProperties: ZzxPropertiesGroup[] = [
         groupName: _("style.shadow", "Shadow"),
         groupDescription:
             _("style.shadowDesc", "Properties to describe the shadow drawn under the rectangles."),
+        hiddenInPropertyPanel: true,
         properties: [
             shadow_width_property_info,
             shadow_ofs_x_property_info,
@@ -2755,6 +2763,7 @@ export const lvglProperties: ZzxPropertiesGroup[] = [
     {
         groupName: _("style.arc", "ARC"),
         groupDescription: _("style.arcDesc", "TODO"),
+        hiddenInPropertyPanel: true,
         properties: [
             arc_width_property_info,
             arc_rounded_property_info,

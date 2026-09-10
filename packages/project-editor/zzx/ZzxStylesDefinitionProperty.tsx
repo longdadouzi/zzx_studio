@@ -19,7 +19,7 @@ import React from "react";
 import { ZzxStylesDefinition } from "project-editor/zzx/style-definition";
 import {
     isLvglStylePropertySupported,
-    lvglProperties,
+    getLvglPropertiesForPropertyPanel,
     ZzxPropertiesGroup,
     ZzxPropertyInfo,
     PropertyValueHolder
@@ -138,7 +138,7 @@ export const ZzxStylesDefinitionProperty = observer(
                         />
                     </div>
                     <div>
-                        {lvglProperties.map(propertiesGroup => {
+                        {getLvglPropertiesForPropertyPanel().map(propertiesGroup => {
                             const expanded = this.isExpanded(propertiesGroup);
 
                             const numModifications =
@@ -256,7 +256,7 @@ export const ZzxStylesDefinitionTree = observer(
             let result = 0;
 
             for (const state of getStyleStatesForPart(part)) {
-                for (const propertiesGroup of lvglProperties) {
+                for (const propertiesGroup of getLvglPropertiesForPropertyPanel()) {
                     result += getNumModificationsForPropertiesGroup(
                         this.props.objects,
                         this.props.propertyInfo,
@@ -271,7 +271,7 @@ export const ZzxStylesDefinitionTree = observer(
 
         getNumModificationsForPartAndState(part: ZzxParts, state: string) {
             let result = 0;
-            for (const propertiesGroup of lvglProperties) {
+            for (const propertiesGroup of getLvglPropertiesForPropertyPanel()) {
                 result += getNumModificationsForPropertiesGroup(
                     this.props.objects,
                     this.props.propertyInfo,

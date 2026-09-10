@@ -19,7 +19,7 @@ import React from "react";
 import { LVGLStylesDefinition } from "project-editor/lvgl/style-definition";
 import {
     isLvglStylePropertySupported,
-    lvglProperties,
+    getLvglPropertiesForPropertyPanel,
     LVGLPropertiesGroup,
     LVGLPropertyInfo,
     PropertyValueHolder
@@ -138,7 +138,7 @@ export const LVGLStylesDefinitionProperty = observer(
                         />
                     </div>
                     <div>
-                        {lvglProperties.map(propertiesGroup => {
+                        {getLvglPropertiesForPropertyPanel().map(propertiesGroup => {
                             const expanded = this.isExpanded(propertiesGroup);
 
                             const numModifications =
@@ -256,7 +256,7 @@ export const LVGLStylesDefinitionTree = observer(
             let result = 0;
 
             for (const state of getStyleStatesForPart(part)) {
-                for (const propertiesGroup of lvglProperties) {
+                for (const propertiesGroup of getLvglPropertiesForPropertyPanel()) {
                     result += getNumModificationsForPropertiesGroup(
                         this.props.objects,
                         this.props.propertyInfo,
@@ -271,7 +271,7 @@ export const LVGLStylesDefinitionTree = observer(
 
         getNumModificationsForPartAndState(part: LVGLParts, state: string) {
             let result = 0;
-            for (const propertiesGroup of lvglProperties) {
+            for (const propertiesGroup of getLvglPropertiesForPropertyPanel()) {
                 result += getNumModificationsForPropertiesGroup(
                     this.props.objects,
                     this.props.propertyInfo,
