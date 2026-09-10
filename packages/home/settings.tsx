@@ -787,7 +787,7 @@ const DatatabaseList = observer(
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const Databases = observer(
+export const Databases = observer(
     class Databases extends React.Component {
         factory(node: FlexLayout.TabNode) {
             var component = node.getComponent();
@@ -822,7 +822,7 @@ const Databases = observer(
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const PythonSettings = observer(
+export const PythonSettings = observer(
     class PythonSettings extends React.Component {
         constructor(props: any) {
             super(props);
@@ -1006,9 +1006,6 @@ export const Settings = observer(
             return (
                 <div className="EezStudio_HomeSettingsBody">
                     <PropertyList>
-                        <SettingsSectionHeader title={_("settings.databases")} />
-                        <Databases />
-
                         <SettingsSectionHeader title={_("settings.localization")} />
                         <SelectProperty
                             name={_("settings.language")}
@@ -1061,9 +1058,6 @@ export const Settings = observer(
                                 </option>
                             ))}
                         </SelectProperty>
-
-                        <SettingsSectionHeader title={_("settings.externalTools")} />
-                        <PythonSettings />
 
                         <SettingsSectionHeader title={_("settings.projectEditor")} />
                         <TemplateSettings />
