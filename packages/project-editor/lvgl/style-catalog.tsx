@@ -2682,6 +2682,8 @@ export const lvglProperties: LVGLPropertiesGroup[] = [
         groupDescription:
             _("style.backgroundDesc", "Properties to describe the background color and image of the objects."),
         properties: [
+            radius_property_info,
+
             bg_color_property_info,
             bg_opa_property_info,
 
@@ -2798,8 +2800,8 @@ export const lvglProperties: LVGLPropertiesGroup[] = [
     {
         groupName: _("style.miscellaneous", "MISCELLANEOUS"),
         groupDescription: _("style.miscellaneousDesc", "Mixed properties for various purposes."),
+        hiddenInPropertyPanel: true,
         properties: [
-            radius_property_info,
             radial_offset_property_info,
             clip_corner_property_info,
             opa_property_info,
