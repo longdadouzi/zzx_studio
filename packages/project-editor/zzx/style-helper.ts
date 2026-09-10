@@ -11,60 +11,12 @@ import {
     text_font_property_info
 } from "project-editor/zzx/style-catalog";
 import type { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
-import {
-    LVGL_REACTIVE_STATES,
-    lvglStates,
-    lvglStates_V9_5_0
-} from "project-editor/zzx/lvgl-constants";
+import { lvglStates, lvglStates_V9_5_0 } from "project-editor/zzx/lvgl-constants";
 import { getLvglParts } from "project-editor/zzx/lvgl-versions";
 import type { Project } from "project-editor/project/project";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 
 ////////////////////////////////////////////////////////////////////////////////
-
-export interface LVGLStylePreviewStateWidget {
-    states: string;
-    checkedState?: string | boolean;
-    disabledState?: string | boolean;
-    focusedState?: string | boolean;
-}
-
-export function applyWidgetStylePreviewState(
-    widget: LVGLStylePreviewStateWidget,
-    styleState: string
-) {
-    widget.checkedState = false;
-    widget.disabledState = false;
-    widget.focusedState = false;
-    widget.states = "";
-
-    if (!styleState || styleState === "DEFAULT") {
-        return;
-    }
-
-    for (const stateName of styleState.split("|")) {
-        if (!stateName || stateName === "DEFAULT") {
-            continue;
-        }
-
-        if (
-            LVGL_REACTIVE_STATES.indexOf(
-                stateName as (typeof LVGL_REACTIVE_STATES)[number]
-            ) != -1
-        ) {
-            const propName = stateName.toLowerCase() + "State";
-            (widget as any)[propName] = true;
-        } else {
-            const statesArr = widget.states
-                ? widget.states.split("|").filter(state => state.trim() != "")
-                : [];
-            if (statesArr.indexOf(stateName) == -1) {
-                statesArr.push(stateName);
-            }
-            widget.states = statesArr.join("|");
-        }
-    }
-}
 
 export function getPartCode(object: IEezObject, part: string) {
     const lvglParts = getLvglParts(object);

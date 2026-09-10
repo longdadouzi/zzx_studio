@@ -69,7 +69,6 @@ import {
     getName
 } from "project-editor/build/helper";
 import { SimulatorLVGLCode } from "project-editor/zzx/to-lvgl-code";
-import { applyWidgetStylePreviewState } from "project-editor/zzx/style-helper";
 import { ColorFormat } from "project-editor/features/style/color-format";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -787,8 +786,6 @@ export class ZzxPageEditorRuntime extends ZzxPageRuntime {
                     }
 
                     this.project._store.lastRevision;
-                    this.project._store.uiStateStore.lvglState;
-                    this.flowContext.viewState.selectedObjects.length;
 
                     if (this.wasError) {
                         setTimeout(() => {
@@ -818,32 +815,6 @@ export class ZzxPageEditorRuntime extends ZzxPageRuntime {
                         this.pointers = [];
 
                         this.freeAllButtonMatrixBuffers();
-
-                        runInAction(() => {
-                            const previewState =
-                                this.project._store.uiStateStore.lvglState;
-                            const selectedWidgets = new Set<ZzxWidget>();
-
-                            for (const objectAdapter of this.flowContext
-                                .viewState.selectedObjects) {
-                                if (
-                                    objectAdapter.object instanceof
-                                    ProjectEditor.ZzxWidgetClass
-                                ) {
-                                    selectedWidgets.add(objectAdapter.object);
-                                }
-                            }
-
-                            for (const widget of this.page._lvglWidgets) {
-                                if (selectedWidgets.has(widget)) {
-                                    widget._styleEditorPreviewState =
-                                        previewState;
-                                } else {
-                                    widget._styleEditorPreviewState =
-                                        undefined;
-                                }
-                            }
-                        });
 
                         this.createStyles();
 
@@ -1816,13 +1787,11 @@ export class ZzxStylesEditorRuntime extends ZzxPageRuntime {
                                 // "CHECKED|PRESSED",
                                 // "DISABLED",
                                 // "FOCUSED"
-                                applyWidgetStylePreviewState(
-                                    lvglWidget,
-                                    this.project._store.uiStateStore.lvglState
-                                );
+                                lvglWidget.states =
+                                    this.project._store.uiStateStore.lvglState;
                             } else {
                                 lvglWidget._useStyleForStylePreview = "";
-                                applyWidgetStylePreviewState(lvglWidget, "");
+                                lvglWidget.states = "";
 
                                 if (lvglWidget != this.page.lvglScreenWidget) {
                                     flags.push("HIDDEN");
