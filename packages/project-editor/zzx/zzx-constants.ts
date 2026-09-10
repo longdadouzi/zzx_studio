@@ -340,6 +340,10 @@ export const LVGL_REACTIVE_STATES: (keyof typeof LVGL_STATE_CODES)[] = [
     "DISABLED"
 ];
 
+export const LVGL_STATES_PROPERTY_PANEL: (keyof typeof LVGL_STATE_CODES)[] = [
+    "FOCUSED"
+];
+
 export const LVGL_STYLE_STATES = [
     "DEFAULT",
     "CHECKED",

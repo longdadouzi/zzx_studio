@@ -87,7 +87,8 @@ import {
     LVGL_REACTIVE_FLAGS,
     LVGL_STATE_CODES,
     LVGL_STATE_CODES_V9_5_0,
-    LVGL_REACTIVE_STATES
+    LVGL_REACTIVE_STATES,
+    LVGL_STATES_PROPERTY_PANEL
 } from "project-editor/lvgl/lvgl-constants";
 import { LVGLPropertyInfo } from "project-editor/lvgl/style-catalog";
 
@@ -441,7 +442,8 @@ const LVGLWidgetStatesProperty = observer(
                 ) as (keyof typeof LVGL_STATE_CODES)[]) {
                     if (
                         stateNames.indexOf(stateName) == -1 &&
-                        LVGL_REACTIVE_STATES.indexOf(stateName) == -1
+                        LVGL_REACTIVE_STATES.indexOf(stateName) == -1 &&
+                        LVGL_STATES_PROPERTY_PANEL.indexOf(stateName) != -1
                     ) {
                         stateNames.push(stateName);
                     }
