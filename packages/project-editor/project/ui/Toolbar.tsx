@@ -857,6 +857,8 @@ const RunEditSwitchControls = observer(
 
         render() {
             const iconSize = 30;
+            const isZZX = this.context.projectTypeTraits.isZZX;
+
             return (
                 <div className="EezStudio_ProjectEditor_ToolbarNav_RunEditSwitchControls">
                     <ButtonAction
@@ -871,12 +873,21 @@ const RunEditSwitchControls = observer(
                     />
 
                     <ButtonAction
-                        text={_("toolbar.run")}
-                        title="Enter run mode (F5)"
-                        icon={RUN_ICON}
+                        text={isZZX ? _("toolbar.download") : _("toolbar.run")}
+                        title={
+                            isZZX
+                                ? "下载到设备（打包 .zzb 并通过串口烧录）"
+                                : "Enter run mode (F5)"
+                        }
+                        icon={isZZX ? "material:download" : RUN_ICON}
                         iconSize={iconSize}
-                        onClick={this.context.onSetRuntimeMode}
+                        onClick={
+                            isZZX
+                                ? () => this.context.runZzxOperation("download")
+                                : this.context.onSetRuntimeMode
+                        }
                         selected={
+                            !isZZX &&
                             this.context.runtime &&
                             !this.context.runtime.isDebuggerActive &&
                             !this.isFullSimulatorMode
@@ -885,7 +896,11 @@ const RunEditSwitchControls = observer(
 
                     <ButtonAction
                         text={_("toolbar.debug")}
-                        title="Enter debug mode (Ctrl+F5)"
+                        title={
+                            isZZX
+                                ? "用 ZZXHMI 渲染预览（Ctrl+F5）"
+                                : "Enter debug mode (Ctrl+F5)"
+                        }
                         icon={
                             <svg viewBox="0 0 64 64" fill="currentColor">
                                 <g transform="translate(-1,-1)">
@@ -907,8 +922,13 @@ const RunEditSwitchControls = observer(
                             </svg>
                         }
                         iconSize={iconSize}
-                        onClick={this.context.onSetDebuggerMode}
+                        onClick={
+                            isZZX
+                                ? () => this.context.runZzxOperation("debug")
+                                : this.context.onSetDebuggerMode
+                        }
                         selected={
+                            !isZZX &&
                             this.context.runtime &&
                             this.context.runtime.isDebuggerActive &&
                             !this.isFullSimulatorMode

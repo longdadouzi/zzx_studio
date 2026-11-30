@@ -118,7 +118,11 @@ import {
     setScrapbookItemEezProject
 } from "./scrapbook";
 import { confirm } from "eez-studio-ui/dialog-electron";
-import { compileZzxProject } from "project-editor/zzx/zzb-build";
+import {
+    compileZzxProject,
+    debugZzxProject,
+    downloadZzxProject
+} from "project-editor/zzx/zzb-build";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -313,6 +317,12 @@ export class ProjectStore {
         Mousetrap.reset();
 
         Mousetrap.bind("f5", () => {
+            // ZZX 工程没有 Studio 内置运行时，F5 = 下载
+            if (this.projectTypeTraits.isZZX) {
+                this.runZzxOperation("download");
+                return false;
+            }
+
             if (
                 !this.project._isDashboardBuild &&
                 this.projectTypeTraits.runtimeType != RuntimeType.NONE
@@ -343,6 +353,12 @@ export class ProjectStore {
         });
 
         Mousetrap.bind("ctrl+f5", () => {
+            // ZZX 工程没有 Studio 内置调试器，Ctrl+F5 = 起 ZZXHMI 渲染预览
+            if (this.projectTypeTraits.isZZX) {
+                this.runZzxOperation("debug");
+                return false;
+            }
+
             if (
                 !this.project._isDashboardBuild &&
                 this.projectTypeTraits.runtimeType != RuntimeType.NONE
@@ -824,70 +840,7 @@ export class ProjectStore {
         // ZZX 工程的产物是 .zzb 二进制，交给 ZZXHMI 打包，
         // 不走 LVGL 那套 C 代码生成
         if (this.projectTypeTraits.isZZX) {
-            const outputSections = this.outputSectionsStore;
-            outputSections.clear(Section.OUTPUT);
-            outputSections.setLoading(Section.OUTPUT, true);
-            if (this.layoutModels) {
-                this.layoutModels.selectTab(
-                    this.layoutModels.root,
-                    LayoutModels.OUTPUT_TAB_ID
-                );
-            }
-
-            try {
-                if (!this.filePath) {
-                    outputSections.write(
-                        Section.OUTPUT,
-                        MessageType.ERROR,
-                        "工程还没保存过，先保存再编译。"
-                    );
-                    notification.error(
-                        "Build failed. Check Output panel for errors."
-                    );
-                    return false;
-                }
-
-                const baseName = getFileNameWithoutExtension(this.filePath);
-                const destinationFolderPath = this.getAbsoluteFilePath(
-                    this.project.settings.build.destinationFolder || "."
-                );
-
-                const result = await compileZzxProject({
-                    projectJson: getJSON(this),
-                    baseName,
-                    destinationFolderPath,
-                    onLog: (text) =>
-                        outputSections.write(
-                            Section.OUTPUT,
-                            MessageType.INFO,
-                            text
-                        )
-                });
-
-                if (result.ok) {
-                    outputSections.write(
-                        Section.OUTPUT,
-                        MessageType.INFO,
-                        `编译成功：${result.outputPath}（${result.size} 字节，${result.elapsedMs} ms）`
-                    );
-                    runInAction(() => {
-                        this.lastSuccessfulBuildRevision = this.lastRevisionStable;
-                    });
-                    notification.info("Build successful.", { autoClose: 1000 });
-                } else {
-                    outputSections.write(
-                        Section.OUTPUT,
-                        MessageType.ERROR,
-                        `编译失败：${result.error}`
-                    );
-                    notification.error(
-                        "Build failed. Check Output panel for errors."
-                    );
-                }
-                return result.ok;
-            } finally {
-                outputSections.setLoading(Section.OUTPUT, false);
-            }
+            return this.runZzxOperation("compile");
         }
 
         const result = await ProjectEditor.build.buildProject(
@@ -910,6 +863,89 @@ export class ProjectStore {
             }
         }
         return result;
+    }
+
+    /**
+     * ZZX 工程的操作：编译 / 下载 / 调试，全都交给 ZZXHMI。
+     * 进度和错误写进 Output 面板。
+     */
+    async runZzxOperation(operation: "compile" | "download" | "debug") {
+        const outputSections = this.outputSectionsStore;
+        outputSections.clear(Section.OUTPUT);
+        outputSections.setLoading(Section.OUTPUT, true);
+        if (this.layoutModels) {
+            this.layoutModels.selectTab(
+                this.layoutModels.root,
+                LayoutModels.OUTPUT_TAB_ID
+            );
+        }
+
+        const opName =
+            operation == "download" ? "下载" : operation == "debug" ? "调试" : "编译";
+
+        try {
+            if (!this.filePath) {
+                outputSections.write(
+                    Section.OUTPUT,
+                    MessageType.ERROR,
+                    "工程还没保存过，先保存再编译。"
+                );
+                notification.error(
+                    "Build failed. Check Output panel for errors."
+                );
+                return false;
+            }
+
+            const request = {
+                projectJson: getJSON(this),
+                baseName: getFileNameWithoutExtension(this.filePath),
+                destinationFolderPath: this.getAbsoluteFilePath(
+                    this.project.settings.build.destinationFolder || "."
+                ),
+                onLog: (text: string) =>
+                    outputSections.write(Section.OUTPUT, MessageType.INFO, text)
+            };
+
+            const result =
+                operation == "download"
+                    ? await downloadZzxProject(request)
+                    : operation == "debug"
+                    ? await debugZzxProject(request)
+                    : await compileZzxProject(request);
+
+            if (result.ok) {
+                outputSections.write(
+                    Section.OUTPUT,
+                    MessageType.INFO,
+                    operation == "debug"
+                        ? `调试窗口已启动：${result.outputPath}`
+                        : `${opName}成功：${result.outputPath}（${result.size} 字节，${result.elapsedMs} ms）`
+                );
+                runInAction(() => {
+                    this.lastSuccessfulBuildRevision = this.lastRevisionStable;
+                });
+                notification.info(
+                    operation == "download"
+                        ? "Download successful."
+                        : operation == "debug"
+                        ? "Debug window started."
+                        : "Build successful.",
+                    { autoClose: 1000 }
+                );
+            } else {
+                outputSections.write(
+                    Section.OUTPUT,
+                    MessageType.ERROR,
+                    `${opName}失败：${result.error}`
+                );
+                notification.error(
+                    "Build failed. Check Output panel for errors."
+                );
+            }
+            return result.ok;
+        } finally {
+            outputSections.setLoading(Section.OUTPUT, false);
+        }
     }
 
     buildAssets() {
