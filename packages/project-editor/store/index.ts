@@ -118,6 +118,7 @@ import {
     setScrapbookItemEezProject
 } from "./scrapbook";
 import { confirm } from "eez-studio-ui/dialog-electron";
+import { compileZzxProject } from "project-editor/zzx/zzb-build";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -818,6 +819,75 @@ export class ProjectStore {
         if (this.projectTypeTraits.isIEXT) {
             this.buildExtensions();
             return;
+        }
+
+        // ZZX 工程的产物是 .zzb 二进制，交给 ZZXHMI 打包，
+        // 不走 LVGL 那套 C 代码生成
+        if (this.projectTypeTraits.isZZX) {
+            const outputSections = this.outputSectionsStore;
+            outputSections.clear(Section.OUTPUT);
+            outputSections.setLoading(Section.OUTPUT, true);
+            if (this.layoutModels) {
+                this.layoutModels.selectTab(
+                    this.layoutModels.root,
+                    LayoutModels.OUTPUT_TAB_ID
+                );
+            }
+
+            try {
+                if (!this.filePath) {
+                    outputSections.write(
+                        Section.OUTPUT,
+                        MessageType.ERROR,
+                        "工程还没保存过，先保存再编译。"
+                    );
+                    notification.error(
+                        "Build failed. Check Output panel for errors."
+                    );
+                    return false;
+                }
+
+                const baseName = getFileNameWithoutExtension(this.filePath);
+                const destinationFolderPath = this.getAbsoluteFilePath(
+                    this.project.settings.build.destinationFolder || "."
+                );
+
+                const result = await compileZzxProject({
+                    projectJson: getJSON(this),
+                    baseName,
+                    destinationFolderPath,
+                    onLog: (text) =>
+                        outputSections.write(
+                            Section.OUTPUT,
+                            MessageType.INFO,
+                            text
+                        )
+                });
+
+                if (result.ok) {
+                    outputSections.write(
+                        Section.OUTPUT,
+                        MessageType.INFO,
+                        `编译成功：${result.outputPath}（${result.size} 字节，${result.elapsedMs} ms）`
+                    );
+                    runInAction(() => {
+                        this.lastSuccessfulBuildRevision = this.lastRevisionStable;
+                    });
+                    notification.info("Build successful.", { autoClose: 1000 });
+                } else {
+                    outputSections.write(
+                        Section.OUTPUT,
+                        MessageType.ERROR,
+                        `编译失败：${result.error}`
+                    );
+                    notification.error(
+                        "Build failed. Check Output panel for errors."
+                    );
+                }
+                return result.ok;
+            } finally {
+                outputSections.setLoading(Section.OUTPUT, false);
+            }
         }
 
         const result = await ProjectEditor.build.buildProject(

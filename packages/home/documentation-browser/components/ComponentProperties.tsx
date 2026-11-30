@@ -158,10 +158,14 @@ export function getPropertyGroups(
         propertiesInGroup.push(property);
     }
 
-    const componentObject = ComponentInfo.createComponentObject(
-        getModel().dashboardProjectStore,
-        componentInfo.componentClass
-    );
+    const dashboardProjectStore = getModel().dashboardProjectStore;
+
+    const componentObject = dashboardProjectStore
+        ? ComponentInfo.createComponentObject(
+              dashboardProjectStore,
+              componentInfo.componentClass
+          )
+        : undefined;
 
     groupPropertiesArray.sort((a: IGroupProperties, b: IGroupProperties) => {
         function pos(groupProperties: IGroupProperties) {
@@ -170,7 +174,8 @@ export function getPropertyGroups(
             if (groupProperties.group.position !== undefined) {
                 if (typeof groupProperties.group.position == "number")
                     return groupProperties.group.position;
-                return groupProperties.group.position(componentObject);
+                if (componentObject)
+                    return groupProperties.group.position(componentObject);
             }
 
             return 1000;
