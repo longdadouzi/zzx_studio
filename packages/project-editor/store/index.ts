@@ -967,13 +967,8 @@ export class ProjectStore {
                         : `${opName}成功：${result.outputPath}（${result.size} 字节，${result.elapsedMs} ms）`
                 );
                 if (operation == "download") {
-                    if (result.verifyState == "failed") {
-                        outputSections.write(
-                            Section.OUTPUT,
-                            MessageType.ERROR,
-                            `设备校验没通过：${result.verifyDetail || "未知原因"}（资源已打异常标记）`
-                        );
-                    } else if (result.verifyState == "unavailable") {
+                    // 校验没通过的已经记到服务器异常表里，日志里不再重复报
+                    if (result.verifyState == "unavailable") {
                         outputSections.write(
                             Section.OUTPUT,
                             MessageType.WARNING,
