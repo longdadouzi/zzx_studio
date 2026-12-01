@@ -952,7 +952,7 @@ export class ProjectStore {
                         outputSections.write(
                             Section.OUTPUT,
                             MessageType.WARNING,
-                            `校验服务器没答复：${result.verifyDetail || "未知原因"}（本次未做校验）`
+                            `校验服务器没答复：${result.verifyDetail || "未知原因"}（本次未做校验，资源已标异常）`
                         );
                     }
                 }
