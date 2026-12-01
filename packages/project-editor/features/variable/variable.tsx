@@ -78,6 +78,10 @@ import {
     FLOW_ITERATOR_INDEX_VARIABLE
 } from "project-editor/features/variable/defs";
 import { ProjectEditor } from "project-editor/project-editor-interface";
+import {
+    isZzxProject,
+    zzxAssignVariableAddr
+} from "project-editor/zzx/zzx-addresses";
 import { generalGroup } from "project-editor/ui-components/PropertyGrid/groups";
 import { RenderVariableStatusPropertyUI } from "project-editor/features/variable/global-variable-status";
 import { VARIABLE_ICON } from "project-editor/ui-components/icons";
@@ -349,6 +353,9 @@ export class Variable extends EezObject {
     persistent: boolean;
     native: boolean;
 
+    /** ZZX 地址：全局变量 0x1000 起，页内局部变量跟本页控件共用页内号段 */
+    addr?: number;
+
     constructor() {
         super();
 
@@ -370,7 +377,8 @@ export class Variable extends EezObject {
             defaultValueList: observable,
             usedIn: observable,
             persistent: observable,
-            native: observable
+            native: observable,
+            addr: observable
         });
     }
 
@@ -386,6 +394,15 @@ export class Variable extends EezObject {
                     !isGlobalVariable(variable) ||
                     isLVGLProject(variable) ||
                     isEezGuiLiteProject(variable)
+            },
+            {
+                name: "addr",
+                type: PropertyType.Number,
+                isOptional: true,
+                disabled: () => true,
+                hideInPropertyGrid: (variable: Variable) =>
+                    !isZzxProject(variable),
+                hideInDocumentation: "all"
             },
             {
                 name: "name",
@@ -538,6 +555,14 @@ export class Variable extends EezObject {
                             </span>
                         )}
                     <span>{variable.name}</span>
+                    {typeof variable.addr === "number" && (
+                        <em
+                            className="font-monospace"
+                            style={{ opacity: 0.5, marginLeft: 8 }}
+                        >
+                            @{variable.addr}
+                        </em>
+                    )}
                     <em
                         className="font-monospace"
                         style={{ opacity: 0.5, marginLeft: 8 }}
@@ -786,6 +811,7 @@ export class Variable extends EezObject {
             ) {
                 variable.native = false;
             }
+            zzxAssignVariableAddr(variable);
         }
     };
 

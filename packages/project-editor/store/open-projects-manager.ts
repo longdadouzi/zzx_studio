@@ -16,6 +16,7 @@ import type { ProjectStore } from "project-editor/store";
 import { ImportDirective, Project } from "project-editor/project/project";
 import { loadProject } from "project-editor/store/serialization";
 import { ProjectEditor } from "project-editor/project-editor-interface";
+import { zzxBackfillAddresses } from "project-editor/zzx/zzx-addresses";
 import type { Style } from "project-editor/features/style/style";
 import { isValidUrl } from "project-editor/core/util";
 import {
@@ -246,7 +247,7 @@ export class OpenProjectsManager {
             return openProject.project;
         }
 
-        let project;
+        let project: Project;
         let watcher: FSWatcher | undefined;
 
         openProject = this.mapPathToOpenProject.get(absoluteFilePath);
@@ -258,6 +259,11 @@ export class OpenProjectsManager {
             project = await this._loadProject(absoluteFilePath);
             project._isReadOnly = params.type != "main";
             project._store = this.projectStore;
+
+            // 老工程没有地址字段 —— 打开时补一遍（只读工程不动）
+            if (!project._isReadOnly) {
+                runInAction(() => zzxBackfillAddresses(project));
+            }
         }
 
         const newOpenProject = {

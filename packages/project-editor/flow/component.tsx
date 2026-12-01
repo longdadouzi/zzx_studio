@@ -113,6 +113,7 @@ import {
 import { expressionBuilder } from "./expression/ExpressionBuilder";
 import { getComponentName } from "project-editor/flow/components/components-registry";
 import { ProjectEditor } from "project-editor/project-editor-interface";
+import { zzxAssignComponentAddr } from "project-editor/zzx/zzx-addresses";
 import { FLOW_ITERATOR_INDEX_VARIABLE } from "project-editor/features/variable/defs";
 import type {
     EnumItems,
@@ -1675,6 +1676,9 @@ export class Component extends EezObject {
 
     catchError: boolean;
 
+    /** ZZX 页内地址：控件和页内局部变量共用一个号段，0 起 */
+    addr?: number;
+
     constructor() {
         super();
 
@@ -1702,7 +1706,8 @@ export class Component extends EezObject {
             customInputs: observable,
             customOutputs: observable,
             _geometry: observable,
-            catchError: observable
+            catchError: observable,
+            addr: observable
         });
     }
 
@@ -1730,11 +1735,32 @@ export class Component extends EezObject {
                         />
                     )}
                     <span title={label}>{label}</span>
+                    {typeof component.addr === "number" && (
+                        <em
+                            className="font-monospace"
+                            style={{ opacity: 0.5, marginLeft: 8 }}
+                        >
+                            #{component.addr}
+                        </em>
+                    )}
                 </>
             );
         },
 
+        addObjectHook: (component: IEezObject) => {
+            zzxAssignComponentAddr(component);
+        },
+
         properties: [
+            {
+                name: "addr",
+                type: PropertyType.Number,
+                isOptional: true,
+                disabled: () => true,
+                hideInPropertyGrid: (component: Component) =>
+                    !(component instanceof ProjectEditor.ZzxWidgetClass),
+                hideInDocumentation: "all"
+            },
             {
                 name: "geometryProperties",
                 type: PropertyType.Any,
@@ -3258,6 +3284,7 @@ export class Widget extends Component {
             if (
                 object instanceof Widget &&
                 !(object instanceof ProjectEditor.LVGLWidgetClass) &&
+                !(object instanceof ProjectEditor.ZzxWidgetClass) &&
                 !object.allowOutside
             ) {
                 const parent = getWidgetParent(object);
@@ -4928,7 +4955,7 @@ export function checkProperty(
             }
         } else if (
             !isPropertyOptional(object, propertyInfo) &&
-            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass) &&
+            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass || object instanceof ProjectEditor.ZzxWidgetClass) &&
             !isPropertyHidden(object, propertyInfo)
         ) {
             messages.push(propertyNotSetMessage(object, propertyInfo.name));
@@ -4965,7 +4992,7 @@ export function checkProperty(
             }
         } else if (
             !isPropertyOptional(object, propertyInfo) &&
-            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass) &&
+            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass || object instanceof ProjectEditor.ZzxWidgetClass) &&
             !isPropertyHidden(object, propertyInfo)
         ) {
             messages.push(propertyNotSetMessage(object, propertyInfo.name));
@@ -4990,7 +5017,7 @@ export function checkProperty(
             }
         } else if (
             !isPropertyOptional(object, propertyInfo) &&
-            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass) &&
+            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass || object instanceof ProjectEditor.ZzxWidgetClass) &&
             !isPropertyHidden(object, propertyInfo)
         ) {
             messages.push(propertyNotSetMessage(object, propertyInfo.name));
