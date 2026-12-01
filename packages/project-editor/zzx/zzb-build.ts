@@ -36,6 +36,9 @@ export interface ZzxResult {
     size: number;
     elapsedMs: number;
     error?: string;
+    /** 设备校验状态：passed / failed / unavailable / skipped */
+    verifyState?: string | null;
+    verifyDetail?: string | null;
 }
 
 /** 串口下拉框的候选项 */
@@ -175,6 +178,10 @@ interface ZzxHmiResult {
     Error: string | null;
     OutputSize: number;
     ElapsedMs: number;
+    DeviceVerified: boolean;
+    VerifyState: string | null;
+    VerifyDetail: string | null;
+    AbnormalMarked: boolean;
     Log: string[];
 }
 
@@ -338,7 +345,9 @@ async function runZzxTask(
                 ok: true,
                 outputPath,
                 size: outcome.result?.OutputSize ?? 0,
-                elapsedMs: outcome.result?.ElapsedMs ?? 0
+                elapsedMs: outcome.result?.ElapsedMs ?? 0,
+                verifyState: outcome.result?.VerifyState ?? null,
+                verifyDetail: outcome.result?.VerifyDetail ?? null
             };
         }
 
@@ -380,7 +389,9 @@ async function runZzxTask(
             ok: true,
             outputPath,
             size: result ? result.OutputSize : 0,
-            elapsedMs: result ? result.ElapsedMs : 0
+            elapsedMs: result ? result.ElapsedMs : 0,
+            verifyState: result ? result.VerifyState : null,
+            verifyDetail: result ? result.VerifyDetail : null
         };
     } catch (err) {
         return {

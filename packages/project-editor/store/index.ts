@@ -941,17 +941,39 @@ export class ProjectStore {
                         ? `调试窗口已启动：${result.outputPath}`
                         : `${opName}成功：${result.outputPath}（${result.size} 字节，${result.elapsedMs} ms）`
                 );
+                if (operation == "download") {
+                    if (result.verifyState == "failed") {
+                        outputSections.write(
+                            Section.OUTPUT,
+                            MessageType.ERROR,
+                            `设备校验没通过：${result.verifyDetail || "未知原因"}（资源已打异常标记）`
+                        );
+                    } else if (result.verifyState == "unavailable") {
+                        outputSections.write(
+                            Section.OUTPUT,
+                            MessageType.WARNING,
+                            `校验服务器没答复：${result.verifyDetail || "未知原因"}（本次未做校验）`
+                        );
+                    }
+                }
                 runInAction(() => {
                     this.lastSuccessfulBuildRevision = this.lastRevisionStable;
                 });
-                notification.info(
-                    operation == "download"
-                        ? "Download successful."
-                        : operation == "debug"
-                        ? "Debug window started."
-                        : "Build successful.",
-                    { autoClose: 1000 }
-                );
+                if (operation == "download" && result.verifyState == "failed") {
+                    notification.warn(
+                        "Downloaded, but device verification failed.",
+                        { autoClose: 5000 }
+                    );
+                } else {
+                    notification.info(
+                        operation == "download"
+                            ? "Download successful."
+                            : operation == "debug"
+                            ? "Debug window started."
+                            : "Build successful.",
+                        { autoClose: 1000 }
+                    );
+                }
             } else {
                 // 取消不是错误，别弹失败提示
                 const cancelled = !!result.error?.includes("已取消");
