@@ -123,7 +123,8 @@ import {
     closeZzxTasks,
     compileZzxProject,
     debugZzxProject,
-    downloadZzxProject
+    downloadZzxProject,
+    ensureZzxOperator
 } from "project-editor/zzx/zzb-build";
 import {
     getZzxSerialOptions,
@@ -917,6 +918,30 @@ export class ProjectStore {
                     outputSections.write(Section.OUTPUT, MessageType.INFO, text),
                 serial: getZzxSerialOptions()
             };
+
+            if (operation == "download") {
+                // 设备校验要记操作人：没登录先登录，登不上就不下发
+                const operator = await ensureZzxOperator(text =>
+                    outputSections.write(Section.OUTPUT, MessageType.INFO, text)
+                );
+                if (!operator.ok) {
+                    outputSections.write(
+                        Section.OUTPUT,
+                        MessageType.ERROR,
+                        operator.error || "没登录，不能下发"
+                    );
+                    outputSections.setLoading(Section.OUTPUT, false);
+                    notification.error(
+                        "Download failed. Check Output panel for errors."
+                    );
+                    return false;
+                }
+                outputSections.write(
+                    Section.OUTPUT,
+                    MessageType.INFO,
+                    `操作账号：${operator.account}`
+                );
+            }
 
             if (operation == "download") {
                 runInAction(() => {

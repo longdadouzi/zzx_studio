@@ -48,6 +48,78 @@ export interface ZzxPortInfo {
     description: string;
 }
 
+/** 操作员账号：ZZXHMI 本机存的登录票据对应的账号 */
+export interface ZzxOperatorInfo {
+    account: string;
+    username: string;
+    signedIn: boolean;
+}
+
+/** 问 ZZXHMI 当前是哪个操作员账号 */
+export function queryZzxOperator(): Promise<ZzxOperatorInfo> {
+    return new Promise(resolve => {
+        if (!fs.existsSync(ZZXHMI_EXE)) {
+            resolve({ account: "", username: "", signedIn: false });
+            return;
+        }
+        const child = spawn(ZZXHMI_EXE, ["--op", "whoami"], {
+            windowsHide: true
+        });
+        let out = "";
+        child.stdout?.on("data", d => (out += String(d)));
+        child.on("error", () =>
+            resolve({ account: "", username: "", signedIn: false })
+        );
+        child.on("close", () => {
+            try {
+                const info = JSON.parse(out.trim() || "{}");
+                resolve({
+                    account: String(info.account || ""),
+                    username: String(info.username || ""),
+                    signedIn: !!info.signedIn
+                });
+            } catch (err) {
+                resolve({ account: "", username: "", signedIn: false });
+            }
+        });
+    });
+}
+
+/**
+ * 下载前确保有操作员登录：没有就起一个登录框让用户登。
+ * 票据存在 ZZXHMI 本机，服务器才知道这条异常是哪个账号触发的。
+ */
+export async function ensureZzxOperator(
+    onLog: (text: string) => void
+): Promise<{ ok: boolean; account: string; error?: string }> {
+    if (!fs.existsSync(ZZXHMI_EXE)) {
+        return { ok: false, account: "", error: `找不到 ZZXHMI：${ZZXHMI_EXE}` };
+    }
+
+    const current = await queryZzxOperator();
+    if (current.signedIn) {
+        return { ok: true, account: current.username || current.account };
+    }
+
+    onLog("没有操作员登录，先登录 SNM 账号...");
+    const code = await new Promise<number>(resolve => {
+        const child = spawn(ZZXHMI_EXE, ["--op", "login"], {
+            windowsHide: false
+        });
+        child.on("error", () => resolve(-1));
+        child.on("close", c => resolve(c ?? -1));
+    });
+    if (code != 0) {
+        return { ok: false, account: "", error: "登录没完成" };
+    }
+
+    const after = await queryZzxOperator();
+    if (!after.signedIn) {
+        return { ok: false, account: "", error: "登录没成功" };
+    }
+    return { ok: true, account: after.username || after.account };
+}
+
 ////////////////////////////////////////////////////////////////////////////////
 // 正在跑的任务：用来取消
 ////////////////////////////////////////////////////////////////////////////////
