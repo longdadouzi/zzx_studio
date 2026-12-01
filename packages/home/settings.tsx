@@ -127,6 +127,32 @@ const setShowComponentsPaletteInProjectEditor = function (value: boolean) {
 
 ////////////////////////////////////////////////////////////////////////////////
 
+const getZzxSerialPort = function () {
+    return ipcRenderer.sendSync("getZzxSerialPort");
+};
+
+const setZzxSerialPort = function (value: string) {
+    ipcRenderer.send("setZzxSerialPort", value);
+};
+
+const getZzxBaud = function () {
+    return ipcRenderer.sendSync("getZzxBaud");
+};
+
+const setZzxBaud = function (value: number) {
+    ipcRenderer.send("setZzxBaud", value);
+};
+
+const getZzxUpgradeBaud = function () {
+    return ipcRenderer.sendSync("getZzxUpgradeBaud");
+};
+
+const setZzxUpgradeBaud = function (value: number) {
+    ipcRenderer.send("setZzxUpgradeBaud", value);
+};
+
+////////////////////////////////////////////////////////////////////////////////
+
 class SettingsController {
     activetLocale = getLocale();
     activeDateFormat = getDateFormat();
@@ -148,6 +174,10 @@ class SettingsController {
 
     _showComponentsPaletteInProjectEditor: boolean =
         getShowComponentsPaletteInProjectEditor();
+
+    _zzxSerialPort: string = getZzxSerialPort();
+    _zzxBaud: number = getZzxBaud();
+    _zzxUpgradeBaud: number = getZzxUpgradeBaud();
 
     constructor() {
         this.pythonUseCustomPath =
@@ -182,9 +212,11 @@ class SettingsController {
             pythonUseCustomPath: observable,
             pythonCustomPath: observable,
             useLocalTemplates: observable,
-            localTemplatesPath: observable
+            localTemplatesPath: observable,
+            _zzxSerialPort: observable,
+            _zzxBaud: observable,
+            _zzxUpgradeBaud: observable
         });
-
         this.onThemeSwitched();
 
         reaction(
@@ -459,6 +491,33 @@ class SettingsController {
     set showComponentsPaletteInProjectEditor(value: boolean) {
         this._showComponentsPaletteInProjectEditor = value;
         setShowComponentsPaletteInProjectEditor(value);
+    }
+
+    get zzxSerialPort() {
+        return this._zzxSerialPort;
+    }
+
+    set zzxSerialPort(value: string) {
+        this._zzxSerialPort = value;
+        setZzxSerialPort(value);
+    }
+
+    get zzxBaud() {
+        return this._zzxBaud;
+    }
+
+    set zzxBaud(value: number) {
+        this._zzxBaud = value;
+        setZzxBaud(value);
+    }
+
+    get zzxUpgradeBaud() {
+        return this._zzxUpgradeBaud;
+    }
+
+    set zzxUpgradeBaud(value: number) {
+        this._zzxUpgradeBaud = value;
+        setZzxUpgradeBaud(value);
     }
 }
 

@@ -37,6 +37,14 @@ import {
 import { closest } from "eez-studio-shared/dom";
 import { Icon } from "eez-studio-ui/icon";
 import { dockerBuildState } from "project-editor/lvgl/docker-build/docker-build-state";
+import { settingsController } from "home/settings";
+import {
+    ZZX_BAUD_OPTIONS,
+    ZZX_UPGRADE_BAUD_OPTIONS,
+    getZzxSerialOptions,
+    refreshZzxPorts,
+    zzxPorts
+} from "project-editor/zzx/serial-config";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -831,6 +839,77 @@ const PageZoomButton = observer(
 
 ////////////////////////////////////////////////////////////////////////////////
 
+/**
+ * ZZX 工程的串口配置：串口、波特率、下载波特率。
+ * 下载和调试共用这一组，值记在本机设置里。
+ */
+const ZzxSerialControls = observer(
+    class ZzxSerialControls extends React.Component {
+        componentDidMount() {
+            refreshZzxPorts();
+        }
+
+        render() {
+            const serial = getZzxSerialOptions();
+
+            return (
+                <div className="EezStudio_ProjectEditor_ToolbarNav_ZzxSerialControls">
+                    <label>{_("toolbar.serialPort")}</label>
+                    <select
+                        className="form-select form-control-sm"
+                        value={serial.port}
+                        onChange={action((e: any) => {
+                            settingsController.zzxSerialPort = e.target.value;
+                        })}
+                    >
+                        <option value="">自动搜索所有口</option>
+                        {zzxPorts.map(port => (
+                            <option key={port.name} value={port.name}>
+                                {port.name}
+                                {port.kind == "USB" ? " [USB]" : ""}
+                            </option>
+                        ))}
+                    </select>
+
+                    <label>{_("toolbar.baud")}</label>
+                    <select
+                        className="form-select form-control-sm"
+                        value={serial.baud}
+                        onChange={action((e: any) => {
+                            settingsController.zzxBaud = parseInt(e.target.value);
+                        })}
+                    >
+                        {ZZX_BAUD_OPTIONS.map(baud => (
+                            <option key={baud} value={baud}>
+                                {baud}
+                            </option>
+                        ))}
+                    </select>
+
+                    <label>{_("toolbar.upgradeBaud")}</label>
+                    <select
+                        className="form-select form-control-sm"
+                        value={serial.upgradeBaud}
+                        onChange={action((e: any) => {
+                            settingsController.zzxUpgradeBaud = parseInt(
+                                e.target.value
+                            );
+                        })}
+                    >
+                        {ZZX_UPGRADE_BAUD_OPTIONS.map(baud => (
+                            <option key={baud} value={baud}>
+                                {baud == 0 ? "由设备决定" : baud}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            );
+        }
+    }
+);
+
+////////////////////////////////////////////////////////////////////////////////
+
 const RunEditSwitchControls = observer(
     class RunEditSwitchControls extends React.Component {
         static contextType = ProjectContext;
@@ -858,6 +937,7 @@ const RunEditSwitchControls = observer(
         render() {
             const iconSize = 30;
             const isZZX = this.context.projectTypeTraits.isZZX;
+            const isDownloading = isZZX && this.context.zzxDownloadRunning;
 
             return (
                 <div className="EezStudio_ProjectEditor_ToolbarNav_RunEditSwitchControls">
@@ -873,17 +953,36 @@ const RunEditSwitchControls = observer(
                     />
 
                     <ButtonAction
-                        text={isZZX ? _("toolbar.download") : _("toolbar.run")}
+                        text={
+                            isZZX
+                                ? isDownloading
+                                    ? _("toolbar.cancel")
+                                    : _("toolbar.download")
+                                : _("toolbar.run")
+                        }
                         title={
                             isZZX
-                                ? "下载到设备（打包 .zzb 并通过串口烧录）"
+                                ? isDownloading
+                                    ? "取消正在跑的下载"
+                                    : "下载到设备（打包 .zzb 并通过串口烧录）"
                                 : "Enter run mode (F5)"
                         }
-                        icon={isZZX ? "material:file_download" : RUN_ICON}
+                        icon={
+                            isZZX
+                                ? isDownloading
+                                    ? "material:cancel"
+                                    : "material:file_download"
+                                : RUN_ICON
+                        }
                         iconSize={iconSize}
                         onClick={
                             isZZX
-                                ? () => this.context.runZzxOperation("download")
+                                ? () =>
+                                      isDownloading
+                                          ? this.context.cancelZzxDownload()
+                                          : this.context.runZzxOperation(
+                                                "download"
+                                            )
                                 : this.context.onSetRuntimeMode
                         }
                         selected={
@@ -940,6 +1039,8 @@ const RunEditSwitchControls = observer(
                             )
                         }
                     />
+
+                    {isZZX && <ZzxSerialControls />}
 
                     {this.showFullSimulatorButton && (
                         <ButtonAction

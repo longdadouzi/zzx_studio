@@ -17,6 +17,17 @@ export interface ZzxRequest {
     baseName: string;
     destinationFolderPath: string;
     onLog: (text: string) => void;
+    serial?: ZzxSerialOptions;
+}
+
+/** 串口配置：工具栏上那三个下拉框 */
+export interface ZzxSerialOptions {
+    /** 空串口 = 自动搜索所有口 */
+    port: string;
+    /** 与设备通信的波特率 */
+    baud: number;
+    /** 下载时设备切到的波特率，0 = 由设备决定 */
+    upgradeBaud: number;
 }
 
 export interface ZzxResult {
@@ -25,6 +36,103 @@ export interface ZzxResult {
     size: number;
     elapsedMs: number;
     error?: string;
+}
+
+/** 串口下拉框的候选项 */
+export interface ZzxPortInfo {
+    name: string;
+    kind: string;
+    description: string;
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// 正在跑的任务：用来取消
+////////////////////////////////////////////////////////////////////////////////
+
+interface ZzxRunningTask {
+    child: ChildProcess;
+    cancelFilePath: string;
+    cancelled: boolean;
+}
+
+let runningTask: ZzxRunningTask | undefined;
+
+export function isZzxTaskRunning() {
+    return !!runningTask;
+}
+
+/**
+ * 取消正在跑的下载：先放取消文件让 ZZXHMI 自己收尾，
+ * 它不听就强杀进程。
+ */
+export function cancelZzxTask(): boolean {
+    const task = runningTask;
+    if (!task) {
+        return false;
+    }
+
+    task.cancelled = true;
+
+    try {
+        fs.writeFileSync(task.cancelFilePath, "cancel", "utf8");
+    } catch (err) {
+        // 文件写不进去就只剩强杀一条路
+    }
+
+    setTimeout(() => {
+        if (runningTask === task && !task.child.killed) {
+            try {
+                task.child.kill();
+            } catch (err) {
+                // 杀不掉就算了
+            }
+        }
+    }, 5000);
+
+    return true;
+}
+
+/** 列串口，给 COM 口下拉框用 */
+export function listZzxPorts(): Promise<ZzxPortInfo[]> {
+    return new Promise<ZzxPortInfo[]>(resolve => {
+        if (!fs.existsSync(ZZXHMI_EXE)) {
+            resolve([]);
+            return;
+        }
+
+        const child = spawn(ZZXHMI_EXE, ["--list-ports"], { windowsHide: true });
+
+        let stdout = "";
+        child.stdout?.on("data", (chunk: Buffer) => {
+            stdout += chunk.toString("utf8");
+        });
+        child.on("error", () => resolve([]));
+        child.on("close", () => {
+            const line = stdout
+                .split("\n")
+                .map(l => l.trim())
+                .filter(l => l.startsWith("["))
+                .pop();
+            if (!line) {
+                resolve([]);
+                return;
+            }
+            try {
+                const parsed = JSON.parse(line);
+                resolve(
+                    Array.isArray(parsed)
+                        ? parsed.map((p: any) => ({
+                              name: String(p.name ?? ""),
+                              kind: String(p.kind ?? ""),
+                              description: String(p.description ?? "")
+                          }))
+                        : []
+                );
+            } catch (err) {
+                resolve([]);
+            }
+        });
+    });
 }
 
 interface ZzxHmiResult {
@@ -61,7 +169,13 @@ export async function debugZzxProject(
     request.onLog(`启动 ZZXHMI 调试窗口：${compiled.outputPath}`);
 
     try {
-        await startZzxHmiWindow(["--op", "debug", "--input", compiled.outputPath]);
+        await startZzxHmiWindow([
+            "--op",
+            "debug",
+            "--input",
+            compiled.outputPath,
+            ...serialArgs(request.serial)
+        ]);
     } catch (err) {
         return {
             ok: false,
@@ -105,6 +219,7 @@ async function runZzxTask(
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "zzx-build-"));
     const tempProjectPath = path.join(tempDir, baseName + ".zzx-project");
     const resultFilePath = path.join(tempDir, "result.json");
+    const cancelFilePath = path.join(tempDir, "cancel");
 
     try {
         fs.writeFileSync(tempProjectPath, projectJson, "utf8");
@@ -113,13 +228,26 @@ async function runZzxTask(
             `ZZX ${operation == "download" ? "下载" : "编译"}：${baseName}.zzx-project → ${baseName}.zzb`
         );
 
+        let myTask: ZzxRunningTask | undefined;
+
         const { exitCode, stderr, lastLine, lineCount } = await runZzxHmi(
             operation,
             tempProjectPath,
             outputPath,
             resultFilePath,
-            onLog
+            onLog,
+            operation == "download"
+                ? [...serialArgs(request.serial), "--cancel-file", cancelFilePath]
+                : [],
+            child => {
+                myTask = { child, cancelFilePath, cancelled: false };
+                runningTask = myTask;
+            }
         );
+
+        if (runningTask === myTask) {
+            runningTask = undefined;
+        }
 
         const result = readResult(resultFilePath);
         const failed = exitCode !== 0 || (result && !result.Success);
@@ -186,7 +314,9 @@ function runZzxHmi(
     inputPath: string,
     outputPath: string,
     resultPath: string,
-    onLine: (line: string) => void
+    onLine: (line: string) => void,
+    extraArgs: string[] = [],
+    onSpawn?: (child: ChildProcess) => void
 ): Promise<{
     exitCode: number;
     stderr: string;
@@ -208,12 +338,15 @@ function runZzxHmi(
             "--output",
             outputPath,
             "--result",
-            resultPath
+            resultPath,
+            ...extraArgs
         ];
 
         const child: ChildProcess = spawn(ZZXHMI_EXE, args, {
             windowsHide: true
         });
+
+        onSpawn?.(child);
 
         let stdoutBuffer = "";
         let stderrText = "";
@@ -292,6 +425,35 @@ function startZzxHmiWindow(args: string[]): Promise<void> {
             resolve();
         });
     });
+}
+
+/**
+ * 串口相关命令行参数。
+ * 探测档位 = 通信波特率 + 9600 + 115200 + 下载波特率，
+ * 下载波特率选了具体值就多探一档，设备停在那档也能找到。
+ */
+function serialArgs(serial?: ZzxSerialOptions): string[] {
+    if (!serial) {
+        return [];
+    }
+
+    const args: string[] = [];
+
+    if (serial.port) {
+        args.push("--port", serial.port);
+    }
+
+    args.push("--baud", String(serial.baud));
+    args.push("--upgrade-baud", String(serial.upgradeBaud));
+
+    const bauds = [serial.baud, 9600, 115200];
+    if (serial.upgradeBaud > 0) {
+        bauds.push(serial.upgradeBaud);
+    }
+    const unique = bauds.filter((b, i) => bauds.indexOf(b) === i);
+    args.push("--bauds", unique.join(","));
+
+    return args;
 }
 
 /** 去掉进度行的 [stage] 前缀，只留正文 */

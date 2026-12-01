@@ -53,6 +53,11 @@ class Settings {
 
     isDarkTheme: boolean = false;
 
+    /// <summary>ZZX 工程的串口配置：空串口 = 自动搜索所有口。</summary>
+    zzxSerialPort: string = "";
+    zzxBaud: number = 9600;
+    zzxUpgradeBaud: number = 0;
+
     get settingsFilePath() {
         return app.getPath("userData") + "/" + SETTINGS_FILE_NAME;
     }
@@ -92,7 +97,10 @@ class Settings {
             dateFormat: observable,
             timeFormat: observable,
             isDarkTheme: observable,
-            showComponentsPaletteInProjectEditor: observable
+            showComponentsPaletteInProjectEditor: observable,
+            zzxSerialPort: observable,
+            zzxBaud: observable,
+            zzxUpgradeBaud: observable
         });
 
         reaction(
@@ -189,6 +197,18 @@ class Settings {
         if (settingsJs.showComponentsPaletteInProjectEditor != undefined) {
             this.showComponentsPaletteInProjectEditor =
                 settingsJs.showComponentsPaletteInProjectEditor;
+        }
+
+        if (settingsJs.zzxSerialPort != undefined) {
+            this.zzxSerialPort = settingsJs.zzxSerialPort;
+        }
+
+        if (settingsJs.zzxBaud != undefined) {
+            this.zzxBaud = settingsJs.zzxBaud;
+        }
+
+        if (settingsJs.zzxUpgradeBaud != undefined) {
+            this.zzxUpgradeBaud = settingsJs.zzxUpgradeBaud;
         }
     }
 }
@@ -496,5 +516,37 @@ ipcMain.on(
         setShowComponentsPaletteInProjectEditor(value);
     }
 );
+
+////////////////////////////////////////////////////////////////////////////////
+
+ipcMain.on("getZzxSerialPort", function (event: Electron.IpcMainEvent) {
+    event.returnValue = settings.zzxSerialPort;
+});
+
+ipcMain.on("setZzxSerialPort", function (event: any, value: string) {
+    runInAction(() => {
+        settings.zzxSerialPort = value ?? "";
+    });
+});
+
+ipcMain.on("getZzxBaud", function (event: Electron.IpcMainEvent) {
+    event.returnValue = settings.zzxBaud;
+});
+
+ipcMain.on("setZzxBaud", function (event: any, value: number) {
+    runInAction(() => {
+        settings.zzxBaud = value;
+    });
+});
+
+ipcMain.on("getZzxUpgradeBaud", function (event: Electron.IpcMainEvent) {
+    event.returnValue = settings.zzxUpgradeBaud;
+});
+
+ipcMain.on("setZzxUpgradeBaud", function (event: any, value: number) {
+    runInAction(() => {
+        settings.zzxUpgradeBaud = value;
+    });
+});
 
 ////////////////////////////////////////////////////////////////////////////////

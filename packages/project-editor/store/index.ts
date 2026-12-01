@@ -119,10 +119,15 @@ import {
 } from "./scrapbook";
 import { confirm } from "eez-studio-ui/dialog-electron";
 import {
+    cancelZzxTask,
     compileZzxProject,
     debugZzxProject,
     downloadZzxProject
 } from "project-editor/zzx/zzb-build";
+import {
+    getZzxSerialOptions,
+    refreshZzxPorts
+} from "project-editor/zzx/serial-config";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -208,6 +213,9 @@ export class ProjectStore {
 
     missingExtensionsResolved: boolean = false;
 
+    /** ZZX 下载进行中：工具栏的下载按钮变成取消按钮 */
+    zzxDownloadRunning: boolean = false;
+
     extensionNames: string[];
     objectVariableTypes = new Map<string, IObjectVariableType>();
     importedActionComponentClasses = new Map<string, typeof ActionComponent>();
@@ -277,7 +285,9 @@ export class ProjectStore {
             setProject: action,
             setEditorMode: action,
             onSetEditorMode: action,
-            missingExtensionsResolved: observable
+            missingExtensionsResolved: observable,
+            zzxDownloadRunning: observable,
+            cancelZzxDownload: action
         });
 
         this.currentSearch = new ProjectEditor.documentSearch.CurrentSearch(
@@ -903,8 +913,17 @@ export class ProjectStore {
                     this.project.settings.build.destinationFolder || "."
                 ),
                 onLog: (text: string) =>
-                    outputSections.write(Section.OUTPUT, MessageType.INFO, text)
+                    outputSections.write(Section.OUTPUT, MessageType.INFO, text),
+                serial: getZzxSerialOptions()
             };
+
+            if (operation == "download") {
+                runInAction(() => {
+                    this.zzxDownloadRunning = true;
+                });
+                // 下发前重新扫一遍串口，插拔过的口能露出来
+                refreshZzxPorts();
+            }
 
             const result =
                 operation == "download"
@@ -933,18 +952,44 @@ export class ProjectStore {
                     { autoClose: 1000 }
                 );
             } else {
+                // 取消不是错误，别弹失败提示
+                const cancelled = !!result.error?.includes("已取消");
                 outputSections.write(
                     Section.OUTPUT,
-                    MessageType.ERROR,
-                    `${opName}失败：${result.error}`
+                    cancelled ? MessageType.INFO : MessageType.ERROR,
+                    cancelled
+                        ? result.error!
+                        : `${opName}失败：${result.error}`
                 );
-                notification.error(
-                    "Build failed. Check Output panel for errors."
-                );
+                if (!cancelled) {
+                    notification.error(
+                        "Build failed. Check Output panel for errors."
+                    );
+                }
             }
             return result.ok;
         } finally {
+            if (operation == "download") {
+                runInAction(() => {
+                    this.zzxDownloadRunning = false;
+                });
+            }
             outputSections.setLoading(Section.OUTPUT, false);
+        }
+    }
+
+    /** 取消正在跑的 ZZX 下载 */
+    cancelZzxDownload() {
+        if (!this.zzxDownloadRunning) {
+            return;
+        }
+
+        if (cancelZzxTask()) {
+            this.outputSectionsStore.write(
+                Section.OUTPUT,
+                MessageType.INFO,
+                "已请求取消下载"
+            );
         }
     }
 
@@ -1072,6 +1117,9 @@ export class ProjectStore {
     }
 
     async setProject(project: Project, projectFilePath: string | undefined) {
+        // 换工程了，之前那个下载就停掉
+        this.cancelZzxDownload();
+
         this.project = project;
         this.filePath = projectFilePath;
 
