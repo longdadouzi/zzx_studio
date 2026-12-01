@@ -120,6 +120,7 @@ import {
 import { confirm } from "eez-studio-ui/dialog-electron";
 import {
     cancelZzxTask,
+    closeZzxTasks,
     compileZzxProject,
     debugZzxProject,
     downloadZzxProject
@@ -1117,8 +1118,9 @@ export class ProjectStore {
     }
 
     async setProject(project: Project, projectFilePath: string | undefined) {
-        // 换工程了，之前那个下载就停掉
+        // 换工程了，之前那个下载和还驻留的 ZZXHMI 都停掉
         this.cancelZzxDownload();
+        closeZzxTasks();
 
         this.project = project;
         this.filePath = projectFilePath;

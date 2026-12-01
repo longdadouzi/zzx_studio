@@ -45,6 +45,7 @@ import { ProjectStore } from "project-editor/store";
 import { ProjectContext } from "project-editor/project/context";
 import { ProjectEditorView } from "project-editor/project/ui/ProjectEditor";
 import { initProjectEditor } from "project-editor/project-editor-bootstrap";
+import { closeZzxTasks } from "project-editor/zzx/zzb-build";
 import {
     PROJECT_TAB_ID_PREFIX,
     RUN_PROJECT_TAB_ID_PREFIX
@@ -1264,8 +1265,9 @@ export class Tabs {
     makeActive(tab: IHomeTab | undefined) {
         if (this.activeTab) {
             this.activeTab.active = false;
-            // 切到别的工程了，没跑完的下载停掉
+            // 切到别的工程了，没跑完的下载停掉，驻留的 ZZXHMI 也收掉
             this.activeTab.cancelZzxDownload?.();
+            closeZzxTasks();
         }
         this.activeTab = tab;
         if (this.activeTab) {

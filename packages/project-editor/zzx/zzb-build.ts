@@ -52,10 +52,14 @@ export interface ZzxPortInfo {
 interface ZzxRunningTask {
     child: ChildProcess;
     cancelFilePath: string;
+    exitFilePath: string;
     cancelled: boolean;
 }
 
 let runningTask: ZzxRunningTask | undefined;
+
+// 跑完但还驻留的 ZZXHMI，等 Studio 关掉它们
+const residentTasks: ZzxRunningTask[] = [];
 
 export function isZzxTaskRunning() {
     return !!runningTask;
@@ -63,7 +67,7 @@ export function isZzxTaskRunning() {
 
 /**
  * 取消正在跑的下载：先放取消文件让 ZZXHMI 自己收尾，
- * 它不听就强杀进程。
+ * 它不听就强杀进程。退出文件一起放，跑完的驻留进程也会跟着走。
  */
 export function cancelZzxTask(): boolean {
     const task = runningTask;
@@ -75,6 +79,7 @@ export function cancelZzxTask(): boolean {
 
     try {
         fs.writeFileSync(task.cancelFilePath, "cancel", "utf8");
+        fs.writeFileSync(task.exitFilePath, "exit", "utf8");
     } catch (err) {
         // 文件写不进去就只剩强杀一条路
     }
@@ -90,6 +95,36 @@ export function cancelZzxTask(): boolean {
     }, 5000);
 
     return true;
+}
+
+/** 关掉所有还在跑的、还驻留的 ZZXHMI。切工程和退 Studio 时调。 */
+export function closeZzxTasks(): void {
+    cancelZzxTask();
+
+    for (const task of residentTasks.slice()) {
+        try {
+            fs.writeFileSync(task.exitFilePath, "exit", "utf8");
+        } catch (err) {
+            // 文件写不进去就只剩强杀
+        }
+        setTimeout(() => {
+            if (!task.child.killed) {
+                try {
+                    task.child.kill();
+                } catch (err) {
+                    // 杀不掉就算了
+                }
+            }
+        }, 3000);
+    }
+    residentTasks.length = 0;
+}
+
+// Studio 关掉时把还驻留的 ZZXHMI 收掉，别留一堆进程
+if (typeof window !== "undefined") {
+    window.addEventListener("beforeunload", () => {
+        closeZzxTasks();
+    });
 }
 
 /** 列串口，给 COM 口下拉框用 */
@@ -220,6 +255,16 @@ async function runZzxTask(
     const tempProjectPath = path.join(tempDir, baseName + ".zzx-project");
     const resultFilePath = path.join(tempDir, "result.json");
     const cancelFilePath = path.join(tempDir, "cancel");
+    const exitFilePath = path.join(tempDir, "exit");
+
+    let tempDirKept = false;
+    const removeTempDir = () => {
+        try {
+            fs.rmSync(tempDir, { recursive: true, force: true });
+        } catch (err) {
+            // 临时目录删不掉就算了
+        }
+    };
 
     try {
         fs.writeFileSync(tempProjectPath, projectJson, "utf8");
@@ -229,25 +274,75 @@ async function runZzxTask(
         );
 
         let myTask: ZzxRunningTask | undefined;
+        let resolveStageDone: ((result?: ZzxHmiResult) => void) | undefined;
 
-        const { exitCode, stderr, lastLine, lineCount } = await runZzxHmi(
+        const closed = runZzxHmi(
             operation,
             tempProjectPath,
             outputPath,
             resultFilePath,
             onLog,
             operation == "download"
-                ? [...serialArgs(request.serial), "--cancel-file", cancelFilePath]
+                ? [
+                      ...serialArgs(request.serial),
+                      "--cancel-file",
+                      cancelFilePath,
+                      "--exit-file",
+                      exitFilePath,
+                      "--keep-alive"
+                  ]
                 : [],
             child => {
-                myTask = { child, cancelFilePath, cancelled: false };
+                myTask = { child, cancelFilePath, exitFilePath, cancelled: false };
                 runningTask = myTask;
+            },
+            (stage, result) => {
+                if (stage == "download") {
+                    onLog("[download] 数据已发完，设备正在复位，后台继续确认");
+                    resolveStageDone?.(result);
+                }
             }
         );
+
+        const stageDone = new Promise<ZzxHmiResult | undefined>(resolve => {
+            resolveStageDone = resolve;
+        });
+
+        // 数据发完就能放开按钮，不用等 ZZXHMI 收尾退出
+        const outcome = await Promise.race([
+            closed.then(() => ({ kind: "closed" as const })),
+            stageDone.then(result => ({ kind: "stage" as const, result }))
+        ]);
 
         if (runningTask === myTask) {
             runningTask = undefined;
         }
+
+        if (outcome.kind == "stage") {
+            // ZZXHMI 还在后台确认设备复位，进程退了再清临时目录
+            tempDirKept = true;
+            if (myTask) {
+                residentTasks.push(myTask);
+            }
+            closed.then(() => {
+                if (myTask) {
+                    const i = residentTasks.indexOf(myTask);
+                    if (i >= 0) {
+                        residentTasks.splice(i, 1);
+                    }
+                }
+                removeTempDir();
+            });
+
+            return {
+                ok: true,
+                outputPath,
+                size: outcome.result?.OutputSize ?? 0,
+                elapsedMs: outcome.result?.ElapsedMs ?? 0
+            };
+        }
+
+        const { exitCode, stderr, lastLine, lineCount } = await closed;
 
         const result = readResult(resultFilePath);
         const failed = exitCode !== 0 || (result && !result.Success);
@@ -296,18 +391,16 @@ async function runZzxTask(
             error: `编译异常：${err?.toString() || err}`
         };
     } finally {
-        try {
-            fs.rmSync(tempDir, { recursive: true, force: true });
-        } catch (err) {
-            // 临时目录删不掉就算了
+        if (!tempDirKept) {
+            removeTempDir();
         }
     }
 }
 
 /**
  * 起 ZZXHMI 静默跑一次。
- * stdout 有换行，过程日志走 onLine；stderr 是 ZZXPack 原生输出，没有换行，只留作失败时的兜底信息。
- * 末尾一行先扣住不转发，由调用方决定当成普通日志还是失败结论。
+ * stdout 一行一个 JSON 事件（log / step / stage_done / done），逐行转发给调用方。
+ * 老版本 ZZXHMI 只有纯文本行，按老办法处理。
  */
 function runZzxHmi(
     operation: "compile" | "download",
@@ -316,7 +409,9 @@ function runZzxHmi(
     resultPath: string,
     onLine: (line: string) => void,
     extraArgs: string[] = [],
-    onSpawn?: (child: ChildProcess) => void
+    onSpawn?: (child: ChildProcess) => void,
+    onStageDone?: (stage: string, result?: ZzxHmiResult) => void,
+    onDone?: (result: ZzxHmiResult) => void
 ): Promise<{
     exitCode: number;
     stderr: string;
@@ -354,17 +449,47 @@ function runZzxHmi(
         let lineCount = 0;
         let inResultJson = false;
 
+        const handleEvent = (ev: any) => {
+            switch (ev.t) {
+                case "log":
+                    if (ev.text) {
+                        onLine(String(ev.text));
+                    }
+                    break;
+                case "step":
+                    onLine(`[${ev.stage ?? ""}] ${ev.text ?? ""}`);
+                    break;
+                case "stage_done":
+                    onStageDone?.(String(ev.stage ?? ""), ev.result);
+                    break;
+                case "done":
+                    if (ev.result) {
+                        onDone?.(ev.result as ZzxHmiResult);
+                    }
+                    break;
+            }
+        };
+
         const handleLine = (line: string) => {
+            if (line.startsWith("{")) {
+                try {
+                    const ev = JSON.parse(line);
+                    if (ev && typeof ev.t === "string") {
+                        handleEvent(ev);
+                        return;
+                    }
+                } catch (err) {
+                    // 不是事件 JSON，按老协议处理
+                }
+                // 老协议的结果 JSON 整块，不往面板刷
+                inResultJson = !line.endsWith("}");
+                return;
+            }
+
             if (inResultJson) {
                 if (line === "}") {
                     inResultJson = false;
                 }
-                return;
-            }
-
-            // 末尾的结果 JSON 已经落到 --result 文件里，不往面板刷
-            if (line.startsWith("{")) {
-                inResultJson = !line.endsWith("}");
                 return;
             }
 
