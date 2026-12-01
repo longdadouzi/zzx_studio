@@ -879,7 +879,7 @@ const RunEditSwitchControls = observer(
                                 ? "下载到设备（打包 .zzb 并通过串口烧录）"
                                 : "Enter run mode (F5)"
                         }
-                        icon={isZZX ? "material:download" : RUN_ICON}
+                        icon={isZZX ? "material:file_download" : RUN_ICON}
                         iconSize={iconSize}
                         onClick={
                             isZZX
