@@ -18,6 +18,7 @@ import { ProjectType } from "project-editor/project/project";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import { propertyNotSetMessage } from "project-editor/store";
 import { getZzxWidgetTargets } from "project-editor/zzx/widget-common";
+import { getComponentName } from "project-editor/flow/components/components-registry";
 import { _ } from "eez-studio-shared/i18n";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -55,12 +56,37 @@ function getVariableTargets(object: SetValueActionComponent): ISetValueTarget[] 
     return result;
 }
 
-// 运行时只给 Label 控件写值（zzx_action_hook_set 里非 LABEL 直接告警返回）
+// 能接数值的控件：运行时按控件自己的 type_id 分派到对应的 setter
+// Label 把数转成文字，Arc/Bar/Slider/Meter 收数值，Switch/Checkbox 收 0 或非 0，
+// Roller/Dropdown 收选中下标
+const VALUE_WIDGET_TYPES = new Set([
+    "ZzxLabel",
+    "ZzxArc",
+    "ZzxBar",
+    "ZzxSlider",
+    "ZzxSwitch",
+    "ZzxRoller",
+    "ZzxDropdown",
+    "ZzxMeter",
+    "ZzxCheckbox"
+]);
+
 function getWidgetTargets(object: SetValueActionComponent): ISetValueTarget[] {
-    return getZzxWidgetTargets(object, "Label").map(target => ({
-        id: target.id,
-        label: target.label
-    }));
+    const result: ISetValueTarget[] = [];
+
+    for (const target of getZzxWidgetTargets(object, "")) {
+        const typeName = getComponentName(target.widget.type);
+        if (!VALUE_WIDGET_TYPES.has(typeName)) continue;
+
+        result.push({
+            id: target.id,
+            label: target.label.startsWith(typeName)
+                ? target.label
+                : `${typeName} ${target.label}`
+        });
+    }
+
+    return result;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
