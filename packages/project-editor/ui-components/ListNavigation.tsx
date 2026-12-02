@@ -156,6 +156,7 @@ interface ListNavigationProps {
     onClickItem?: (item: IEezObject) => void;
     onDoubleClickItem?: (item: IEezObject) => void;
     additionalButtons?: JSX.Element[];
+    hideAddButton?: boolean;
     onEditItem?: (itemId: string) => void;
     renderItem?: (itemId: string) => React.ReactNode;
     dragAndDropManager?: DragAndDropManagerClass;
@@ -360,25 +361,27 @@ export const ListNavigation = observer(
             }
 
             if (this.editable) {
-                buttons.push(
-                    <AddButton
-                        key="add"
-                        listAdapter={this.listAdapter}
-                        navigationObject={this.props.navigationObject}
-                        onAdd={() => {
-                            const treeElement:
-                                | HTMLDivElement
-                                | undefined
-                                | null =
-                                this.divRef.current?.querySelector(
-                                    ".EezStudio_Tree"
-                                );
-                            if (treeElement) {
-                                treeElement.focus();
-                            }
-                        }}
-                    />
-                );
+                if (!this.props.hideAddButton) {
+                    buttons.push(
+                        <AddButton
+                            key="add"
+                            listAdapter={this.listAdapter}
+                            navigationObject={this.props.navigationObject}
+                            onAdd={() => {
+                                const treeElement:
+                                    | HTMLDivElement
+                                    | undefined
+                                    | null =
+                                    this.divRef.current?.querySelector(
+                                        ".EezStudio_Tree"
+                                    );
+                                if (treeElement) {
+                                    treeElement.focus();
+                                }
+                            }}
+                        />
+                    );
+                }
 
                 buttons.push(
                     <DeleteButton key="delete" listAdapter={this.listAdapter} />

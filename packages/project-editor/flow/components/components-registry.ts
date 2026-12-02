@@ -86,7 +86,10 @@ export function getAllComponentClasses(
     }
 
     const userActions: IObjectClassInfo[] = [];
-    if (baseClass == ProjectEditor.ActionComponentClass) {
+    if (
+        baseClass == ProjectEditor.ActionComponentClass &&
+        !projectStore.projectTypeTraits.isZZX
+    ) {
         for (const actionAsset of projectStore.project._assets.actions) {
             userActions.push({
                 id: `CallActionActionComponent<${actionAsset.name}>`,
@@ -171,6 +174,14 @@ const HIDDEN_GUI_ACTION_COMPONENTS = new Set([
     "SetColorThemeActionComponent"
 ]);
 
+// Temporarily hide these widgets from the Basic palette group.
+const HIDDEN_BASIC_WIDGETS = new Set([
+    "LVGLButtonMatrixWidget",
+    "LVGLTableWidget",
+    "ZzxButtonMatrixWidget",
+    "ZzxTableWidget"
+]);
+
 export function getGroups(
     allComponentClasses: IObjectClassInfo[],
     projectStore: ProjectStore | undefined,
@@ -217,6 +228,13 @@ export function getGroups(
         if (
             groupName === "!4GUI" &&
             HIDDEN_GUI_ACTION_COMPONENTS.has(componentClass.name)
+        ) {
+            return;
+        }
+
+        if (
+            groupName === "!1Basic" &&
+            HIDDEN_BASIC_WIDGETS.has(componentClass.name)
         ) {
             return;
         }

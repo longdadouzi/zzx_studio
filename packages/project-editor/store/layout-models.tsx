@@ -392,7 +392,7 @@ export class LayoutModels extends AbstractLayoutModels {
         return [
             {
                 name: "rootEditor",
-                version: 119,
+                version: 120,
                 json: {
                     global: LayoutModels.GLOBAL_OPTIONS,
                     borders: this.borders,
@@ -407,7 +407,13 @@ export class LayoutModels extends AbstractLayoutModels {
                                         type: "tabset",
                                         weight: 1,
                                         enableClose: false,
-                                        children: [LayoutModels.PAGES_TAB]
+                                        children: [
+                                            LayoutModels.PAGES_TAB,
+                                            ...(this.projectStore.project
+                                                ?.projectTypeTraits?.isZZX
+                                                ? [LayoutModels.ACTIONS_TAB]
+                                                : [])
+                                        ]
                                     },
                                     {
                                         type: "tabset",

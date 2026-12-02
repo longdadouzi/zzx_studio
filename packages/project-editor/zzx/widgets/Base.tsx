@@ -45,7 +45,7 @@ import type {
     IResizeHandler
 } from "project-editor/flow/flow-interfaces";
 
-import { AutoSize, Component, Widget } from "project-editor/flow/component";
+import { AutoSize, Component, EventHandler, Widget } from "project-editor/flow/component";
 import { isTimelineEditorActive } from "project-editor/flow/timeline";
 
 import { getComponentName } from "project-editor/flow/components/components-registry";
@@ -646,6 +646,13 @@ export class ZzxWidget extends Widget {
         },
 
         properties: [
+            {
+                // ZZX 没有控件事件到动作的落地链路，打包器会丢弃事件定义
+                name: "eventHandlers",
+                type: PropertyType.Array,
+                typeClass: EventHandler,
+                hideInPropertyGrid: () => true
+            },
             {
                 name: "identifier",
                 displayName: _("lvgl.widget.name", "Name"),
@@ -1281,9 +1288,9 @@ export class ZzxWidget extends Widget {
             const projectStore = getProjectStore(widget);
 
             if (widget.identifier) {
-                const lvglIdentifier = projectStore.lvglIdentifiers.getIdentifier(widget);
+                const zzxIdentifier = projectStore.zzxIdentifiers.getIdentifier(widget);
 
-                if (lvglIdentifier && lvglIdentifier.widgets.length > 1) {
+                if (zzxIdentifier && zzxIdentifier.widgets.length > 1) {
                     messages.push(
                         new Message(MessageType.ERROR, `Duplicate identifier`, getChildOfObject(widget, "identifier"))
                     );

@@ -302,6 +302,11 @@ export class Action extends Flow {
         newItem: async (parent: IEezObject) => {
             const projectStore = getProjectStore(parent);
 
+            // ZZX 不支持用户自定义 Action，只保留已有项的删除入口
+            if (projectStore.projectTypeTraits.isZZX) {
+                return undefined;
+            }
+
             const result = await showGenericDialog({
                 dialogDefinition: {
                     title: _("action.newAction", "New Action"),

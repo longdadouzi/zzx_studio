@@ -394,7 +394,10 @@ class PasteWithDependenciesModel {
         } else if (object instanceof ProjectEditor.EnumClass) {
             addObject(projectStore.project.variables.enums, object);
         } else if (object instanceof ProjectEditor.ActionClass) {
-            addObject(projectStore.project.actions, object);
+            // ZZX 不支持用户自定义 Action
+            if (!projectStore.projectTypeTraits.isZZX) {
+                addObject(projectStore.project.actions, object);
+            }
         } else if (object instanceof ProjectEditor.PageClass) {
             if (object.isUsedAsUserWidget) {
                 addObject(projectStore.project.userWidgets, object);
