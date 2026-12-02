@@ -734,7 +734,11 @@ export class Page extends Flow {
             // added afterwards ends up nested inside it.
             let components: any[] = [];
 
-            if (!isUserWidget && isLVGLProject(project)) {
+            // ZZX Studio: ZZX 的 user_widget 模板也要 Screen 根 —— 模板的根就是运行时实例的根
+            const zzxUserWidgetRoot =
+                isUserWidget && project.projectTypeTraits.isZZX;
+
+            if ((!isUserWidget || zzxUserWidgetRoot) && isLVGLProject(project)) {
                 const isZZX = project.projectTypeTraits.isZZX;
 
                 const screenWidgetClass = isZZX
@@ -1271,10 +1275,12 @@ export class Page extends Flow {
     }
 
     get lvglScreenWidget() {
-        if (this.isUsedAsUserWidget) {
+        const project = ProjectEditor.getProject(this);
+        // ZZX Studio: ZZX 的 user_widget 模板同样有 Screen 根（模板根 = 实例根），
+        // LVGL 的 user_widget 模板仍然没有根控件，行为不变
+        if (this.isUsedAsUserWidget && !project.projectTypeTraits.isZZX) {
             return undefined;
         }
-        const project = ProjectEditor.getProject(this);
         // ZZX Studio: ZZX projects also use a Screen widget as the page root
         // (ZzxScreenWidget in zzx/widgets/Screen.tsx). The original guard
         // only admitted projectTypeTraits.isLVGL, which made

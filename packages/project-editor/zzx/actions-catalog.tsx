@@ -1943,3 +1943,28 @@ registerAction({
     label: animLabel,
     helpText: "Animate the angle of the image"
 });
+
+registerAction({
+    id: 65,
+    name: "addUserWidget",
+    group: "User Widget",
+    properties: [
+        {
+            name: "object",
+            type: "widget:",
+            helpText: "The container widget the user widget is added to"
+        },
+        {
+            name: "userWidget",
+            type: "user-widget",
+            helpText: "The user widget template to instantiate"
+        }
+    ],
+    defaults: {},
+    label: ([object, userWidget]) => (
+        <>
+            {object} += {userWidget}
+        </>
+    ),
+    helpText: "Instantiate a user widget and add it to a container widget"
+});

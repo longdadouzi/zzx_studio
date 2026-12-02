@@ -51,6 +51,18 @@ export const ObjectReferenceInput = observer(
             });
         }
 
+        getAllEnumItems() {
+            const { propertyInfo } = this.props;
+
+            if (!propertyInfo.referencedObjectCollectionPath) {
+                if (propertyInfo.enumItems) {
+                    return getEnumItems(this.props.objects, propertyInfo);
+                }
+            }
+
+            return undefined;
+        }
+
         getObjectNames() {
             const { propertyInfo } = this.props;
 
@@ -209,7 +221,17 @@ export const ObjectReferenceInput = observer(
         render() {
             const { value, readOnly } = this.props;
 
+            const allEnumItems = this.getAllEnumItems();
             const objectNames = this.getObjectNames();
+
+            const currentEnumItem = allEnumItems
+                ? allEnumItems.find(enumItem => enumItem.id == value)
+                : undefined;
+            const displayValue =
+                currentEnumItem && currentEnumItem.label
+                    ? currentEnumItem.label
+                    : value;
+            const valueIsDisplayName = displayValue != value;
 
             const portal = ReactDOM.createPortal(
                 <div
@@ -234,7 +256,37 @@ export const ObjectReferenceInput = observer(
                     </div>
                     <div>
                         <ul>
-                            {objectNames.map(objectName => (
+                            {allEnumItems
+                                ? allEnumItems
+                                      .filter(
+                                          enumItem =>
+                                              (
+                                                  enumItem.label ||
+                                                  enumItem.id.toString()
+                                              )
+                                                  .toLowerCase()
+                                                  .indexOf(
+                                                      this.searchText
+                                                          .trim()
+                                                          .toLowerCase()
+                                                  ) != -1
+                                      )
+                                      .map(enumItem => (
+                                          <li
+                                              key={enumItem.id}
+                                              onClick={action(() => {
+                                                  this.props.onChange(
+                                                      enumItem.id
+                                                  );
+                                                  this.setDropDownOpen(false);
+                                              })}
+                                          >
+                                              {this.renderBitmap(enumItem.id)}
+                                              {enumItem.label ||
+                                                  enumItem.id.toString()}
+                                          </li>
+                                      ))
+                                : objectNames.map(objectName => (
                                 <li
                                     key={objectName}
                                     onClick={action(() => {
@@ -275,9 +327,9 @@ export const ObjectReferenceInput = observer(
                         <input
                             className="form-control"
                             type="text"
-                            value={value}
+                            value={displayValue}
                             onChange={this.onChange}
-                            readOnly={readOnly}
+                            readOnly={readOnly || valueIsDisplayName}
                             placeholder={placeholder}
                         />
                         {!readOnly && (

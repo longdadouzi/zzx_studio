@@ -155,6 +155,7 @@ export type LvglActionPropertyType =
     | "screen"
     | "widget"
     | `widget:${string}`
+    | "user-widget"
     | "group"
     | "style"
     | "image"

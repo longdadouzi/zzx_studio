@@ -8,6 +8,7 @@ import { action, computed, makeObservable, runInAction } from "mobx";
 import { Messages } from "project-editor/ui-components/Output";
 import { Toolbar } from "project-editor/project/ui/Toolbar";
 import { Icon } from "eez-studio-ui/icon";
+import { IconAction } from "eez-studio-ui/action";
 import { Loader } from "eez-studio-ui/loader";
 import { Button } from "eez-studio-ui/button";
 import { IExtension } from "eez-studio-shared/extensions/extension";
@@ -19,7 +20,7 @@ import {
     PageTabState
 } from "project-editor/features/page/PageEditor";
 import { ProjectContext } from "project-editor/project/context";
-import { Editor, LayoutModels, Section } from "project-editor/store";
+import { Editor, LayoutModels, Section, addItem } from "project-editor/store";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { ComponentsPalette } from "project-editor/flow/editor/ComponentsPalette";
 import { BreakpointsPanel } from "project-editor/flow/debugger/BreakpointsPanel";
@@ -105,6 +106,11 @@ const Content = observer(
             this.context.editorsStore?.refresh(true);
         }
 
+        /** 在"添加页面"旁边加一个 user_widget：新建一个用户组件模板并打开它 */
+        addUserWidget = async () => {
+            await addItem(this.context.project.userWidgets);
+        };
+
         factory = (node: FlexLayout.TabNode) => {
             var component = node.getComponent();
 
@@ -117,6 +123,16 @@ const Content = observer(
                             this.context.navigationStore.selectedUserPageObject
                         }
                         editable={!this.context.runtime}
+                        additionalButtons={[
+                            <IconAction
+                                key="add-user-widget"
+                                title="Add User Widget..."
+                                icon="svg:user_widgets"
+                                iconSize={16}
+                                onClick={this.addUserWidget}
+                                enabled={!this.context.runtime}
+                            />
+                        ]}
                     />
                 );
             }

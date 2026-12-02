@@ -1,6 +1,7 @@
 import {
     getParent,
     getProperty,
+    getClassByName,
     IEezObject,
     IMessage,
     MessageType
@@ -11,15 +12,126 @@ import {
     getProjectStore,
     Message
 } from "project-editor/store";
+import { getComponentName } from "project-editor/flow/components/components-registry";
 import type { ZzxWidget } from "project-editor/zzx/widgets";
 import type { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
 import { evalConstantExpression } from "project-editor/flow/expression";
+import { ZZX_USER_WIDGET_ADDR_MIN } from "project-editor/zzx/zzx-addresses";
 
 export function getCode<T extends string>(
     arr: T[],
     keyToCode: { [key in T]: number }
 ) {
     return arr.reduce((code, el) => code | keyToCode[el], 0) >>> 0;
+}
+
+export interface ZzxWidgetTarget {
+    id: string;
+    label: string;
+    widget: ZzxWidget;
+}
+
+function getZzxWidgetTypeName(widget: ZzxWidget) {
+    return getComponentName(widget.type);
+}
+
+// 控件的显示名：起过名字的用名字，没名字的用「类型名 #页内地址」
+function getZzxWidgetTargetLabel(widget: ZzxWidget) {
+    if (widget.identifier) {
+        return widget.identifier;
+    }
+
+    const name = getZzxWidgetTypeName(widget);
+
+    return widget.addr !== undefined
+        ? `${name} #${widget.addr}`
+        : `${name} [${widget.objID.substr(0, 8)}]`;
+}
+
+// 控件目标候选：只取目标所在页面的控件，打包端也只在本页里按 identifier / objID 查找
+export function getZzxWidgetTargets(
+    object: IEezObject,
+    widgetType: string
+): ZzxWidgetTarget[] {
+    const page = ProjectEditor.getPage(object);
+    if (!page) {
+        return [];
+    }
+
+    const projectStore = getProjectStore(object);
+    const widgetClass = widgetType
+        ? getClassByName(projectStore, `Zzx${widgetType}Widget`)
+        : undefined;
+
+    const result: ZzxWidgetTarget[] = [];
+    const usedIds = new Set<string>();
+
+    for (const widget of page._zzxWidgets) {
+        if (
+            widget instanceof ProjectEditor.ZzxScreenWidgetClass ||
+            widget instanceof ProjectEditor.ZzxUserWidgetWidgetClass
+        ) {
+            continue;
+        }
+
+        if (widgetClass && !(widget instanceof widgetClass)) {
+            continue;
+        }
+
+        let id = widget.identifier || widget.objID;
+        if (!id || usedIds.has(id)) {
+            id = widget.objID;
+        }
+        if (!id || usedIds.has(id)) {
+            continue;
+        }
+        usedIds.add(id);
+
+        result.push({
+            id,
+            label: getZzxWidgetTargetLabel(widget),
+            widget
+        });
+    }
+
+    return result;
+}
+
+export interface ZzxUserWidgetTarget {
+    /** 模板的 objID：打包端按它找到模板，再换成模板地址 */
+    id: string;
+    label: string;
+    /** 模板地址（0x7000 起） */
+    addr: number;
+    userWidget: any;
+}
+
+/** user_widget 模板候选：整个工程的 userWidgets，地址在 0x7000 段里按序号排 */
+export function getZzxUserWidgetTargets(
+    object: IEezObject
+): ZzxUserWidgetTarget[] {
+    let project: any;
+    try {
+        project = ProjectEditor.getProject(object);
+    } catch (err) {
+        return [];
+    }
+
+    const userWidgets = project?.userWidgets || [];
+    const result: ZzxUserWidgetTarget[] = [];
+
+    userWidgets.forEach((userWidget: any, index: number) => {
+        const addr = index + ZZX_USER_WIDGET_ADDR_MIN;
+        const name = userWidget?.name;
+        result.push({
+            id: userWidget?.objID,
+            label: name ? `${name} (0x${addr.toString(16).toUpperCase()})` : `User Widget (0x${addr.toString(16).toUpperCase()})`,
+            addr,
+            userWidget
+        });
+    });
+
+    return result;
 }
 
 export function getExpressionPropertyData(

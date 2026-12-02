@@ -58,7 +58,11 @@ import {
     buildAssignableExpression,
     buildExpression
 } from "project-editor/flow/expression";
-import { escapeCString } from "./widget-common";
+import {
+    escapeCString,
+    getZzxUserWidgetTargets,
+    getZzxWidgetTargets
+} from "./widget-common";
 import { makeEndInstruction } from "project-editor/flow/expression/instructions";
 import { RightArrow } from "project-editor/ui-components/icons";
 import { Dialog, showDialog } from "eez-studio-ui/dialog";
@@ -78,6 +82,7 @@ type LvglActionPropertyType =
     | "screen"
     | "widget"
     | `widget:${string}`
+    | "user-widget"
     | "group"
     | "style"
     | "image"
@@ -99,6 +104,10 @@ function getValueTypeFromActionPropertyType(
     }
 
     if (actionPropertyType.startsWith("widget:")) {
+        return "string";
+    }
+
+    if (actionPropertyType == "user-widget") {
         return "string";
     }
 
@@ -273,49 +282,23 @@ export function registerAction(actionDefinition: IActionDefinition) {
                 referencedObjectCollectionPath = "userPages";
             } else if (actionProperty.type.startsWith("widget")) {
                 enumItems = (actionType: ZzxActionType) => {
-                    let lvglIdentifiers = ProjectEditor.getProjectStore(
-                        actionType
-                    ).lvglIdentifiers.getIdentifiersVisibleFromFlow(
-                        ProjectEditor.getFlow(actionType)
-                    );
-
                     const widgetType = actionProperty.type.slice(
                         "widget:".length
                     );
 
-                    lvglIdentifiers = lvglIdentifiers.filter(lvglIdentifier => {
-                        if (lvglIdentifier.widgets.length > 1) {
-                            return false;
-                        }
-
-                        const widget = lvglIdentifier.widgets[0];
-
-                        if (!widgetType) {
-                            return (
-                                widget instanceof ProjectEditor.ZzxWidgetClass
-                            );
-                        } else {
-                            const lvglWidgetClassName = `LVGL${widgetType}Widget`;
-
-                            const projectStore =
-                                ProjectEditor.getProjectStore(actionType);
-
-                            const lvglWidgetClass = getClassByName(
-                                projectStore,
-                                lvglWidgetClassName
-                            )!;
-
-                            return widget instanceof lvglWidgetClass;
-                        }
-                    });
-
-                    lvglIdentifiers.sort((a, b) =>
-                        a.identifier.localeCompare(b.identifier)
+                    return getZzxWidgetTargets(actionType, widgetType).map(
+                        target => ({
+                            id: target.id,
+                            label: target.label
+                        })
                     );
-
-                    return lvglIdentifiers.map(lvglIdentifier => ({
-                        id: lvglIdentifier.identifier,
-                        label: lvglIdentifier.identifier
+                };
+                referencedObjectCollectionPath = "";
+            } else if (actionProperty.type == "user-widget") {
+                enumItems = (actionType: ZzxActionType) => {
+                    return getZzxUserWidgetTargets(actionType).map(target => ({
+                        id: target.id,
+                        label: target.label
                     }));
                 };
                 referencedObjectCollectionPath = "";
@@ -606,44 +589,45 @@ export function registerAction(actionDefinition: IActionDefinition) {
                                         messages.push(propertyNotFoundMessage(object, propertyInfo.name));
                                     }
                                 }
+                            } else if (propertyInfo.lvglActionPropertyType == "user-widget") {
+                                if (!value) {
+                                    messages.push(propertyNotSetMessage(object, propertyInfo.name));
+                                } else {
+                                    const target = getZzxUserWidgetTargets(object).find(
+                                        target => target.id == value
+                                    );
+
+                                    if (target == undefined) {
+                                        messages.push(propertyNotFoundMessage(object, propertyInfo.name));
+                                    }
+                                }
                             } else if (propertyInfo.lvglActionPropertyType?.startsWith("widget")) {
                                 if (!value) {
                                     messages.push(propertyNotSetMessage(object, propertyInfo.name));
                                 } else {
-                                    const lvglIdentifier = ProjectEditor.getProjectStore(
-                                        object
-                                    ).lvglIdentifiers.getIdentifierByName(ProjectEditor.getFlow(object), value);
+                                    const widgetType = propertyInfo.lvglActionPropertyType.slice("widget:".length);
 
-                                    if (lvglIdentifier == undefined) {
+                                    const target = getZzxWidgetTargets(object, "").find(
+                                        target => target.id == value
+                                    );
+
+                                    if (target == undefined) {
                                         messages.push(propertyNotFoundMessage(object, propertyInfo.name));
-                                    } else if (lvglIdentifier.widgets.length > 1) {
-                                        messages.push(
-                                            new Message(
-                                                MessageType.ERROR,
-                                                `Multiple widgets with the same name`,
-                                                getChildOfObject(object, propertyInfo.name)
-                                            )
-                                        );
-                                    } else {
-                                        const widget = lvglIdentifier.widgets[0];
+                                    } else if (widgetType) {
+                                        const classInfo = getClassInfo(target.widget);
+                                        const expectedClassInfo = getClassByName(
+                                            project._store,
+                                            `Zzx${widgetType}Widget`
+                                        )?.classInfo;
 
-                                        const widgetType = propertyInfo.lvglActionPropertyType.slice("widget:".length);
-                                        if (widgetType) {
-                                            const classInfo = getClassInfo(widget);
-                                            const expectedClassInfo = getClassByName(
-                                                project._store,
-                                                `LVGL${widgetType}Widget`
-                                            )?.classInfo;
-
-                                            if (classInfo != expectedClassInfo) {
-                                                messages.push(
-                                                    new Message(
-                                                        MessageType.ERROR,
-                                                        `Invalid widget type`,
-                                                        getChildOfObject(widget, propertyInfo.name)
-                                                    )
-                                                );
-                                            }
+                                        if (classInfo != expectedClassInfo) {
+                                            messages.push(
+                                                new Message(
+                                                    MessageType.ERROR,
+                                                    `Invalid widget type`,
+                                                    getChildOfObject(target.widget, propertyInfo.name)
+                                                )
+                                            );
                                         }
                                     }
                                 }
@@ -930,7 +914,7 @@ const NewLVGLActionDialog = observer(
                     open={this.open}
                     modal={true}
                     backdrop="static"
-                    title={"Add a New LVGL Action"}
+                    title={"Add a New ZZX Action"}
                     okEnabled={this.onOkEnabled}
                     onOk={this.onOk}
                     onCancel={this.props.onCancel}
@@ -1214,8 +1198,8 @@ export class ZzxActionComponent extends ActionComponent {
 
     static classInfo = makeDerivedClassInfo(ActionComponent.classInfo, {
         flowComponentId: COMPONENT_TYPE_LVGL_ACTION_API,
-        componentPaletteGroupName: "!2LVGL",
-        componentPaletteLabel: _("lvgl.component"),
+        componentPaletteGroupName: "!2ZZX",
+        componentPaletteLabel: _("zzx.component", "ZZX"),
         enabledInComponentPalette: (projectType: ProjectType) =>
             projectType === ProjectType.ZZX,
         properties: [
@@ -1818,7 +1802,7 @@ export class ZzxActionType extends EezObject {
 
             const result = await showGenericDialog({
                 dialogDefinition: {
-                    title: "New LVGL Action",
+                    title: "New ZZX Action",
                     fields: [
                         {
                             name: "action",
@@ -2144,7 +2128,7 @@ export class ZzxPlayAnimationActionType extends ZzxActionType {
                         )
                         .map(lvglIdentifier => ({
                             id: lvglIdentifier.identifier,
-                            label: lvglIdentifier.displayName
+                            label: lvglIdentifier.identifier
                         }));
                 }
             },
@@ -2502,7 +2486,7 @@ export class ZzxSetPropertyActionType extends ZzxActionType {
                         .filter(lvglIdentifier =>
                             filterSetPropertyTarget(
                                 actionType,
-                                lvglIdentifier.object
+                                lvglIdentifier.widgets[0]
                             )
                         )
                         .map(lvglIdentifier => ({
@@ -2564,7 +2548,7 @@ export class ZzxSetPropertyActionType extends ZzxActionType {
                         actionType,
                         ProjectEditor.PageClass.classInfo
                     ) as Page;
-                    return page._lvglWidgets
+                    return page._zzxWidgets
                         .filter(
                             lvglWidget =>
                                 lvglWidget instanceof ZzxTextareaWidget &&
@@ -2655,7 +2639,7 @@ export class ZzxSetPropertyActionType extends ZzxActionType {
                     messages.push(propertyNotFoundMessage(object, "target"));
                 } else {
                     if (
-                        !filterSetPropertyTarget(object, lvglIdentifier.object)
+                        !filterSetPropertyTarget(object, lvglIdentifier.widgets[0])
                     ) {
                         messages.push(
                             new Message(
@@ -2707,7 +2691,7 @@ export class ZzxSetPropertyActionType extends ZzxActionType {
                     } else {
                         if (
                             !(
-                                lvglIdentifier.object instanceof
+                                lvglIdentifier.widgets[0] instanceof
                                 ZzxTextareaWidget
                             )
                         ) {

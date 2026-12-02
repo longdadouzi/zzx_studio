@@ -7,8 +7,11 @@ import type { Variable } from "project-editor/features/variable/variable";
  *
  *   页面地址      1 起，全工程唯一（没有控件树的页也占号，号会留洞）
  *   页内号段      0 起，控件和页内局部变量共用一个号段
- *   全局变量地址  0x1000 起
- *   系统变量地址  0x8000 起（独立空间，Studio 不分配）
+ *                 0x0000-0x0FFF  静态（Studio 分配）
+ *                 0x1000-0x6FFF  动态（运行时加进来的 user_widget 实例控件）
+ *   user_widget   0x7000 起，模板地址，像页面一样由 Studio 分配
+ *   全局变量地址  0x8000 起
+ *   系统变量地址  0xA000 起（独立空间，Studio 不分配）
  */
 
 export const ZZX_PAGE_ADDR_MIN = 1;
@@ -16,11 +19,17 @@ export const ZZX_PAGE_ADDR_MIN = 1;
 export const ZZX_PAGE_LOCAL_ADDR_MIN = 0;
 export const ZZX_PAGE_LOCAL_ADDR_MAX = 0x0fff;
 
-export const ZZX_VAR_GLOBAL_ADDR_MIN = 0x1000;
-export const ZZX_VAR_GLOBAL_ADDR_MAX = 0x7fff;
+/** 运行时 user_widget 实例控件的号段起点 */
+export const ZZX_PAGE_LOCAL_DYNAMIC_MIN = 0x1000;
 
-export const ZZX_VAR_SYSTEM_ADDR_MIN = 0x8000;
-export const ZZX_VAR_SYSTEM_ADDR_MAX = 0xfffe;
+export const ZZX_USER_WIDGET_ADDR_MIN = 0x7000;
+export const ZZX_USER_WIDGET_ADDR_MAX = 0x7fff;
+
+export const ZZX_VAR_GLOBAL_ADDR_MIN = 0x8000;
+export const ZZX_VAR_GLOBAL_ADDR_MAX = 0x8fff;
+
+export const ZZX_VAR_SYSTEM_ADDR_MIN = 0xa000;
+export const ZZX_VAR_SYSTEM_ADDR_MAX = 0xafff;
 
 /** 对象有没有地址 */
 export function hasZzxAddr(object: any): boolean {
@@ -130,7 +139,7 @@ export function zzxAssignComponentAddr(component: any) {
     component.addr = addr;
 }
 
-/** 给变量分配地址：全局变量进 0x1000 段，页内局部变量进所在页的页内号段 */
+/** 给变量分配地址：全局变量进 0x8000 段，页内局部变量进所在页的页内号段 */
 export function zzxAssignVariableAddr(variable: Variable) {
     if (!isZzxProject(variable)) {
         return;
@@ -172,6 +181,32 @@ export function zzxPageAddr(page: Page): number | undefined {
             return undefined;
         }
         return index + ZZX_PAGE_ADDR_MIN;
+    } catch (err) {
+        return undefined;
+    }
+}
+
+/** 是不是 user_widget 模板页 */
+export function isZzxUserWidget(object: any): boolean {
+    try {
+        return !!ProjectEditor.getProject(object)?.userWidgets?.includes(object);
+    } catch (err) {
+        return false;
+    }
+}
+
+/** user_widget 模板地址：模板在工程 userWidgets 里的序号 + 0x7000 */
+export function zzxUserWidgetAddr(userWidget: any): number | undefined {
+    if (!isZzxProject(userWidget)) {
+        return undefined;
+    }
+    try {
+        const project = ProjectEditor.getProject(userWidget);
+        const index = project.userWidgets.indexOf(userWidget);
+        if (index < 0) {
+            return undefined;
+        }
+        return index + ZZX_USER_WIDGET_ADDR_MIN;
     } catch (err) {
         return undefined;
     }
