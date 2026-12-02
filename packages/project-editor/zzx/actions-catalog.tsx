@@ -922,12 +922,19 @@ registerAction({
             name: "value",
             type: "integer",
             helpText: "The value to set"
+        },
+        {
+            name: "animated",
+            type: "boolean",
+            helpText: "Use animation when setting the value"
         }
     ],
-    defaults: {},
-    label: ([object, value]) => (
+    defaults: {
+        animated: true
+    },
+    label: ([object, value, animated], [_1, _2, animatedLabel]) => (
         <>
-            {object} {value}
+            {object} {value} <i>{animatedLabel}</i>={animated}
         </>
     ),
     helpText: "Set the value of the arc"
@@ -1227,12 +1234,19 @@ registerAction({
             name: "selected",
             type: "integer",
             helpText: "The index of the selected item"
+        },
+        {
+            name: "animated",
+            type: "boolean",
+            helpText: "Use animation when setting the selected item"
         }
     ],
-    defaults: {},
-    label: ([object, selected]) => (
+    defaults: {
+        animated: true
+    },
+    label: ([object, selected, animated], [_1, _2, animatedLabel]) => (
         <>
-            {object} {selected}
+            {object} {selected} <i>{animatedLabel}</i>={animated}
         </>
     ),
     helpText: "Set the selected item of the dropdown"
