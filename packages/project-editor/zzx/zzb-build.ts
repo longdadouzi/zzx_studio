@@ -271,14 +271,126 @@ export async function downloadZzxProject(
     return runZzxTask("download", request);
 }
 
+////////////////////////////////////////////////////////////////////////////////
+// ZZXHMI 进程：重复点调试时不叠窗口
+////////////////////////////////////////////////////////////////////////////////
+
+/** 系统里跑着的一个 ZzxHmi.exe */
+interface ZzxHmiProcess {
+    pid: number;
+    commandLine: string;
+}
+
+/** 列系统里正在跑的 ZzxHmi.exe，查不到返回 null */
+function listZzxHmiProcesses(): Promise<ZzxHmiProcess[] | null> {
+    return new Promise(resolve => {
+        const script = `Get-CimInstance Win32_Process -Filter "Name='ZzxHmi.exe'" | ForEach-Object { $_.ProcessId.ToString() + '|' + $_.CommandLine }`;
+        const child = spawn(
+            "powershell.exe",
+            ["-NoProfile", "-NonInteractive", "-Command", script],
+            { windowsHide: true }
+        );
+        let out = "";
+        child.stdout?.on("data", d => (out += String(d)));
+        child.on("error", () => resolve(null));
+        child.on("close", code =>
+            resolve(code === 0 ? parseZzxHmiProcesses(out) : null)
+        );
+    });
+}
+
+/** 解析进程列表输出，一行一个 pid|命令行 */
+function parseZzxHmiProcesses(stdout: string): ZzxHmiProcess[] {
+    const list: ZzxHmiProcess[] = [];
+    for (const raw of stdout.split(/\r?\n/)) {
+        const line = raw.trim();
+        const sep = line.indexOf("|");
+        if (sep <= 0) {
+            continue;
+        }
+        const pid = parseInt(line.slice(0, sep), 10);
+        if (Number.isFinite(pid) && pid > 0) {
+            list.push({ pid, commandLine: line.slice(sep + 1).trim() });
+        }
+    }
+    return list;
+}
+
+/** 命令行带 --op debug 的，是 Studio 起的调试窗口 */
+function isDebugWindow(p: ZzxHmiProcess): boolean {
+    return /--op[=\s]+(debug|run)\b/i.test(p.commandLine);
+}
+
+/** 命令行没有 --op 的，是手工双击起的窗口 */
+function isManualWindow(p: ZzxHmiProcess): boolean {
+    return !/--op[=\s]/i.test(p.commandLine);
+}
+
+/** 结束进程 */
+function killProcess(pid: number): Promise<void> {
+    return new Promise(resolve => {
+        const child = spawn("taskkill", ["/PID", String(pid), "/T", "/F"], {
+            windowsHide: true
+        });
+        child.on("error", () => resolve());
+        child.on("close", () => resolve());
+    });
+}
+
+/**
+ * 重复点调试时旧窗口还在，新的会叠上来。
+ * Studio 起的调试窗口直接收掉；手工开的不动，只提示。
+ */
+async function closeRunningDebugWindows(
+    onLog: (text: string) => void
+): Promise<void> {
+    const all = await listZzxHmiProcesses();
+    if (!all) {
+        onLog("查不到已有的 ZZXHMI 进程，直接起新的");
+        return;
+    }
+
+    for (const p of all) {
+        if (!isDebugWindow(p)) {
+            continue;
+        }
+        await killProcess(p.pid);
+        onLog(`关掉旧的 ZZXHMI 调试窗口（PID ${p.pid}）`);
+    }
+
+    const others = all.filter(p => isManualWindow(p));
+    if (others.length > 0) {
+        onLog(
+            `还有手工开的 ZZXHMI 窗口（PID ${others
+                .map(p => p.pid)
+                .join(", ")}），没动它`
+        );
+    }
+}
+
+// 调试窗口同时只留一个，重复点排队执行
+let debugChain: Promise<unknown> = Promise.resolve();
+
 /** 编译后起 ZZXHMI 窗口，用 MCU 同款 unpack 运行时渲染预览 */
 export async function debugZzxProject(
     request: ZzxRequest
 ): Promise<ZzxResult> {
+    const run = debugChain.then(
+        () => startDebugWindow(request),
+        () => startDebugWindow(request)
+    );
+    debugChain = run.catch(() => undefined);
+    return run;
+}
+
+async function startDebugWindow(request: ZzxRequest): Promise<ZzxResult> {
     const compiled = await runZzxTask("compile", request);
     if (!compiled.ok) {
         return compiled;
     }
+
+    // 旧的调试窗口先收掉，不然新的会叠上来
+    await closeRunningDebugWindows(request.onLog);
 
     request.onLog(`启动 ZZXHMI 调试窗口：${compiled.outputPath}`);
 
