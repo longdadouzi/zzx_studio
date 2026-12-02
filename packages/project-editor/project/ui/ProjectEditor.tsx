@@ -160,7 +160,6 @@ const Content = observer(
                             this.context.navigationStore.selectedActionObject
                         }
                         editable={!this.context.runtime}
-                        hideAddButton={this.context.projectTypeTraits.isZZX}
                     />
                 );
             }
