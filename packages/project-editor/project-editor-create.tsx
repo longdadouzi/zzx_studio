@@ -142,6 +142,7 @@ import { Color, ThemeColorsClipboardData } from "project-editor/features/style/t
 import { UserProperty } from "./flow/user-property";
 import { LVGLActionComponent } from "project-editor/lvgl/actions";
 import { ZzxActionComponent } from "project-editor/zzx/actions";
+import "project-editor/zzx/setvalue-action";
 import { FlowEditor } from "project-editor/flow/editor/editor";
 import { newComponentMenuItem } from "project-editor/flow/editor/ComponentsPalette";
 
