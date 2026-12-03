@@ -1968,3 +1968,23 @@ registerAction({
     ),
     helpText: "Instantiate a user widget and add it to a container widget"
 });
+
+registerAction({
+    id: 66,
+    name: "sendSerialData",
+    group: "Serial",
+    properties: [
+        {
+            name: "data",
+            type: "string",
+            helpText: "Bytes to send, in hex (e.g. AA 55 01)"
+        }
+    ],
+    defaults: {},
+    label: ([data]) => (
+        <>
+            send {data}
+        </>
+    ),
+    helpText: "Send data to the host MCU over the serial port"
+});

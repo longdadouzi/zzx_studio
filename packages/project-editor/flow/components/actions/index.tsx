@@ -2870,6 +2870,13 @@ export class LoopActionComponent extends ActionComponent {
                 "integer"
             ),
             {
+                name: "intervalMs",
+                type: PropertyType.Number,
+                propertyGridGroup: specificGroup,
+                flowProperty: "input",
+                expressionType: "integer"
+            },
+            {
                 name: "version",
                 type: PropertyType.Number,
                 hideInDocumentation: "all",
@@ -2880,6 +2887,12 @@ export class LoopActionComponent extends ActionComponent {
             if (jsObject.version == undefined) {
                 jsObject.version = 1;
                 jsObject.to = jsObject.to + " - 1";
+            }
+            if (jsObject.intervalMs == undefined) {
+                jsObject.intervalMs = 100;
+            } else if (typeof jsObject.intervalMs == "string") {
+                const n = parseInt(jsObject.intervalMs, 10);
+                jsObject.intervalMs = isNaN(n) ? 100 : n;
             }
         },
         check: (object: LoopActionComponent, messages: IMessage[]) => {
@@ -2917,6 +2930,7 @@ export class LoopActionComponent extends ActionComponent {
         defaultValue: {
             from: "0",
             step: "1",
+            intervalMs: 100,
             version: 1
         }
     });
@@ -2925,6 +2939,7 @@ export class LoopActionComponent extends ActionComponent {
     from: string;
     to: string;
     step: string;
+    intervalMs: number;
 
     override makeEditable() {
         super.makeEditable();
@@ -2933,7 +2948,8 @@ export class LoopActionComponent extends ActionComponent {
             variable: observable,
             from: observable,
             to: observable,
-            step: observable
+            step: observable,
+            intervalMs: observable
         });
     }
 
@@ -2944,6 +2960,12 @@ export class LoopActionComponent extends ActionComponent {
                 type: "any" as ValueType,
                 isSequenceInput: true,
                 isOptionalInput: false
+            },
+            {
+                name: "stop",
+                type: "any" as ValueType,
+                isSequenceInput: true,
+                isOptionalInput: true
             },
             {
                 name: "next",
@@ -2985,6 +3007,9 @@ export class LoopActionComponent extends ActionComponent {
                 <pre>
                     {this.variable} <LeftArrow />[ {this.from} ... {this.to} ]
                     {this.step !== "1" ? ` step ${this.step}` : ""}
+                    {this.intervalMs && this.intervalMs !== 100
+                        ? ` every ${this.intervalMs} ms`
+                        : ""}
                 </pre>
             </div>
         );
