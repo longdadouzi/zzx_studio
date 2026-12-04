@@ -1,13 +1,14 @@
 import React from "react";
 import { _ } from "eez-studio-shared/i18n";
-import { makeObservable } from "mobx";
+import { makeObservable, observable } from "mobx";
 
-import { makeDerivedClassInfo } from "project-editor/core/object";
+import { makeDerivedClassInfo, PropertyType } from "project-editor/core/object";
 
 import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -17,16 +18,47 @@ export class ZzxWindowWidget extends ZzxWidget {
             projectType === ProjectType.ZZX,
 
         componentPaletteGroupName: "!1Basic",
-        componentPaletteLabel: _("lvgl.widget.window"),
+        componentPaletteLabel: _("zzx.widget.window", "Window"),
 
-        properties: [],
+        properties: [
+            {
+                name: "titleText",
+                type: PropertyType.String,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "titleTextColor",
+                type: PropertyType.ThemedColor,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "titleBgColor",
+                type: PropertyType.ThemedColor,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "titleHeight",
+                type: PropertyType.Number,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "closeBtnColor",
+                type: PropertyType.ThemedColor,
+                propertyGridGroup: specificGroup
+            }
+        ],
 
         defaultValue: {
             left: 0,
             top: 0,
             width: 180,
             height: 100,
-            clickableFlag: true
+            clickableFlag: true,
+            titleText: "",
+            titleTextColor: "#FFFFFF",
+            titleBgColor: "#1976D2",
+            titleHeight: 24,
+            closeBtnColor: "#FFFFFF"
         },
 
         icon: (
@@ -45,10 +77,22 @@ export class ZzxWindowWidget extends ZzxWidget {
         }
     });
 
+    titleText: string;
+    titleTextColor: string;
+    titleBgColor: string;
+    titleHeight: number;
+    closeBtnColor: string;
+
     override makeEditable() {
         super.makeEditable();
 
-        makeObservable(this, {});
+        makeObservable(this, {
+            titleText: observable,
+            titleTextColor: observable,
+            titleBgColor: observable,
+            titleHeight: observable,
+            closeBtnColor: observable
+        });
     }
 
     override toLVGLCode(code: ZzxCode) {

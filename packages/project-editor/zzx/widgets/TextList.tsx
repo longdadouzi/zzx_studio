@@ -1,0 +1,80 @@
+import React from "react";
+import { _ } from "eez-studio-shared/i18n";
+import { makeObservable, observable } from "mobx";
+
+import { makeDerivedClassInfo, PropertyType } from "project-editor/core/object";
+
+import { ProjectType } from "project-editor/project/project";
+
+import { ZzxWidget } from "./internal";
+import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+
+////////////////////////////////////////////////////////////////////////////////
+
+export class ZzxTextListWidget extends ZzxWidget {
+    static classInfo = makeDerivedClassInfo(ZzxWidget.classInfo, {
+        enabledInComponentPalette: (projectType: ProjectType) =>
+            projectType === ProjectType.ZZX,
+
+        componentPaletteGroupName: "!1Basic",
+        componentPaletteLabel: _("zzx.widget.textList", "Text List"),
+
+        properties: [
+            {
+                name: "items",
+                type: PropertyType.String,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "selectedIndex",
+                type: PropertyType.Number,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "selectedColor",
+                type: PropertyType.ThemedColor,
+                propertyGridGroup: specificGroup
+            }
+        ],
+
+        defaultValue: {
+            left: 0,
+            top: 0,
+            width: 160,
+            height: 120,
+            clickableFlag: true,
+            items: "",
+            selectedIndex: 0,
+            selectedColor: "#2196F3"
+        },
+
+        icon: (
+            <svg viewBox="0 0 24 24">
+                <path
+                    d="M3 5h2v2H3zm4 0h14v2H7zM3 11h2v2H3zm4 0h14v2H7zM3 17h2v2H3zm4 0h14v2H7z"
+                    fill="currentcolor"
+                />
+            </svg>
+        ),
+
+        lvgl: {
+            parts: ["MAIN", "SCROLLBAR"],
+            defaultFlags:
+                "CLICKABLE|CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE"
+        }
+    });
+
+    items: string;
+    selectedIndex: number;
+    selectedColor: string;
+
+    override makeEditable() {
+        super.makeEditable();
+
+        makeObservable(this, {
+            items: observable,
+            selectedIndex: observable,
+            selectedColor: observable
+        });
+    }
+}

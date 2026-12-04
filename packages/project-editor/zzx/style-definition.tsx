@@ -25,11 +25,8 @@ import type { Page } from "project-editor/features/page/page";
 import type { ZzxWidget } from "project-editor/zzx/widgets";
 import type { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
 import type { ZzxBuild } from "project-editor/zzx/build";
-import { LVGL_STYLE_PROP_CODES } from "project-editor/zzx/lvgl-constants";
 import {
     BUILT_IN_FONTS,
-    grid_column_dsc_array_property_info,
-    grid_row_dsc_array_property_info,
     lvglPropertiesMap,
     ZzxPropertyInfo,
     text_font_property_info
@@ -95,40 +92,7 @@ export class ZzxStylesDefinition extends EezObject {
                 }
             }
         ],
-        defaultValue: {},
-
-        beforeLoadHook(object, jsObject) {
-            if (jsObject.definition) {
-                Object.keys(jsObject.definition).forEach(part => {
-                    Object.keys(jsObject.definition[part]).forEach(state => {
-                        Object.keys(jsObject.definition[part][state]).forEach(
-                            propertyName => {
-                                if (
-                                    propertyName == "grid_column_align" ||
-                                    propertyName == "grid_row_align" ||
-                                    propertyName == "grid_cell_x_align" ||
-                                    propertyName == "grid_cell_y_align"
-                                ) {
-                                    const value =
-                                        jsObject.definition[part][state][
-                                            propertyName
-                                        ];
-                                    if (
-                                        value == "EVENLY" ||
-                                        value == "AROUND" ||
-                                        value == "BETWEEN"
-                                    ) {
-                                        jsObject.definition[part][state][
-                                            propertyName
-                                        ] = "SPACE_" + value;
-                                    }
-                                }
-                            }
-                        );
-                    });
-                });
-            }
-        }
+        defaultValue: {}
     };
 
     override makeEditable() {
@@ -167,7 +131,7 @@ export class ZzxStylesDefinition extends EezObject {
         state: string,
         value: any
     ) {
-        let def = this.definition;
+        const def = this.definition;
 
         function add(
             def: Definition | undefined,
@@ -186,35 +150,6 @@ export class ZzxStylesDefinition extends EezObject {
                     }
                 }
             };
-        }
-
-        if (propertyInfo.name == "layout" && value == "GRID") {
-            if (
-                def?.[part]?.[state]?.[grid_row_dsc_array_property_info.name] ==
-                undefined
-            ) {
-                def = add(
-                    def,
-                    grid_row_dsc_array_property_info,
-                    part,
-                    state,
-                    ""
-                );
-            }
-
-            if (
-                def?.[part]?.[state]?.[
-                    grid_column_dsc_array_property_info.name
-                ] == undefined
-            ) {
-                def = add(
-                    def,
-                    grid_column_dsc_array_property_info,
-                    part,
-                    state,
-                    ""
-                );
-            }
         }
 
         return add(def, propertyInfo, part, state, value);
@@ -395,10 +330,7 @@ export class ZzxStylesDefinition extends EezObject {
                                         )
                                     );
                                 }
-                            } else if (
-                                propertyInfo.lvglStyleProp.code ==
-                                LVGL_STYLE_PROP_CODES.LV_STYLE_TEXT_FONT
-                            ) {
+                            } else if (propertyInfo == text_font_property_info) {
                                 const value =
                                     this.definition[part][state][propertyName];
 

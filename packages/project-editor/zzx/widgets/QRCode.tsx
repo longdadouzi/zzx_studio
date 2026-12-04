@@ -18,7 +18,7 @@ export class ZzxQRCodeWidget extends ZzxWidget {
             projectType === ProjectType.ZZX,
 
         componentPaletteGroupName: "!1Basic",
-        componentPaletteLabel: _("lvgl.widget.qrcode"),
+        componentPaletteLabel: _("zzx.widget.qrcode", "QR Code"),
 
         properties: [
             {
@@ -35,6 +35,26 @@ export class ZzxQRCodeWidget extends ZzxWidget {
                 name: "lightColor",
                 type: PropertyType.ThemedColor,
                 propertyGridGroup: specificGroup
+            },
+            {
+                name: "ecc",
+                type: PropertyType.Number,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "version",
+                type: PropertyType.Number,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "scale",
+                type: PropertyType.Number,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "zone",
+                type: PropertyType.Number,
+                propertyGridGroup: specificGroup
             }
         ],
 
@@ -46,7 +66,11 @@ export class ZzxQRCodeWidget extends ZzxWidget {
             clickableFlag: true,
             text: "https://envox.eu/",
             darkColor: "#20429F",
-            lightColor: "#E2F5FE"
+            lightColor: "#E2F5FE",
+            ecc: 1,
+            version: 3,
+            scale: 4,
+            zone: 1
         },
 
         icon: QR_CODE_ICON,
@@ -61,6 +85,10 @@ export class ZzxQRCodeWidget extends ZzxWidget {
     text: string;
     darkColor: string;
     lightColor: string;
+    ecc: number;
+    version: number;
+    scale: number;
+    zone: number;
 
     override makeEditable() {
         super.makeEditable();
@@ -68,7 +96,11 @@ export class ZzxQRCodeWidget extends ZzxWidget {
         makeObservable(this, {
             text: observable,
             darkColor: observable,
-            lightColor: observable
+            lightColor: observable,
+            ecc: observable,
+            version: observable,
+            scale: observable,
+            zone: observable
         });
     }
 

@@ -18,7 +18,7 @@ import { Section } from "project-editor/store";
 import React from "react";
 import { ZzxStylesDefinition } from "project-editor/zzx/style-definition";
 import {
-    isLvglStylePropertySupported,
+    isZzxStylePropertyVisible,
     getLvglPropertiesForPropertyPanel,
     ZzxPropertiesGroup,
     ZzxPropertyInfo,
@@ -41,6 +41,20 @@ type TreeNodeData =
           state: string;
       }
     | undefined;
+
+// 当前对象的控件类名：控件取自身的 type，样式取它适用的控件类型
+function getWidgetType(object: IEezObject | undefined): string | undefined {
+    if (!object) {
+        return undefined;
+    }
+    if (object instanceof ProjectEditor.ZzxWidgetClass) {
+        return (object as any).type;
+    }
+    if (object instanceof ProjectEditor.ZzxStyleClass) {
+        return (object as any).forWidgetType;
+    }
+    return undefined;
+}
 
 export const ZzxStylesDefinitionProperty = observer(
     class ZzxStylesDefinitionProperty extends React.Component<PropertyProps> {
@@ -129,6 +143,21 @@ export const ZzxStylesDefinitionProperty = observer(
             const part = this.lvglPart;
             const state = this.lvglState;
 
+            const widgetType = getWidgetType(this.props.objects[0]);
+
+            const propertiesGroups = getLvglPropertiesForPropertyPanel()
+                .map(propertiesGroup => ({
+                    propertiesGroup,
+                    properties: propertiesGroup.properties.filter(propertyInfo =>
+                        isZzxStylePropertyVisible(
+                            propertyInfo,
+                            widgetType,
+                            part
+                        )
+                    )
+                }))
+                .filter(item => item.properties.length > 0);
+
             return (
                 <div className="EezStudio_LVGLStylesDefinition">
                     <div>
@@ -138,7 +167,8 @@ export const ZzxStylesDefinitionProperty = observer(
                         />
                     </div>
                     <div>
-                        {getLvglPropertiesForPropertyPanel().map(propertiesGroup => {
+                        {propertiesGroups.map(item => {
+                            const propertiesGroup = item.propertiesGroup;
                             const expanded = this.isExpanded(propertiesGroup);
 
                             const numModifications =
@@ -168,7 +198,7 @@ export const ZzxStylesDefinitionProperty = observer(
                                                         stylesDefinitions[0],
                                                         part,
                                                         state,
-                                                        propertiesGroup.properties
+                                                        item.properties
                                                     )
                                             }
                                         )}
@@ -195,6 +225,7 @@ export const ZzxStylesDefinitionProperty = observer(
                                         <ZzxStylesDefinitionGroupProperties
                                             objects={this.props.objects}
                                             propertiesGroup={propertiesGroup}
+                                            properties={item.properties}
                                             stylesDefinitions={
                                                 stylesDefinitions
                                             }
@@ -438,6 +469,7 @@ export const ZzxStylesDefinitionGroupProperties = observer(
     class GroupProperties extends React.Component<{
         objects: IEezObject[];
         propertiesGroup: ZzxPropertiesGroup;
+        properties: ZzxPropertyInfo[];
         stylesDefinitions: ZzxStylesDefinition[];
         part: ZzxParts;
         state: string;
@@ -451,6 +483,7 @@ export const ZzxStylesDefinitionGroupProperties = observer(
             const {
                 objects,
                 propertiesGroup,
+                properties,
                 stylesDefinitions,
                 part,
                 state,
@@ -460,228 +493,122 @@ export const ZzxStylesDefinitionGroupProperties = observer(
 
             return (
                 <div className="EezStudio_LVGLStylesDefinition_GroupProperties">
-                    {propertiesGroup.properties
-                        .filter(
-                            propertyInfo =>
-                                !propertyInfo.hiddenInPropertyPanel &&
-                                isLvglStylePropertySupported(
-                                    this.context.project,
-                                    propertyInfo
+                    {properties.map(propertyInfo => {
+                        let definedValues = stylesDefinitions.map(
+                            stylesDefinition =>
+                                stylesDefinition.getPropertyValue(
+                                    propertyInfo,
+                                    part,
+                                    state
                                 )
-                        )
-                        .map(propertyInfo => {
-                            let definedValues = stylesDefinitions.map(
-                                stylesDefinition =>
-                                    stylesDefinition.getPropertyValue(
-                                        propertyInfo,
-                                        part,
-                                        state
-                                    )
-                            );
+                        );
 
-                            let numDefined = 0;
-                            let numUndefined = 0;
-                            definedValues.forEach(definedValue => {
-                                if (definedValue !== undefined) {
-                                    numDefined++;
-                                } else {
-                                    numUndefined++;
-                                }
-                            });
-
-                            let checkboxState =
-                                numDefined == 0
-                                    ? false
-                                    : numUndefined == 0
-                                    ? true
-                                    : undefined;
-
-                            const values: any[] = definedValues.map(
-                                (definedValue, i) => {
-                                    const object = objects[i];
-
-                                    let lvglObj: number | undefined;
-
-                                    if (
-                                        object instanceof
-                                        ProjectEditor.ZzxWidgetClass
-                                    ) {
-                                        lvglObj = object._lvglObj;
-                                    } else if (
-                                        object instanceof
-                                        ProjectEditor.ZzxStyleClass
-                                    ) {
-                                        lvglObj = runtime.getLvglObj(object);
-                                    }
-
-                                    return definedValue !== undefined
-                                        ? definedValue
-                                        : getStylePropDefaultValue(
-                                              this.context.project,
-                                              runtime,
-                                              lvglObj,
-                                              part,
-                                              state,
-                                              propertyInfo
-                                          );
-                                }
-                            );
-
-                            const propertyObjects = values.map(
-                                value =>
-                                    new PropertyValueHolder(
-                                        this.context,
-                                        propertyInfo.name,
-                                        value
-                                    )
-                            );
-
-                            const propertyName = getObjectPropertyDisplayName(
-                                propertyObjects[0],
-                                propertyInfo
-                            );
-
-                            let propertyNameShort;
-                            let groupName = propertiesGroup.groupName.trim().toLowerCase();
-                            if (groupName == "background") {
-                                groupName = "bg";
-                            } else if (groupName == "padding") {
-                                groupName = "pad";
-                            }
-                            if (propertyName.toLowerCase().startsWith(groupName + " ")) {
-                                // Remove group name prefix from property name
-                                propertyNameShort = propertyName
-                                    .substring(groupName.length )
-                                    .trim();
+                        let numDefined = 0;
+                        let numUndefined = 0;
+                        definedValues.forEach(definedValue => {
+                            if (definedValue !== undefined) {
+                                numDefined++;
                             } else {
-                                propertyNameShort = propertyName;
+                                numUndefined++;
                             }
+                        });
 
-                            return (
-                                <div
-                                    key={propertyInfo.name}
-                                    className={classNames(
-                                        "EezStudio_LVGLStylesDefinition_Property",
-                                        {
-                                            inError:
-                                                stylesDefinitions.length ===
-                                                    1 &&
-                                                isPropertyInError(
-                                                    stylesDefinitions[0],
-                                                    part,
-                                                    state,
-                                                    [propertyInfo]
-                                                )
-                                        }
-                                    )}
-                                >
-                                    <div className="EezStudio_LVGLStylesDefinition_Name for-check">
-                                        <label className="form-check-label">
-                                            <Checkbox
-                                                state={checkboxState}
-                                                onChange={checked => {
-                                                    this.context.undoManager.setCombineCommands(
-                                                        true
-                                                    );
+                        let checkboxState =
+                            numDefined == 0
+                                ? false
+                                : numUndefined == 0
+                                ? true
+                                : undefined;
 
-                                                    if (checked) {
-                                                        stylesDefinitions.forEach(
-                                                            (
-                                                                stylesDefinition,
-                                                                i
-                                                            ) => {
-                                                                if (
-                                                                    definedValues[
-                                                                        i
-                                                                    ] ===
-                                                                    undefined
-                                                                ) {
-                                                                    this.context.updateObject(
-                                                                        stylesDefinition,
-                                                                        {
-                                                                            definition:
-                                                                                stylesDefinition.addPropertyToDefinition(
-                                                                                    propertyInfo,
-                                                                                    part,
-                                                                                    state,
-                                                                                    values[
-                                                                                        i
-                                                                                    ]
-                                                                                )
-                                                                        }
-                                                                    );
-                                                                }
-                                                            }
-                                                        );
-                                                    } else {
-                                                        stylesDefinitions.forEach(
-                                                            (
-                                                                stylesDefinition,
-                                                                i
-                                                            ) => {
-                                                                this.context.updateObject(
-                                                                    stylesDefinition,
-                                                                    {
-                                                                        definition:
-                                                                            stylesDefinition.removePropertyFromDefinition(
-                                                                                propertyInfo,
-                                                                                part,
-                                                                                state
-                                                                            )
-                                                                    }
-                                                                );
-                                                            }
-                                                        );
-                                                    }
-                                                    this.context.undoManager.setCombineCommands(
-                                                        false
-                                                    );
-                                                }}
-                                                readOnly={readOnly}
-                                            />
-                                            <span title={propertyName}>
-                                                {" " + propertyNameShort}
-                                            </span>
-                                        </label>
-                                    </div>
-                                    <div className="EezStudio_LVGLStylesDefinition_Value">
-                                        <ProjectEditor.Property
-                                            propertyInfo={propertyInfo}
-                                            objects={propertyObjects}
-                                            updateObject={(
-                                                propertyValues: Object
-                                            ) => {
-                                                let newPropertyValue = (
-                                                    propertyValues as any
-                                                )[propertyInfo.name];
+                        const values: any[] = definedValues.map(
+                            (definedValue, i) => {
+                                const object = objects[i];
 
-                                                stylesDefinitions.forEach(
-                                                    (stylesDefinition, i) => {
-                                                        this.context.updateObject(
-                                                            stylesDefinition,
-                                                            {
-                                                                definition:
-                                                                    stylesDefinition.addPropertyToDefinition(
-                                                                        propertyInfo,
-                                                                        part,
-                                                                        state,
-                                                                        newPropertyValue
-                                                                    )
-                                                            }
-                                                        );
-                                                    }
+                                let lvglObj: number | undefined;
+
+                                if (
+                                    object instanceof
+                                    ProjectEditor.ZzxWidgetClass
+                                ) {
+                                    lvglObj = object._lvglObj;
+                                } else if (
+                                    object instanceof
+                                    ProjectEditor.ZzxStyleClass
+                                ) {
+                                    lvglObj = runtime.getLvglObj(object);
+                                }
+
+                                return definedValue !== undefined
+                                    ? definedValue
+                                    : getStylePropDefaultValue(
+                                          this.context.project,
+                                          runtime,
+                                          lvglObj,
+                                          part,
+                                          state,
+                                          propertyInfo
+                                      );
+                            }
+                        );
+
+                        const propertyObjects = values.map(
+                            value =>
+                                new PropertyValueHolder(
+                                    this.context,
+                                    propertyInfo.name,
+                                    value
+                                )
+                        );
+
+                        const propertyName = getObjectPropertyDisplayName(
+                            propertyObjects[0],
+                            propertyInfo
+                        );
+
+                        let propertyNameShort;
+                        let groupName = propertiesGroup.groupName.trim().toLowerCase();
+                        if (groupName == "background") {
+                            groupName = "bg";
+                        } else if (groupName == "padding") {
+                            groupName = "pad";
+                        }
+                        if (propertyName.toLowerCase().startsWith(groupName + " ")) {
+                            // Remove group name prefix from property name
+                            propertyNameShort = propertyName
+                                .substring(groupName.length )
+                                .trim();
+                        } else {
+                            propertyNameShort = propertyName;
+                        }
+
+                        return (
+                            <div
+                                key={propertyInfo.name}
+                                className={classNames(
+                                    "EezStudio_LVGLStylesDefinition_Property",
+                                    {
+                                        inError:
+                                            stylesDefinitions.length ===
+                                                1 &&
+                                            isPropertyInError(
+                                                stylesDefinitions[0],
+                                                part,
+                                                state,
+                                                [propertyInfo]
+                                            )
+                                    }
+                                )}
+                            >
+                                <div className="EezStudio_LVGLStylesDefinition_Name for-check">
+                                    <label className="form-check-label">
+                                        <Checkbox
+                                            state={checkboxState}
+                                            onChange={checked => {
+                                                this.context.undoManager.setCombineCommands(
+                                                    true
                                                 );
-                                            }}
-                                            readOnly={
-                                                readOnly ||
-                                                checkboxState !== true
-                                            }
-                                            onClick={() => {
-                                                if (!checkboxState) {
-                                                    this.context.undoManager.setCombineCommands(
-                                                        true
-                                                    );
 
+                                                if (checked) {
                                                     stylesDefinitions.forEach(
                                                         (
                                                             stylesDefinition,
@@ -690,7 +617,8 @@ export const ZzxStylesDefinitionGroupProperties = observer(
                                                             if (
                                                                 definedValues[
                                                                     i
-                                                                ] === undefined
+                                                                ] ===
+                                                                undefined
                                                             ) {
                                                                 this.context.updateObject(
                                                                     stylesDefinition,
@@ -709,23 +637,118 @@ export const ZzxStylesDefinitionGroupProperties = observer(
                                                             }
                                                         }
                                                     );
-
-                                                    this.context.undoManager.setCombineCommands(
-                                                        false
+                                                } else {
+                                                    stylesDefinitions.forEach(
+                                                        (
+                                                            stylesDefinition,
+                                                            i
+                                                        ) => {
+                                                            this.context.updateObject(
+                                                                stylesDefinition,
+                                                                {
+                                                                    definition:
+                                                                        stylesDefinition.removePropertyFromDefinition(
+                                                                            propertyInfo,
+                                                                            part,
+                                                                            state
+                                                                        )
+                                                                }
+                                                            );
+                                                        }
                                                     );
                                                 }
+                                                this.context.undoManager.setCombineCommands(
+                                                    false
+                                                );
                                             }}
+                                            readOnly={readOnly}
                                         />
-                                    </div>
+                                        <span title={propertyName}>
+                                            {" " + propertyNameShort}
+                                        </span>
+                                    </label>
                                 </div>
-                            );
+                                <div className="EezStudio_LVGLStylesDefinition_Value">
+                                    <ProjectEditor.Property
+                                        propertyInfo={propertyInfo}
+                                        objects={propertyObjects}
+                                        updateObject={(
+                                            propertyValues: Object
+                                        ) => {
+                                            let newPropertyValue = (
+                                                propertyValues as any
+                                            )[propertyInfo.name];
+
+                                            stylesDefinitions.forEach(
+                                                (stylesDefinition, i) => {
+                                                    this.context.updateObject(
+                                                        stylesDefinition,
+                                                        {
+                                                            definition:
+                                                                stylesDefinition.addPropertyToDefinition(
+                                                                    propertyInfo,
+                                                                    part,
+                                                                    state,
+                                                                    newPropertyValue
+                                                                )
+                                                        }
+                                                    );
+                                                }
+                                            );
+                                        }}
+                                        readOnly={
+                                            readOnly ||
+                                            checkboxState !== true
+                                        }
+                                        onClick={() => {
+                                            if (!checkboxState) {
+                                                this.context.undoManager.setCombineCommands(
+                                                    true
+                                                );
+
+                                                stylesDefinitions.forEach(
+                                                    (
+                                                        stylesDefinition,
+                                                        i
+                                                    ) => {
+                                                        if (
+                                                            definedValues[
+                                                                i
+                                                            ] === undefined
+                                                        ) {
+                                                            this.context.updateObject(
+                                                                stylesDefinition,
+                                                                {
+                                                                    definition:
+                                                                        stylesDefinition.addPropertyToDefinition(
+                                                                            propertyInfo,
+                                                                            part,
+                                                                            state,
+                                                                            values[
+                                                                                i
+                                                                            ]
+                                                                        )
+                                                                }
+                                                            );
+                                                        }
+                                                    }
+                                                );
+
+                                                this.context.undoManager.setCombineCommands(
+                                                    false
+                                                );
+                                            }
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        );
                         })}
                 </div>
             );
         }
     }
 );
-
 function getNumModificationsForPropertiesGroup(
     objects: IEezObject[],
     propertyInfo: PropertyInfo,
@@ -739,11 +762,10 @@ function getNumModificationsForPropertiesGroup(
         widget => (widget as any)[propertyInfo.name] as ZzxStylesDefinition
     );
 
+    const widgetType = getWidgetType(objects[0]);
+
     for (const propertyInfo of propertiesGroup.properties) {
-        if (
-            propertyInfo.hiddenInPropertyPanel ||
-            !isLvglStylePropertySupported(objects[0], propertyInfo)
-        ) {
+        if (!isZzxStylePropertyVisible(propertyInfo, widgetType, part)) {
             continue;
         }
 

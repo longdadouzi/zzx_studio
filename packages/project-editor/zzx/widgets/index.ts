@@ -2,15 +2,19 @@ import { ProjectType, registerClass } from "project-editor/core/object";
 import { _ } from "eez-studio-shared/i18n";
 
 import {
+    ZzxAnalogClockWidget,
     ZzxAnimationImageWidget,
     ZzxArcWidget,
     ZzxBarWidget,
+    ZzxBatteryWidget,
+    ZzxBoxWidget,
     ZzxButtonMatrixWidget,
     ZzxButtonWidget,
     ZzxCalendarWidget,
     ZzxCanvasWidget,
     ZzxChartWidget,
     ZzxCheckboxWidget,
+    ZzxCircleWidget,
     ZzxColorwheelWidget,
     ZzxContainerWidget,
     ZzxDropdownWidget,
@@ -25,20 +29,28 @@ import {
     ZzxMenuWidget,
     ZzxMessageBoxWidget,
     ZzxMeterWidget,
+    ZzxNumberKbdWidget,
     ZzxPanelWidget,
+    ZzxPolygonWidget,
     ZzxQRCodeWidget,
+    ZzxRingWidget,
     ZzxRollerWidget,
     ZzxScaleWidget,
     ZzxScreenWidget,
+    ZzxScrollViewWidget,
     ZzxSliderWidget,
     ZzxSpanWidget,
     ZzxSpinboxWidget,
     ZzxSpinnerWidget,
+    ZzxStatusBarWidget,
     ZzxSwitchWidget,
     ZzxTableWidget,
     ZzxTabviewWidget,
     ZzxTabWidget,
     ZzxTextareaWidget,
+    ZzxTextBoxWidget,
+    ZzxTextEditWidget,
+    ZzxTextListWidget,
     ZzxTileViewWidget,
     ZzxUserWidgetWidget,
     ZzxWindowWidget
@@ -103,37 +115,54 @@ import type { ZzxVersion } from "project-editor/project/project";
 ////////////////////////////////////////////////////////////////////////////////
 
 export {
+    ZzxAnalogClockWidget,
     ZzxArcWidget,
     ZzxBarWidget,
+    ZzxBatteryWidget,
+    ZzxBoxWidget,
     ZzxButtonMatrixWidget,
+    ZzxCircleWidget,
     ZzxContainerWidget,
     ZzxDropdownWidget,
     ZzxImageWidget,
     ZzxLabelWidget,
     ZzxLedWidget,
     ZzxKeyboardWidget,
+    ZzxNumberKbdWidget,
     ZzxPanelWidget,
+    ZzxPolygonWidget,
+    ZzxRingWidget,
     ZzxRollerWidget,
+    ZzxScaleWidget,
     ZzxScreenWidget,
+    ZzxScrollViewWidget,
     ZzxSliderWidget,
+    ZzxStatusBarWidget,
     ZzxTabviewWidget,
     ZzxTabWidget,
     ZzxTextareaWidget,
+    ZzxTextBoxWidget,
+    ZzxTextEditWidget,
+    ZzxTextListWidget,
     ZzxUserWidgetWidget,
     ZzxWidget
 } from "./internal";
 
 ////////////////////////////////////////////////////////////////////////////////
 
+registerClass("ZzxAnalogClockWidget", ZzxAnalogClockWidget);
 registerClass("ZzxAnimationImageWidget", ZzxAnimationImageWidget);
 registerClass("ZzxArcWidget", ZzxArcWidget);
 registerClass("ZzxBarWidget", ZzxBarWidget);
+registerClass("ZzxBatteryWidget", ZzxBatteryWidget);
+registerClass("ZzxBoxWidget", ZzxBoxWidget);
 registerClass("ZzxButtonWidget", ZzxButtonWidget);
 registerClass("ZzxButtonMatrixWidget", ZzxButtonMatrixWidget);
 registerClass("ZzxCalendarWidget", ZzxCalendarWidget);
 registerClass("ZzxChartWidget", ZzxChartWidget);
 registerClass("ZzxCheckboxWidget", ZzxCheckboxWidget);
 registerClass("ZzxCanvasWidget", ZzxCanvasWidget);
+registerClass("ZzxCircleWidget", ZzxCircleWidget);
 registerClass("ZzxColorwheelWidget", ZzxColorwheelWidget);
 registerClass("ZzxContainerWidget", ZzxContainerWidget);
 registerClass("ZzxDropdownWidget", ZzxDropdownWidget);
@@ -148,20 +177,28 @@ registerClass("ZzxKeyboardWidget", ZzxKeyboardWidget);
 registerClass("ZzxMenuWidget", ZzxMenuWidget);
 registerClass("ZzxMessageBoxWidget", ZzxMessageBoxWidget);
 registerClass("ZzxMeterWidget", ZzxMeterWidget);
-registerClass("ZzxQRCodeWidget", ZzxQRCodeWidget);
+registerClass("ZzxNumberKbdWidget", ZzxNumberKbdWidget);
 registerClass("ZzxPanelWidget", ZzxPanelWidget);
+registerClass("ZzxPolygonWidget", ZzxPolygonWidget);
+registerClass("ZzxQRCodeWidget", ZzxQRCodeWidget);
+registerClass("ZzxRingWidget", ZzxRingWidget);
 registerClass("ZzxRollerWidget", ZzxRollerWidget);
 registerClass("ZzxScaleWidget", ZzxScaleWidget);
 registerClass("ZzxScreenWidget", ZzxScreenWidget);
+registerClass("ZzxScrollViewWidget", ZzxScrollViewWidget);
+registerClass("ZzxSliderWidget", ZzxSliderWidget);
 registerClass("ZzxSpanWidget", ZzxSpanWidget);
 registerClass("ZzxSpinboxWidget", ZzxSpinboxWidget);
-registerClass("ZzxSliderWidget", ZzxSliderWidget);
 registerClass("ZzxSpinnerWidget", ZzxSpinnerWidget);
+registerClass("ZzxStatusBarWidget", ZzxStatusBarWidget);
 registerClass("ZzxSwitchWidget", ZzxSwitchWidget);
 registerClass("ZzxTableWidget", ZzxTableWidget);
 registerClass("ZzxTabviewWidget", ZzxTabviewWidget);
 registerClass("ZzxTabWidget", ZzxTabWidget);
 registerClass("ZzxTextareaWidget", ZzxTextareaWidget);
+registerClass("ZzxTextBoxWidget", ZzxTextBoxWidget);
+registerClass("ZzxTextEditWidget", ZzxTextEditWidget);
+registerClass("ZzxTextListWidget", ZzxTextListWidget);
 registerClass("ZzxTileViewWidget", ZzxTileViewWidget);
 registerClass("ZzxUserWidgetWidget", ZzxUserWidgetWidget);
 registerClass("ZzxWindowWidget", ZzxWindowWidget);

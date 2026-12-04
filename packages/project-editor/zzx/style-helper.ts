@@ -5,10 +5,8 @@ import {
 } from "project-editor/core/object";
 
 import {
-    BUILT_IN_FONTS,
     lvglPropertiesMap,
-    ZzxPropertyInfo,
-    text_font_property_info
+    ZzxPropertyInfo
 } from "project-editor/zzx/style-catalog";
 import type { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
 import { lvglStates, lvglStates_V9_5_0 } from "project-editor/zzx/lvgl-constants";
@@ -114,6 +112,23 @@ export function colorNumToRgb(color: number): string {
     return "#" + result.toString(16).padStart(6, "0");
 }
 
+// 静态默认值表：不再向图形引擎询问属性的当前值
+const LV_OPA_DEFAULTS: { [key: string]: number } = {
+    LV_OPA_TRANSP: 0,
+    LV_OPA_0: 0,
+    LV_OPA_10: 26,
+    LV_OPA_20: 51,
+    LV_OPA_30: 77,
+    LV_OPA_40: 102,
+    LV_OPA_50: 128,
+    LV_OPA_60: 153,
+    LV_OPA_70: 179,
+    LV_OPA_80: 204,
+    LV_OPA_90: 230,
+    LV_OPA_COVER: 255,
+    LV_OPA_100: 255
+};
+
 export function getStylePropDefaultValue(
     project: Project,
     runtime: ZzxPageRuntime | undefined,
@@ -122,79 +137,43 @@ export function getStylePropDefaultValue(
     state: string,
     propertyInfo: ZzxPropertyInfo
 ) {
-    try {
-        if (runtime && lvglObj) {
-            if (propertyInfo.type == PropertyType.ThemedColor) {
-                let colorNum = runtime.wasm._lvglObjGetStylePropColor(
-                    lvglObj,
-                    getPartCode(runtime.page, part),
-                    getStateCode(project, state),
-                    runtime.getLvglStylePropCode(
-                        propertyInfo.lvglStyleProp.code
-                    )
-                );
-                return colorNumToRgb(colorNum);
-            } else if (
-                propertyInfo.type == PropertyType.Number ||
-                propertyInfo.type == PropertyType.Enum ||
-                propertyInfo.type == PropertyType.NumberArrayAsString
-            ) {
-                if (propertyInfo == text_font_property_info) {
-                    let fontIndex =
-                        runtime.wasm._lvglObjGetStylePropBuiltInFont(
-                            lvglObj,
-                            getPartCode(runtime.page, part),
-                            getStateCode(project, state),
-                            runtime.getLvglStylePropCode(
-                                propertyInfo.lvglStyleProp.code
-                            )
-                        );
+    const defaultValue = propertyInfo.lvglStyleProp.defaultValue;
 
-                    if (fontIndex != -1) {
-                        return BUILT_IN_FONTS[fontIndex];
-                    } else {
-                        let fontAddr =
-                            runtime.wasm._lvglObjGetStylePropFontAddr(
-                                lvglObj,
-                                getPartCode(runtime.page, part),
-                                getStateCode(project, state),
-                                runtime.getLvglStylePropCode(
-                                    propertyInfo.lvglStyleProp.code
-                                )
-                            );
-                        const font = runtime.fontAddressToFont.get(fontAddr);
-                        if (font) {
-                            return font.name;
-                        }
-                    }
-                } else {
-                    let num = runtime.wasm._lvglObjGetStylePropNum(
-                        lvglObj,
-                        getPartCode(runtime.page, part),
-                        getStateCode(project, state),
-                        runtime.getLvglStylePropCode(
-                            propertyInfo.lvglStyleProp.code
-                        )
-                    );
-                    return propertyInfo.lvglStyleProp.valueRead
-                        ? propertyInfo.lvglStyleProp.valueRead(num)
-                        : num;
+    if (propertyInfo.type == PropertyType.ThemedColor) {
+        if (/^0x[0-9a-fA-F]{6}$/.test(defaultValue)) {
+            return "#" + defaultValue.substring(2);
+        }
+        return "#000000";
+    }
+
+    if (propertyInfo.type == PropertyType.Number) {
+        if (LV_OPA_DEFAULTS[defaultValue] != undefined) {
+            return LV_OPA_DEFAULTS[defaultValue];
+        }
+        const num = parseInt(defaultValue, 10);
+        return isNaN(num) ? 0 : num;
+    }
+
+    if (propertyInfo.type == PropertyType.Enum) {
+        const buildPrefix = propertyInfo.lvglStyleProp.buildPrefix;
+        let value = defaultValue;
+        if (buildPrefix && value.indexOf(buildPrefix) == 0) {
+            value = value.substring(buildPrefix.length);
+        }
+        const enumItems = propertyInfo.enumItems;
+        if (Array.isArray(enumItems)) {
+            for (const enumItem of enumItems) {
+                if (enumItem.id == value) {
+                    return value;
                 }
-            } else if (propertyInfo.type == PropertyType.Boolean) {
-                let num = runtime.wasm._lvglObjGetStylePropNum(
-                    lvglObj,
-                    getPartCode(runtime.page, part),
-                    getStateCode(project, state),
-                    runtime.getLvglStylePropCode(
-                        propertyInfo.lvglStyleProp.code
-                    )
-                );
-                return num ? true : false;
             }
         }
-    } catch (e) {
         return undefined;
     }
 
-    return 0;
+    if (propertyInfo.type == PropertyType.Boolean) {
+        return defaultValue == "1" || defaultValue == "true";
+    }
+
+    return undefined;
 }
