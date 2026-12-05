@@ -69,6 +69,7 @@ import {
     hideSelfDrawnProxy
 } from "project-editor/zzx/widget-common";
 import { isSelfDrawnWidgetType } from "project-editor/zzx/sgl-render/widget-types";
+import { ZzxEventHandler } from "project-editor/zzx/event-handler";
 
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
@@ -121,6 +122,12 @@ export const statesGroup: IPropertyGridGroupDefinition = {
     id: "lvgl-states",
     title: _("lvgl.states"),
     position: 4
+};
+
+const eventsGroup: IPropertyGridGroupDefinition = {
+    id: "zzx-events",
+    title: _("lvgl.groups.events"),
+    position: 2
 };
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -580,6 +587,9 @@ function flagEnabledInWidget(
 export class ZzxWidget extends Widget {
     identifier: string;
 
+    /** 控件上的事件：来了就往动作图投一次 */
+    zzxEventHandlers?: ZzxEventHandler[];
+
     leftUnit: "px" | "%";
     topUnit: "px" | "%";
     widthUnit: "px" | "%" | "content";
@@ -654,6 +664,14 @@ export class ZzxWidget extends Widget {
                 type: PropertyType.Array,
                 typeClass: EventHandler,
                 hideInPropertyGrid: () => true
+            },
+            {
+                // 控件的事件 → 动作图：走 ZZX 自己的字段，不碰 EEZ 的 eventHandlers
+                name: "zzxEventHandlers",
+                displayName: _("zzx.events", "Events"),
+                type: PropertyType.Array,
+                typeClass: ZzxEventHandler,
+                propertyGridGroup: eventsGroup
             },
             {
                 name: "identifier",
@@ -1342,6 +1360,7 @@ export class ZzxWidget extends Widget {
 
         makeObservable(this, {
             identifier: observable,
+            zzxEventHandlers: observable,
             leftUnit: observable,
             topUnit: observable,
             widthUnit: observable,
@@ -1382,6 +1401,14 @@ export class ZzxWidget extends Widget {
     }
 
     override get relativePosition() {
+        if (
+            isSelfDrawnWidgetType(this.type) &&
+            this.leftUnit == "px" &&
+            this.topUnit == "px"
+        ) {
+            return { left: this.left, top: this.top };
+        }
+
         this._refreshRelativePosition;
 
         if (this._lvglObj) {
@@ -1427,6 +1454,9 @@ export class ZzxWidget extends Widget {
     }
 
     override get componentWidth() {
+        if (isSelfDrawnWidgetType(this.type) && this.widthUnit == "px") {
+            return this.width ?? 0;
+        }
         if (this._lvglObj) {
             const page = ProjectEditor.getPage(this);
             if (page._lvglRuntime && page._lvglRuntime.isMounted) {
@@ -1437,6 +1467,9 @@ export class ZzxWidget extends Widget {
     }
 
     override get componentHeight() {
+        if (isSelfDrawnWidgetType(this.type) && this.heightUnit == "px") {
+            return this.height ?? 0;
+        }
         if (this._lvglObj) {
             const page = ProjectEditor.getPage(this);
             if (page._lvglRuntime && page._lvglRuntime.isMounted) {

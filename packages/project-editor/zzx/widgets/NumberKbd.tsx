@@ -88,11 +88,8 @@ export class ZzxNumberKbdWidget extends ZzxWidget {
     }
 
     override toLVGLCode(code: ZzxCode) {
-        code.createObject("lv_keyboard_create");
-
-        code.callObjectFunction(
-            "lv_keyboard_set_mode",
-            code.constant("LV_KEYBOARD_MODE_NUMBER")
-        );
+        // 数字键盘是画布自绘的，占位对象用普通 obj
+        // LVGL 键盘会按键位表重排自己的大小，占位对象的实测值就和模型对不上了
+        code.createObject("lv_obj_create");
     }
 }

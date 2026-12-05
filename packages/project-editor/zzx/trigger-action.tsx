@@ -22,7 +22,12 @@ import { _ } from "eez-studio-shared/i18n";
 ////////////////////////////////////////////////////////////////////////////////
 
 /** 触发器监听的事件；取值和打包端 action_event_kind() 一一对应 */
-export type ZzxTriggerEvent = "clicked" | "pressed" | "released" | "longClicked";
+export type ZzxTriggerEvent =
+    | "clicked"
+    | "pressed"
+    | "released"
+    | "longClicked"
+    | "keyPressed";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -72,6 +77,10 @@ export class EventTriggerActionComponent extends ActionComponent {
                     {
                         id: "longClicked",
                         label: _("zzx.eventTrigger.longClicked", "Long click")
+                    },
+                    {
+                        id: "keyPressed",
+                        label: _("zzx.event.keyPressed", "Key press")
                     }
                 ],
                 enumDisallowUndefined: true,
