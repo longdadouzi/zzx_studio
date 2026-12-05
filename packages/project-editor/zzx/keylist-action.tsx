@@ -4,6 +4,8 @@ import { makeObservable, observable } from "mobx";
 import {
     ClassInfo,
     EezObject,
+    EnumItem,
+    IEezObject,
     IMessage,
     MessageType,
     PropertyType,
@@ -19,33 +21,50 @@ import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups"
 import { Message } from "project-editor/store";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import { ProjectType } from "project-editor/project/project";
+import { getKeyEnumItemsWith, zzxKeyName } from "project-editor/zzx/key-defs";
 import { _ } from "eez-studio-shared/i18n";
 
 ////////////////////////////////////////////////////////////////////////////////
 
-/** 键位：键码 + 显示名。键码是 ASCII 码，也可以是自定义的功能码。 */
+/** 键位：键码从下拉框里选，显示名自动带出（也可以自己改）。 */
 export class ZzxKeyEntry extends EezObject {
-    code: number;
+    code: string;
     name: string;
 
     static classInfo: ClassInfo = {
+        label: (object: ZzxKeyEntry) =>
+            object.name || zzxKeyName(Number(object.code)),
+
         properties: [
             {
                 name: "code",
-                displayName: _("zzx.keyList.code", "Key code"),
-                type: PropertyType.Number,
-                defaultValue: 65
+                displayName: _("zzx.keyList.code", "Key"),
+                type: PropertyType.Enum,
+                enumItems: (object: ZzxKeyEntry): EnumItem[] =>
+                    getKeyEnumItemsWith(Number(object.code)),
+                enumGroupSeparator: " / ",
+                enumDisallowUndefined: false
             },
             {
                 name: "name",
                 displayName: _("zzx.keyList.name", "Name"),
-                type: PropertyType.String,
-                defaultValue: "A"
+                type: PropertyType.String
             }
         ],
+
         defaultValue: {
-            code: 65,
+            code: "65",
             name: "A"
+        },
+
+        beforeLoadHook: (object: IEezObject, jsObject: any) => {
+            if (jsObject.code !== undefined) jsObject.code = String(jsObject.code);
+        },
+
+        updateObjectValueHook: (object: ZzxKeyEntry, values: any) => {
+            if (values.code !== undefined) {
+                values.name = zzxKeyName(Number(values.code));
+            }
         }
     };
 
@@ -62,13 +81,6 @@ export class ZzxKeyEntry extends EezObject {
 registerClass("ZzxKeyEntry", ZzxKeyEntry);
 
 ////////////////////////////////////////////////////////////////////////////////
-
-/** 键码没有名字时用它兜底：可打印 ASCII 显示成字符 */
-function keyLabel(code: number, name: string): string {
-    if (name) return name;
-    if (code >= 0x20 && code < 0x7F) return String.fromCharCode(code);
-    return "#" + code;
-}
 
 /** 按键列表：事件源。一个键一个输出端口，端口号 = 键在列表里的下标。 */
 export class KeyListActionComponent extends ActionComponent {
@@ -112,7 +124,8 @@ export class KeyListActionComponent extends ActionComponent {
 
             const codes = new Set<number>();
             for (const key of object.keys ?? []) {
-                if (codes.has(key.code)) {
+                const code = Number(key.code);
+                if (codes.has(code)) {
                     messages.push(
                         new Message(
                             MessageType.WARNING,
@@ -122,7 +135,7 @@ export class KeyListActionComponent extends ActionComponent {
                     );
                     break;
                 }
-                codes.add(key.code);
+                codes.add(code);
             }
         },
 
@@ -158,7 +171,7 @@ export class KeyListActionComponent extends ActionComponent {
     getOutputs() {
         const outputs = (this.keys ?? []).map(key => ({
             name: `@key:${key.code}`,
-            displayName: keyLabel(key.code, key.name),
+            displayName: key.name || zzxKeyName(Number(key.code)),
             type: "null" as ValueType,
             isSequenceOutput: true,
             isOptionalOutput: false
