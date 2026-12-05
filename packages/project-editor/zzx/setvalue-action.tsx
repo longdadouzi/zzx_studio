@@ -20,6 +20,7 @@ import { propertyNotSetMessage } from "project-editor/store";
 import { getZzxWidgetTargets } from "project-editor/zzx/widget-common";
 import { getComponentName } from "project-editor/flow/components/components-registry";
 import { _ } from "eez-studio-shared/i18n";
+import { ZZX_ICON_SET_VALUE } from "project-editor/zzx/action-icons";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -143,21 +144,7 @@ export class SetValueActionComponent extends ActionComponent {
             }
         },
 
-        icon: (
-            <svg
-                viewBox="0 0 24 24"
-                strokeWidth="2"
-                stroke="currentColor"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            >
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                <path d="M3 12h9"></path>
-                <path d="M9 8l4 4-4 4"></path>
-                <rect x="15" y="7" width="6" height="10" rx="1"></rect>
-            </svg>
-        ),
+        icon: ZZX_ICON_SET_VALUE,
         componentHeaderColor: "#A6BBCF",
 
         defaultValue: {

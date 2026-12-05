@@ -15,6 +15,7 @@ import { Message } from "project-editor/store";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import { ProjectType } from "project-editor/project/project";
 import { _ } from "eez-studio-shared/i18n";
+import { ZZX_ICON_ENCODER } from "project-editor/zzx/action-icons";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -48,21 +49,7 @@ export class EncoderActionComponent extends ActionComponent {
             }
         },
 
-        icon: (
-            <svg
-                viewBox="0 0 24 24"
-                strokeWidth="2"
-                stroke="currentColor"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            >
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                <circle cx="12" cy="12" r="8"></circle>
-                <path d="M12 4v4"></path>
-                <path d="M18 15l3 2"></path>
-            </svg>
-        ),
+        icon: ZZX_ICON_ENCODER,
         componentHeaderColor: "#A6BBCF"
     });
 

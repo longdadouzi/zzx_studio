@@ -855,5 +855,21 @@
     "ui.textResources": "文本资源",
     "ui.languages": "语言",
     "ui.statistics": "统计",
-    "ui.groupWidgets": "控件分组"
+    "ui.groupWidgets": "控件分组",
+    "zzx.tier.value": "超值型",
+    "zzx.tier.value.description": "入门级，够用的日常控制",
+    "zzx.tier.general": "通用型",
+    "zzx.tier.general.description": "常规工业应用主力机型",
+    "zzx.tier.performance": "性能型",
+    "zzx.tier.performance.description": "高分辨率 / 多媒体 / 强运算",
+    "zzx.protocol.Z2": "Z2（帧头 + CRC）",
+    "zzx.protocol.Z1": "Z1（仅 CRC）",
+    "zzx.protocol.Z0": "Z0（无校验）",
+    "zzx.protocol.M0": "Modbus RTU",
+    "zzx.protocol.custom": "自定义",
+    "settings.zzxModel": "屏幕型号",
+    "settings.zzxBaudRate": "设备波特率",
+    "settings.zzxBacklight": "默认背光亮度（%）",
+    "settings.zzxProtocol": "指令集档位",
+    "zzx.allModels": "全部型号"
 }

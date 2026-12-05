@@ -143,6 +143,13 @@ import {
     UserPropertyValues,
     userPropertyValuesProperty
 } from "project-editor/flow/user-property";
+import { ZZX_ICON_START } from "project-editor/zzx/action-icons";
+import { ZZX_ICON_DELAY } from "project-editor/zzx/action-icons";
+import { ZZX_ICON_SWITCH } from "project-editor/zzx/action-icons";
+import { ZZX_ICON_COUNTER } from "project-editor/zzx/action-icons";
+import { ZZX_ICON_LOOP } from "project-editor/zzx/action-icons";
+import { ZZX_ICON_COMPARE } from "project-editor/zzx/action-icons";
+import { ZZX_ICON_SET_VARIABLE } from "project-editor/zzx/action-icons";
 
 const NOT_NAMED_LABEL = "";
 
@@ -152,11 +159,7 @@ export class StartActionComponent extends ActionComponent {
     static classInfo = makeDerivedClassInfo(ActionComponent.classInfo, {
         flowComponentId: COMPONENT_TYPE_START_ACTION,
 
-        icon: (
-            <svg viewBox="0 0 10.699999809265137 12" fill="currentColor">
-                <path d="M.5 12c-.3 0-.5-.2-.5-.5V.5C0 .2.2 0 .5 0s.5.2.5.5v11c0 .3-.2.5-.5.5zm10.2-6L4 2v8l6.7-4z" />
-            </svg>
-        ),
+        icon: ZZX_ICON_START,
         componentHeaderColor: "#74c8ce"
     });
 
@@ -845,19 +848,7 @@ export class SetVariableActionComponent extends ActionComponent {
                 delete objectJS.value;
             }
         },
-        icon: (
-            <svg
-                viewBox="0 0 24 24"
-                strokeWidth="2"
-                stroke="currentColor"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            >
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                <path d="M5 9h14m-14 6h14"></path>
-            </svg>
-        ),
+        icon: ZZX_ICON_SET_VARIABLE,
         componentHeaderColor: "#A6BBCF",
         defaultValue: {
             entries: [{}]
@@ -1060,22 +1051,7 @@ export class SwitchActionComponent extends ActionComponent {
                 defaultValue: []
             }
         ],
-        icon: (
-            <svg
-                viewBox="0 0 24 24"
-                strokeWidth="2"
-                stroke="currentColor"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            >
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                <path d="M21 17h-8l-3.5 -5h-6.5"></path>
-                <path d="M21 7h-8l-3.495 5"></path>
-                <path d="M18 10l3 -3l-3 -3"></path>
-                <path d="M18 20l3 -3l-3 -3"></path>
-            </svg>
-        ),
+        icon: ZZX_ICON_SWITCH,
         componentHeaderColor: "#AAAA66",
         defaultValue: {
             tests: [{}]
@@ -1223,20 +1199,7 @@ export class CompareActionComponent extends ActionComponent {
                 propertyGridGroup: specificGroup
             }
         ],
-        icon: (
-            <svg
-                viewBox="0 0 24 24"
-                strokeWidth="2"
-                stroke="currentColor"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            >
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                <path d="M8 8a3.5 3 0 0 1 3.5 -3h1a3.5 3 0 0 1 3.5 3a3 3 0 0 1 -2 3a3 4 0 0 0 -2 4"></path>
-                <line x1="12" y1="19" x2="12" y2="19.01"></line>
-            </svg>
-        ),
+        icon: ZZX_ICON_COMPARE,
         componentHeaderColor: "#AAAA66",
         defaultValue: {
             operator: "="
@@ -2595,11 +2558,7 @@ export class DelayActionComponent extends ActionComponent {
                 "integer"
             )
         ],
-        icon: (
-            <svg viewBox="0 0 10 10" fill="currentColor">
-                <path d="M7.5 5.1c0 .3-.2.5-.5.5H5c-.3 0-.5-.2-.5-.5v-2c0-.3.2-.5.5-.5s.5.2.5.5v1.5H7c.2 0 .5.3.5.5zM10 5c0-2.8-2.2-5-5-5S0 2.2 0 5s2.2 5 5 5 5-2.2 5-5zM9 5c0 2.2-1.8 4-4 4S1 7.2 1 5s1.8-4 4-4 4 1.8 4 4z" />
-            </svg>
-        ),
+        icon: ZZX_ICON_DELAY,
         componentHeaderColor: "#E6E0F8"
     });
 
@@ -2760,24 +2719,7 @@ export class CounterActionComponent extends ActionComponent {
                 "integer"
             )
         ],
-        icon: (
-            <svg
-                viewBox="0 0 24 24"
-                strokeWidth="2"
-                stroke="currentColor"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            >
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                <path d="M9 4.55a8 8 0 0 1 6 14.9m0 -4.45v5h5"></path>
-                <line x1="5.63" y1="7.16" x2="5.63" y2="7.17"></line>
-                <line x1="4.06" y1="11" x2="4.06" y2="11.01"></line>
-                <line x1="4.63" y1="15.1" x2="4.63" y2="15.11"></line>
-                <line x1="7.16" y1="18.37" x2="7.16" y2="18.38"></line>
-                <line x1="11" y1="19.94" x2="11" y2="19.95"></line>
-            </svg>
-        ),
+        icon: ZZX_ICON_COUNTER,
         componentHeaderColor: "#E2D96E"
     });
 
@@ -2912,20 +2854,7 @@ export class LoopActionComponent extends ActionComponent {
             }
         },
 
-        icon: (
-            <svg
-                viewBox="0 0 24 24"
-                strokeWidth="2"
-                stroke="currentColor"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            >
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                <path d="M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3"></path>
-                <path d="M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3"></path>
-            </svg>
-        ),
+        icon: ZZX_ICON_LOOP,
         componentHeaderColor: "#E2D96E",
         defaultValue: {
             from: "0",

@@ -23,6 +23,7 @@ import { ProjectEditor } from "project-editor/project-editor-interface";
 import { ProjectType } from "project-editor/project/project";
 import { getKeyEnumItemsWith, zzxKeyLabel } from "project-editor/zzx/key-defs";
 import { _ } from "eez-studio-shared/i18n";
+import { ZZX_ICON_KEY_LIST } from "project-editor/zzx/action-icons";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -124,20 +125,7 @@ export class KeyListActionComponent extends ActionComponent {
             }
         },
 
-        icon: (
-            <svg
-                viewBox="0 0 24 24"
-                strokeWidth="2"
-                stroke="currentColor"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            >
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                <rect x="2" y="6" width="20" height="12" rx="2"></rect>
-                <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"></path>
-            </svg>
-        ),
+        icon: ZZX_ICON_KEY_LIST,
         componentHeaderColor: "#A6BBCF",
 
         defaultValue: {

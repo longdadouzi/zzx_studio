@@ -61,6 +61,12 @@ import type { Style } from "project-editor/features/style/style";
 import type { Font } from "project-editor/features/font/font";
 import type { Bitmap } from "project-editor/features/bitmap/bitmap";
 import { ProjectEditor } from "project-editor/project-editor-interface";
+import { ZZX_MODELS } from "project-editor/zzx/model-catalog";
+import {
+    ZZX_BAUD_OPTIONS,
+    ZZX_PROTOCOL_IDS,
+    zzxProtocolLabel
+} from "project-editor/zzx/device-config";
 import { Texts } from "project-editor/features/texts";
 import { Readme } from "project-editor/features/readme";
 import { Changes } from "project-editor/features/changes";
@@ -782,6 +788,10 @@ export class General extends EezObject {
     commandsProtocol: CommandsProtocolType;
     lvglVersion: LVGLVersion;
     zzxVersion: ZzxProjectVersion;
+    zzxModel: string;
+    zzxBaudRate: string;
+    zzxBacklight: number;
+    zzxProtocol: string;
     commandsDocFolder?: string;
     masterProject: string;
     extensions: ExtensionDirective[];
@@ -908,6 +918,50 @@ export class General extends EezObject {
                 disabled: (general: General) =>
                     general.projectType != ProjectType.ZZX,
                 defaultValue: "1.0"
+            },
+            {
+                name: "zzxModel",
+                displayName: _("settings.zzxModel", "Screen model"),
+                type: PropertyType.Enum,
+                enumItems: () =>
+                    ZZX_MODELS.map(model => ({
+                        id: model.id,
+                        label: `${model.name}  ${model.width} x ${model.height}`
+                    })),
+                enumDisallowUndefined: true,
+                disabled: (general: General) =>
+                    general.projectType != ProjectType.ZZX
+            },
+            {
+                name: "zzxBaudRate",
+                displayName: _("settings.zzxBaudRate", "Device baud rate"),
+                type: PropertyType.Enum,
+                enumItems: ZZX_BAUD_OPTIONS.map(baud => ({
+                    id: baud.toString(),
+                    label: baud.toString()
+                })),
+                enumDisallowUndefined: true,
+                disabled: (general: General) =>
+                    general.projectType != ProjectType.ZZX
+            },
+            {
+                name: "zzxBacklight",
+                displayName: _("settings.zzxBacklight", "Default backlight (%)"),
+                type: PropertyType.Number,
+                disabled: (general: General) =>
+                    general.projectType != ProjectType.ZZX
+            },
+            {
+                name: "zzxProtocol",
+                displayName: _("settings.zzxProtocol", "Command set"),
+                type: PropertyType.Enum,
+                enumItems: ZZX_PROTOCOL_IDS.map(id => ({
+                    id: id,
+                    label: zzxProtocolLabel(id)
+                })),
+                enumDisallowUndefined: true,
+                disabled: (general: General) =>
+                    general.projectType != ProjectType.ZZX
             },
             {
                 name: "commandsDocFolder",
@@ -1334,6 +1388,21 @@ export class General extends EezObject {
             if (jsObject.cacheFonts == undefined) {
                 jsObject.cacheFonts = false;
             }
+
+            if (jsObject.projectType == ProjectType.ZZX) {
+                if (!jsObject.zzxModel) {
+                    jsObject.zzxModel = ZZX_MODELS[0].id;
+                }
+                if (!jsObject.zzxBaudRate) {
+                    jsObject.zzxBaudRate = "115200";
+                }
+                if (jsObject.zzxBacklight == undefined) {
+                    jsObject.zzxBacklight = 100;
+                }
+                if (!jsObject.zzxProtocol) {
+                    jsObject.zzxProtocol = "Z2";
+                }
+            }
         }
     };
 
@@ -1344,6 +1413,10 @@ export class General extends EezObject {
             projectVersion: observable,
             projectType: observable,
             lvglVersion: observable,
+            zzxModel: observable,
+            zzxBaudRate: observable,
+            zzxBacklight: observable,
+            zzxProtocol: observable,
             commandsDocFolder: observable,
             masterProject: observable,
             extensions: observable,

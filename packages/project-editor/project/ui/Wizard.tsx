@@ -46,6 +46,16 @@ import {
     LVGL_WITH_FLOW_PROJECT_ICON
 } from "project-editor/ui-components/icons";
 import { examplesCatalog } from "project-editor/store/examples-catalog";
+import { ZZX_ICON_MODEL } from "project-editor/zzx/action-icons";
+import {
+    ZZX_MODELS,
+    ZZX_TIERS,
+    zzxModelById,
+    zzxModelsOfTier,
+    zzxTierFolderId,
+    zzxTierIdFromFolder,
+    zzxTierName
+} from "project-editor/zzx/model-catalog";
 
 import {
     LVGLVersion,
@@ -195,6 +205,9 @@ async function loadTemplateFile(
 }
 
 const SAVED_OPTIONS_VERSION = 12;
+
+// ZZX Studio: 暂时隐藏 LVGL 工程入口（代码保留，把这行改回 true 即恢复）
+const SHOW_LVGL_PROJECT_TYPES = false;
 
 enum SaveOptionsFlags {
     All,
@@ -673,6 +686,24 @@ export class WizardModel {
         return rootNode;
     }
 
+    /** 型号卡片：tierId 为空时返回全部型号 */
+    zzxModelProjectTypes(tierId?: string): IProjectType[] {
+        const models = tierId ? zzxModelsOfTier(tierId) : ZZX_MODELS;
+        return models.map(model => ({
+            id: model.id,
+            projectType: PROJECT_TYPE_NAMES[ProjectType.ZZX],
+            image: ZZX_ICON_MODEL,
+            projectName: model.name,
+            description: `${model.width} x ${model.height}`,
+            displayWidth: model.width,
+            displayHeight: model.height,
+            // ZZX has its own template (ZZX-1.0.eez-project) — no version mapping needed
+            projectFileUrl: getTemplatePathOrUrl(
+                "templates/v0.23.0/ZZX-1.0.eez-project"
+            )
+        }));
+    }
+
     get standardProjectTypes(): IProjectType[] {
         return [
             {
@@ -724,18 +755,16 @@ export class WizardModel {
                     )
                 }
             },
-            {
-                id: ProjectType.ZZX,  // = "zZX" — used as project type id
-                projectType: PROJECT_TYPE_NAMES[ProjectType.ZZX],
-                image: LVGL_PROJECT_ICON(128),
-                projectName: "zZX-超值型",
-                description: "Start your new zZX-超值型 project development here.",
-                // ZZX has its own template (ZZX-1.0.eez-project) — no version mapping needed
-                projectFileUrl: getTemplatePathOrUrl(
-                    "templates/v0.23.0/ZZX-1.0.eez-project"
-                )
-            }
-        ].filter(projectType => this.searchFilter(projectType));
+            // ZZX 型号：每个型号一张卡，分辨率写在卡片上
+            ...this.zzxModelProjectTypes()
+        ]
+            .filter(projectType => this.searchFilter(projectType))
+            .filter(
+                projectType =>
+                    SHOW_LVGL_PROJECT_TYPES ||
+                    projectType.projectType !=
+                        PROJECT_TYPE_NAMES[ProjectType.LVGL]
+            );
     }
 
     get bb3ProjectTypes(): IProjectType[] {
@@ -762,7 +791,7 @@ export class WizardModel {
                     id: "_allTemplates",
                     label: (
                         <Count
-                            label="All Templates"
+                            label={_("zzx.allModels", "All models")}
                             count={this.allTemplateProjectTypes.length}
                             attention={false}
                         ></Count>
@@ -774,18 +803,21 @@ export class WizardModel {
                 });
             }
 
-            if (this.standardProjectTypes.length > 0) {
+            for (const tier of ZZX_TIERS) {
+                const models = zzxModelsOfTier(tier.id);
+                if (models.length == 0) continue;
+                const folderId = zzxTierFolderId(tier.id);
                 children.push({
-                    id: "_standard",
+                    id: folderId,
                     label: (
                         <Count
-                            label="Builtin Templates"
-                            count={this.standardProjectTypes.length}
+                            label={zzxTierName(tier)}
+                            count={models.length}
                             attention={false}
                         ></Count>
                     ),
                     children: [],
-                    selected: this.folder == "_standard",
+                    selected: this.folder == folderId,
                     expanded: true,
                     data: undefined
                 });
@@ -848,6 +880,12 @@ export class WizardModel {
             } else if (this.folder == "_bb3") {
                 return this.bb3ProjectTypes;
             } else {
+                const tierId = this.folder
+                    ? zzxTierIdFromFolder(this.folder)
+                    : undefined;
+                if (tierId) {
+                    return this.zzxModelProjectTypes(tierId);
+                }
                 return this.templateProjectTypes;
             }
         } else {
@@ -1398,10 +1436,16 @@ export class WizardModel {
                     // 参考 LVGL 模板处理：把模板里硬编码的 lvglVersion 强制覆盖为 ZZX 实际支持的版本。
                     // 否则模板里的 "8.3" 不在 zzx/lvgl-versions.ts 的 versions 表里，
                     // 运行时 getVersionProperty() 拿到 undefined.version_8 → 模板显示异常。
-                    if (this.type == ProjectType.ZZX) {
+                    const zzxModel = this.type
+                        ? zzxModelById(this.type)
+                        : undefined;
+                    if (zzxModel) {
                         projectTemplate.settings.general.projectType = ProjectType.ZZX;
                         projectTemplate.settings.general.lvglVersion = "8.4.0";
                         projectTemplate.settings.general.zzxVersion = "1.0";
+                        projectTemplate.settings.general.zzxModel = zzxModel.id;
+                        projectTemplate.settings.general.displayWidth = zzxModel.width;
+                        projectTemplate.settings.general.displayHeight = zzxModel.height;
                     }
 
                     let projectTemplateStr = JSON.stringify(

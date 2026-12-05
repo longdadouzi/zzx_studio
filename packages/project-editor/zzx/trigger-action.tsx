@@ -17,6 +17,7 @@ import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups"
 import { propertyNotSetMessage } from "project-editor/store";
 import { getZzxWidgetTargets } from "project-editor/zzx/widget-common";
 import { _ } from "eez-studio-shared/i18n";
+import { ZZX_ICON_EVENT_TRIGGER } from "project-editor/zzx/action-icons";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -93,21 +94,7 @@ export class EventTriggerActionComponent extends ActionComponent {
             }
         },
 
-        icon: (
-            <svg
-                viewBox="0 0 24 24"
-                strokeWidth="2"
-                stroke="currentColor"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            >
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                <path d="M9 11.5V6a2 2 0 014 0v6"></path>
-                <path d="M13 12V9.5a2 2 0 014 0V13"></path>
-                <path d="M17 13v-1.5a2 2 0 014 0V15a6 6 0 01-6 6h-1a7 7 0 01-7-7v-3a2 2 0 014 0"></path>
-            </svg>
-        ),
+        icon: ZZX_ICON_EVENT_TRIGGER,
         componentHeaderColor: "#A6BBCF",
 
         defaultValue: {
