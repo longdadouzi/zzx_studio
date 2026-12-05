@@ -13,6 +13,7 @@ import classNames from "classnames";
 import { map } from "lodash";
 
 import { humanize, stringCompare } from "eez-studio-shared/string";
+import { _ } from "eez-studio-shared/i18n";
 
 import { ITreeNode, Tree } from "eez-studio-ui/tree";
 
@@ -50,6 +51,10 @@ import {
     FLOW_ITERATOR_INDEX_VARIABLE
 } from "project-editor/features/variable/defs";
 import { parseIdentifier } from "project-editor/flow/expression";
+import {
+    ZZX_PACKAGE_CONSTANTS,
+    ZZX_SYSTEM_VARIABLES
+} from "project-editor/zzx/expression-builtins";
 import { IObjectVariableValueFieldDescription } from "eez-studio-types";
 
 import type { InstrumentObject } from "instrument/instrument-object";
@@ -780,85 +785,29 @@ const SelectItemDialog = observer(
             const children: ITreeNode<string>[] = [];
 
             if (!this.props.assignableExpression) {
-                children.push({
-                    id: "system-variables",
-                    label: "System variables",
-                    children: [
-                        {
-                            id: FLOW_ITERATOR_INDEX_VARIABLE,
-                            label: FLOW_ITERATOR_INDEX_VARIABLE,
-                            children: [],
-                            selected:
-                                this.selection == FLOW_ITERATOR_INDEX_VARIABLE,
-                            expanded: false,
-                            data: FLOW_ITERATOR_INDEX_VARIABLE
-                        },
-                        {
-                            id: FLOW_ITERATOR_INDEXES_VARIABLE,
-                            label: FLOW_ITERATOR_INDEXES_VARIABLE,
-                            children: [],
-                            selected:
-                                this.selection ==
-                                FLOW_ITERATOR_INDEXES_VARIABLE,
-                            expanded: false,
-                            data: FLOW_ITERATOR_INDEXES_VARIABLE
-                        }
-                    ],
-                    selected: false,
-                    expanded: true
-                });
+                if (this.context.projectTypeTraits.isZZX) {
+                    children.push(this.getZzxSystemVariablesNode());
 
-                const enumTypes = [
-                    ...this.context.project.variables.enums,
-                    ...getSystemEnums(this.context)
-                ];
+                    const zzxEnumTypes = this.context.project.variables.enums;
+                    if (zzxEnumTypes.length) {
+                        children.push(this.getEnumerationsNode(zzxEnumTypes));
+                    }
 
-                if (enumTypes.length) {
-                    children.push({
-                        id: "enumerations",
-                        label: "Enumerations",
-                        children: enumTypes.map(enumeration => ({
-                            id: enumeration.name,
-                            label: enumeration.name,
-                            children: enumeration.members.map(member => {
-                                const data = `${enumeration.name}.${member.name}`;
-                                return {
-                                    id: member.name,
-                                    label: member.name,
-                                    children: [],
-                                    selected: this.selection == member.name,
-                                    expanded: false,
-                                    data
-                                };
-                            }),
-                            selected: false,
-                            expanded: false,
-                            data: undefined
-                        })),
-                        selected: false,
-                        expanded: true
-                    });
+                    children.push(this.getZzxPackageInfoNode());
+                } else {
+                    children.push(this.getFlowSystemVariablesNode());
+
+                    const enumTypes = [
+                        ...this.context.project.variables.enums,
+                        ...getSystemEnums(this.context)
+                    ];
+
+                    if (enumTypes.length) {
+                        children.push(this.getEnumerationsNode(enumTypes));
+                    }
+
+                    children.push(this.getBuiltInConstantsNode());
                 }
-
-                children.push({
-                    id: "built-in-constants",
-                    label: "Built-in Constants",
-                    children: map(
-                        builtInConstants(this.context),
-                        (constant, constantName) => ({
-                            id: constantName,
-                            label: constant.label
-                                ? constant.label(constantName)
-                                : constantName,
-                            children: [],
-                            selected: this.selection == constantName,
-                            expanded: false,
-                            data: constantName
-                        })
-                    ),
-                    selected: false,
-                    expanded: true
-                });
             }
 
             return observable({
@@ -871,6 +820,136 @@ const SelectItemDialog = observer(
                     expanded: true
                 })
             });
+        }
+
+        getZzxSystemVariablesNode(): ITreeNode<string> {
+            return {
+                id: "zzx-system-variables",
+                label: _("zzx.expr.systemVariables", "System variables"),
+                children: ZZX_SYSTEM_VARIABLES.map(variable => ({
+                    id: variable.name,
+                    label: (
+                        <>
+                            <span className="name">{variable.name}</span>
+                            <span className="type">
+                                {_("zzx.expr." + variable.id, variable.label)}
+                            </span>
+                        </>
+                    ),
+                    children: [],
+                    selected: this.selection == variable.name,
+                    expanded: false,
+                    data: variable.name
+                })),
+                selected: false,
+                expanded: true
+            };
+        }
+
+        getZzxPackageInfoNode(): ITreeNode<string> {
+            return {
+                id: "zzx-package-info",
+                label: _("zzx.expr.packageInfo", "Package"),
+                children: ZZX_PACKAGE_CONSTANTS.map(constant => ({
+                    id: constant.name,
+                    label: (
+                        <>
+                            <span className="name">{constant.name}</span>
+                            <span className="type">
+                                {_("zzx.expr." + constant.id, constant.label) +
+                                    " - " +
+                                    String(constant.value(this.context))}
+                            </span>
+                        </>
+                    ),
+                    children: [],
+                    selected: this.selection == constant.name,
+                    expanded: false,
+                    data: constant.name
+                })),
+                selected: false,
+                expanded: true
+            };
+        }
+
+        getFlowSystemVariablesNode(): ITreeNode<string> {
+            return {
+                id: "system-variables",
+                label: "System variables",
+                children: [
+                    {
+                        id: FLOW_ITERATOR_INDEX_VARIABLE,
+                        label: FLOW_ITERATOR_INDEX_VARIABLE,
+                        children: [],
+                        selected:
+                            this.selection == FLOW_ITERATOR_INDEX_VARIABLE,
+                        expanded: false,
+                        data: FLOW_ITERATOR_INDEX_VARIABLE
+                    },
+                    {
+                        id: FLOW_ITERATOR_INDEXES_VARIABLE,
+                        label: FLOW_ITERATOR_INDEXES_VARIABLE,
+                        children: [],
+                        selected:
+                            this.selection == FLOW_ITERATOR_INDEXES_VARIABLE,
+                        expanded: false,
+                        data: FLOW_ITERATOR_INDEXES_VARIABLE
+                    }
+                ],
+                selected: false,
+                expanded: true
+            };
+        }
+
+        getEnumerationsNode(
+            enumTypes: { name: string; members: { name: string }[] }[]
+        ): ITreeNode<string> {
+            return {
+                id: "enumerations",
+                label: "Enumerations",
+                children: enumTypes.map(enumeration => ({
+                    id: enumeration.name,
+                    label: enumeration.name,
+                    children: enumeration.members.map(member => {
+                        const data = `${enumeration.name}.${member.name}`;
+                        return {
+                            id: member.name,
+                            label: member.name,
+                            children: [],
+                            selected: this.selection == member.name,
+                            expanded: false,
+                            data
+                        };
+                    }),
+                    selected: false,
+                    expanded: false,
+                    data: undefined
+                })),
+                selected: false,
+                expanded: true
+            };
+        }
+
+        getBuiltInConstantsNode(): ITreeNode<string> {
+            return {
+                id: "built-in-constants",
+                label: "Built-in Constants",
+                children: map(
+                    builtInConstants(this.context),
+                    (constant, constantName) => ({
+                        id: constantName,
+                        label: constant.label
+                            ? constant.label(constantName)
+                            : constantName,
+                        children: [],
+                        selected: this.selection == constantName,
+                        expanded: false,
+                        data: constantName
+                    })
+                ),
+                selected: false,
+                expanded: true
+            };
         }
 
         get rootNodeOperations(): {

@@ -58,26 +58,6 @@ import {
 
 import { registerSystemEnum } from "project-editor/features/variable/value-type";
 import {
-    LV_DIR_ALL,
-    LV_DIR_BOTTOM,
-    LV_DIR_HOR,
-    LV_DIR_LEFT,
-    LV_DIR_NONE,
-    LV_DIR_RIGHT,
-    LV_DIR_TOP,
-    LV_DIR_VER,
-    LV_KEY_BACKSPACE,
-    LV_KEY_DEL,
-    LV_KEY_DOWN,
-    LV_KEY_END,
-    LV_KEY_ENTER,
-    LV_KEY_ESC,
-    LV_KEY_HOME,
-    LV_KEY_LEFT,
-    LV_KEY_NEXT,
-    LV_KEY_PREV,
-    LV_KEY_RIGHT,
-    LV_KEY_UP,
     LV_SCR_LOAD_ANIM_FADE_IN,
     LV_SCR_LOAD_ANIM_FADE_OUT,
     LV_SCR_LOAD_ANIM_MOVE_BOTTOM,
@@ -93,10 +73,8 @@ import {
     LV_SCR_LOAD_ANIM_OVER_LEFT,
     LV_SCR_LOAD_ANIM_OVER_RIGHT,
     LV_SCR_LOAD_ANIM_OVER_TOP,
-    LVGL_DIR_ENUM_NAME,
     LVGL_FLAG_CODES,
     LVGL_FLAG_CODES_90,
-    LVGL_KEY_ENUM_NAME,
     LV_OBJ_FLAG_ENUM_NAME,
     LV_SCR_LOAD_ANIM_ENUM_NAME,
     LV_STATE_ENUM_NAME,
@@ -227,32 +205,6 @@ export function registerLvglEnum(
         lvglVersions
     });
 }
-
-registerLvglEnum(LVGL_DIR_ENUM_NAME, {
-    None: LV_DIR_NONE,
-    Left: LV_DIR_LEFT,
-    Right: LV_DIR_RIGHT,
-    Top: LV_DIR_TOP,
-    Bottom: LV_DIR_BOTTOM,
-    Hor: LV_DIR_HOR,
-    Ver: LV_DIR_VER,
-    All: LV_DIR_ALL
-});
-
-registerLvglEnum(LVGL_KEY_ENUM_NAME, {
-    Up: LV_KEY_UP,
-    Down: LV_KEY_DOWN,
-    Right: LV_KEY_RIGHT,
-    Left: LV_KEY_LEFT,
-    Esc: LV_KEY_ESC,
-    Del: LV_KEY_DEL,
-    Backspace: LV_KEY_BACKSPACE,
-    Enter: LV_KEY_ENTER,
-    Next: LV_KEY_NEXT,
-    Prev: LV_KEY_PREV,
-    Home: LV_KEY_HOME,
-    End: LV_KEY_END
-});
 
 registerLvglEnum(LV_SCR_LOAD_ANIM_ENUM_NAME, {
     NONE: LV_SCR_LOAD_ANIM_NONE,
