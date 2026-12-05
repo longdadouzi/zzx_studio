@@ -2717,6 +2717,14 @@ export class CounterActionComponent extends ActionComponent {
                     propertyGridGroup: specificGroup
                 },
                 "integer"
+            ),
+            makeExpressionProperty(
+                {
+                    name: "threshold",
+                    type: PropertyType.MultilineText,
+                    propertyGridGroup: specificGroup
+                },
+                "integer"
             )
         ],
         icon: ZZX_ICON_COUNTER,
@@ -2724,12 +2732,14 @@ export class CounterActionComponent extends ActionComponent {
     });
 
     countValue: number;
+    threshold: string;
 
     override makeEditable() {
         super.makeEditable();
 
         makeObservable(this, {
-            countValue: observable
+            countValue: observable,
+            threshold: observable
         });
     }
 
@@ -2754,8 +2764,8 @@ export class CounterActionComponent extends ActionComponent {
                 isOptionalOutput: false
             },
             {
-                name: "done",
-                type: "null",
+                name: "@hitout",
+                type: "null" as ValueType,
                 isSequenceOutput: true,
                 isOptionalOutput: true
             },
@@ -2767,6 +2777,7 @@ export class CounterActionComponent extends ActionComponent {
         return (
             <div className="body">
                 <pre>{this.countValue}</pre>
+                {this.threshold ? <pre>{"hit >= " + this.threshold}</pre> : null}
             </div>
         );
     }
