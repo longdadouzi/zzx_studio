@@ -21,19 +21,17 @@ import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups"
 import { Message } from "project-editor/store";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import { ProjectType } from "project-editor/project/project";
-import { getKeyEnumItemsWith, zzxKeyName } from "project-editor/zzx/key-defs";
+import { getKeyEnumItemsWith, zzxKeyLabel } from "project-editor/zzx/key-defs";
 import { _ } from "eez-studio-shared/i18n";
 
 ////////////////////////////////////////////////////////////////////////////////
 
-/** 键位：键码从下拉框里选，显示名自动带出（也可以自己改）。 */
+/** 键位：下拉框选键，显示的是「显示名=码值」。下位机按码值匹配，名字不作数。 */
 export class ZzxKeyEntry extends EezObject {
     code: string;
-    name: string;
 
     static classInfo: ClassInfo = {
-        label: (object: ZzxKeyEntry) =>
-            object.name || zzxKeyName(Number(object.code)),
+        label: (object: ZzxKeyEntry) => zzxKeyLabel(Number(object.code)),
 
         properties: [
             {
@@ -44,27 +42,15 @@ export class ZzxKeyEntry extends EezObject {
                     getKeyEnumItemsWith(Number(object.code)),
                 enumGroupSeparator: " / ",
                 enumDisallowUndefined: false
-            },
-            {
-                name: "name",
-                displayName: _("zzx.keyList.name", "Name"),
-                type: PropertyType.String
             }
         ],
 
         defaultValue: {
-            code: "65",
-            name: "A"
+            code: "65"
         },
 
         beforeLoadHook: (object: IEezObject, jsObject: any) => {
             if (jsObject.code !== undefined) jsObject.code = String(jsObject.code);
-        },
-
-        updateObjectValueHook: (object: ZzxKeyEntry, values: any) => {
-            if (values.code !== undefined) {
-                values.name = zzxKeyName(Number(values.code));
-            }
         }
     };
 
@@ -72,8 +58,7 @@ export class ZzxKeyEntry extends EezObject {
         super.makeEditable();
 
         makeObservable(this, {
-            code: observable,
-            name: observable
+            code: observable
         });
     }
 }
@@ -171,7 +156,7 @@ export class KeyListActionComponent extends ActionComponent {
     getOutputs() {
         const outputs = (this.keys ?? []).map(key => ({
             name: `@key:${key.code}`,
-            displayName: key.name || zzxKeyName(Number(key.code)),
+            displayName: zzxKeyLabel(Number(key.code)),
             type: "null" as ValueType,
             isSequenceOutput: true,
             isOptionalOutput: false

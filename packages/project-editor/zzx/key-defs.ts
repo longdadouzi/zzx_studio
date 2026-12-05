@@ -61,6 +61,11 @@ export function zzxKeyName(code: number): string {
     return "#" + code;
 }
 
+/** 码值 → 显示文本：「显示名=码值」，码值一直摆在明面上 */
+export function zzxKeyLabel(code: number): string {
+    return `${zzxKeyName(code)}=${code}`;
+}
+
 /** 分组名的本地化文本 */
 export function zzxKeyGroupLabel(group: string): string {
     switch (group) {
@@ -79,11 +84,11 @@ export function zzxKeyGroupLabel(group: string): string {
     }
 }
 
-/** 下拉框的条目：标签是「分组 / 显示名」，属性面板按分隔符分组显示 */
+/** 下拉框的条目：标签是「分组 / 显示名=码值」，属性面板按分隔符分组显示 */
 export function getKeyEnumItems(): EnumItem[] {
     return KEY_DEFS.map(d => ({
         id: String(d.code),
-        label: `${zzxKeyGroupLabel(d.group)} / ${d.name}`
+        label: `${zzxKeyGroupLabel(d.group)} / ${d.name}=${d.code}`
     }));
 }
 
@@ -93,7 +98,7 @@ export function getKeyEnumItemsWith(code: number): EnumItem[] {
     if (!isNaN(code) && !items.some(i => i.id === String(code))) {
         items.push({
             id: String(code),
-            label: `${zzxKeyGroupLabel(GROUP_OTHER)} / #${code}`
+            label: `${zzxKeyGroupLabel(GROUP_OTHER)} / ${code}`
         });
     }
     return items;
