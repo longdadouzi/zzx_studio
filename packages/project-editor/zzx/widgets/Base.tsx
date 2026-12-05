@@ -45,7 +45,7 @@ import type {
     IResizeHandler
 } from "project-editor/flow/flow-interfaces";
 
-import { AutoSize, Component, EventHandler, Widget } from "project-editor/flow/component";
+import { AutoSize, Component, Widget } from "project-editor/flow/component";
 import { isTimelineEditorActive } from "project-editor/flow/timeline";
 
 import { getComponentName } from "project-editor/flow/components/components-registry";
@@ -69,7 +69,10 @@ import {
     hideSelfDrawnProxy
 } from "project-editor/zzx/widget-common";
 import { isSelfDrawnWidgetType } from "project-editor/zzx/sgl-render/widget-types";
-import { ZzxEventHandler } from "project-editor/zzx/event-handler";
+import {
+    getZzxEvents,
+    ZzxEventHandler
+} from "project-editor/zzx/event-handler";
 
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
@@ -125,9 +128,9 @@ export const statesGroup: IPropertyGridGroupDefinition = {
 };
 
 const eventsGroup: IPropertyGridGroupDefinition = {
-    id: "zzx-events",
+    id: "widget-event-handlers",
     title: _("lvgl.groups.events"),
-    position: 2
+    position: 4
 };
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -587,9 +590,6 @@ function flagEnabledInWidget(
 export class ZzxWidget extends Widget {
     identifier: string;
 
-    /** 控件上的事件：来了就往动作图投一次 */
-    zzxEventHandlers?: ZzxEventHandler[];
-
     leftUnit: "px" | "%";
     topUnit: "px" | "%";
     widthUnit: "px" | "%" | "content";
@@ -659,16 +659,8 @@ export class ZzxWidget extends Widget {
 
         properties: [
             {
-                // ZZX 没有控件事件到动作的落地链路，打包器会丢弃事件定义
+                // 控件的事件：加上去，控件右边就多一个输出点，从那儿往动作组件拉线
                 name: "eventHandlers",
-                type: PropertyType.Array,
-                typeClass: EventHandler,
-                hideInPropertyGrid: () => true
-            },
-            {
-                // 控件的事件 → 动作图：走 ZZX 自己的字段，不碰 EEZ 的 eventHandlers
-                name: "zzxEventHandlers",
-                displayName: _("zzx.events", "Events"),
                 type: PropertyType.Array,
                 typeClass: ZzxEventHandler,
                 propertyGridGroup: eventsGroup
@@ -1341,7 +1333,7 @@ export class ZzxWidget extends Widget {
 
         showTreeCollapseIcon: "has-children",
 
-        widgetEvents: (widget: ZzxWidget) => getLvglEvents(widget)
+        widgetEvents: (widget: ZzxWidget) => getZzxEvents(widget)
     });
 
     constructor() {
@@ -1360,7 +1352,6 @@ export class ZzxWidget extends Widget {
 
         makeObservable(this, {
             identifier: observable,
-            zzxEventHandlers: observable,
             leftUnit: observable,
             topUnit: observable,
             widthUnit: observable,
@@ -1742,6 +1733,11 @@ export class ZzxWidget extends Widget {
         this.eventHandlers.forEach(eventHandler => {
             const checkedOrUncheckedEvent =
                 eventHandler.eventName == "CHECKED" || eventHandler.eventName == "UNCHECKED";
+
+            // ZZX 自己的事件（clicked / pressed / …）在 SGL 侧跑，LVGL 不认这些名字
+            if (!getLvglEvents(ProjectEditor.getProject(this))[eventHandler.eventName]) {
+                return;
+            }
 
             if (code.hasFlowSupport || checkedOrUncheckedEvent) {
                 code.addEventHandler(eventHandler.eventName, (event, tick_value_change_obj) => {

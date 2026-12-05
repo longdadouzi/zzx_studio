@@ -1,40 +1,45 @@
-import { makeObservable, observable } from "mobx";
-
 import {
-    ClassInfo,
     EnumItem,
-    EezObject,
+    getParent,
     IEezObject,
-    IMessage,
     PropertyType,
+    WidgetEvents,
+    makeDerivedClassInfo,
     registerClass
 } from "project-editor/core/object";
+import { EventHandler } from "project-editor/flow/component";
 import { ProjectEditor } from "project-editor/project-editor-interface";
-import { propertyNotSetMessage } from "project-editor/store";
-import { getComponentName } from "project-editor/flow/components/components-registry";
+import { createObject } from "project-editor/store";
+import { showGenericDialog } from "eez-studio-ui/generic-dialog";
 import { _ } from "eez-studio-shared/i18n";
 
 ////////////////////////////////////////////////////////////////////////////////
 
 /** 控件能有的事件；取值和打包端 action_event_kind_exact() 一一对应 */
-export type ZzxEventName =
-    | "clicked"
-    | "pressed"
-    | "released"
-    | "longClicked"
-    | "keyPressed";
-
-const COMMON_EVENTS: ZzxEventName[] = [
-    "clicked",
-    "pressed",
-    "released",
-    "longClicked"
-];
+export const ZZX_EVENTS = {
+    clicked: { code: 1, paramExpressionType: "event" },
+    pressed: { code: 2, paramExpressionType: "event" },
+    released: { code: 3, paramExpressionType: "event" },
+    longClicked: { code: 4, paramExpressionType: "event" },
+    keyPressed: { code: 5, paramExpressionType: "event" }
+} as WidgetEvents;
 
 /** 键盘类控件只有「按键」这一档：它按下时发的也是 PRESSED */
-const KEYBOARD_EVENTS: ZzxEventName[] = ["keyPressed"];
+const ZZX_KEYBOARD_EVENTS = {
+    keyPressed: { code: 5, paramExpressionType: "event" }
+} as WidgetEvents;
 
-function getZzxEventLabel(event: ZzxEventName) {
+function isKeyboardWidget(widget: IEezObject | undefined) {
+    const type = (widget as any)?.type;
+    return type === "ZzxKeyboardWidget" || type === "ZzxNumberKbdWidget";
+}
+
+/** 这个控件能选的事件 */
+export function getZzxEvents(widget: IEezObject | undefined): WidgetEvents {
+    return isKeyboardWidget(widget) ? ZZX_KEYBOARD_EVENTS : ZZX_EVENTS;
+}
+
+function getZzxEventLabel(event: string) {
     switch (event) {
         case "clicked":
             return _("zzx.event.clicked", "Click");
@@ -47,95 +52,41 @@ function getZzxEventLabel(event: ZzxEventName) {
         case "keyPressed":
             return _("zzx.event.keyPressed", "Key press");
     }
+    return event;
 }
 
-function isKeyboardWidget(widget: IEezObject | undefined) {
-    const type = (widget as any)?.type;
-    return type === "ZzxKeyboardWidget" || type === "ZzxNumberKbdWidget";
-}
-
-/** 这个控件能选的事件 */
-export function getZzxEventItems(widget: IEezObject | undefined): EnumItem[] {
-    const events = isKeyboardWidget(widget) ? KEYBOARD_EVENTS : COMMON_EVENTS;
-    return events.map(event => ({
-        id: event,
-        label: getZzxEventLabel(event)
-    }));
-}
-
-////////////////////////////////////////////////////////////////////////////////
-
-export interface ZzxActionComponentTarget {
-    /** 动作组件的 objID：打包端靠它在本页里找到目标 */
+/** 事件下拉的一项 */
+export interface ZzxEventItem {
     id: string;
     label: string;
-    inputs: string[];
 }
 
-/** 同页的动作组件：事件来了就叫醒它 */
-export function getZzxActionComponentTargets(
-    object: IEezObject
-): ZzxActionComponentTarget[] {
-    const page = ProjectEditor.getPage(object);
-    if (!page) {
-        return [];
-    }
+/** 还没用上的事件（同名事件不能重复加） */
+function getZzxEventEnumItems(
+    eventHandlers: ZzxEventHandler[],
+    current?: ZzxEventHandler
+): ZzxEventItem[] {
+    const widget = current
+        ? ProjectEditor.getWidget(current)
+        : ProjectEditor.getWidget(getParent(eventHandlers) as IEezObject);
 
-    const result: ZzxActionComponentTarget[] = [];
+    const used = eventHandlers
+        .filter(eh => eh !== current)
+        .map(eh => eh.eventName);
 
-    for (const component of page.components) {
-        if (!(component instanceof ProjectEditor.ActionComponentClass)) {
-            continue;
-        }
-
-        const inputs = component
-            .getInputs()
-            .map(input => input.name)
-            .filter((name, index, all) => all.indexOf(name) == index);
-
-        if (inputs.length == 0) {
-            continue;   /* 触发器是源头，没有输入端口，当不了目标 */
-        }
-
-        const name = getComponentName(component.type);
-        const description = (component as any).description;
-
-        result.push({
-            id: component.objID,
-            label: description
-                ? `${name} ${description} [${component.objID.substr(0, 8)}]`
-                : `${name} [${component.objID.substr(0, 8)}]`,
-            inputs
-        });
-    }
-
-    return result;
-}
-
-/** 目标动作组件上的输入端口 */
-export function getZzxActionComponentInputs(
-    object: IEezObject,
-    targetObjID: string
-): EnumItem[] {
-    const target = getZzxActionComponentTargets(object).find(
-        t => t.id == targetObjID
-    );
-    if (!target) {
-        return [];
-    }
-    return target.inputs.map(name => ({ id: name, label: name }));
+    return Object.keys(getZzxEvents(widget))
+        .filter(event => used.indexOf(event) == -1)
+        .map(event => ({
+            id: event,
+            label: getZzxEventLabel(event)
+        }));
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-/** 控件上的一条事件：事件来了，往动作图投一次
- *  改控件的值走 ZZX 动作，控件的事件只负责把动作图叫醒。 */
-export class ZzxEventHandler extends EezObject {
-    eventName: ZzxEventName;
-    target: string;   /* 目标动作组件的 objID */
-    input: string;    /* 目标组件上的输入端口名 */
-
-    static classInfo: ClassInfo = {
+/** 控件上的一条事件：加上去，控件右边就多一个输出点，从那儿往动作组件拉线 */
+export class ZzxEventHandler extends EventHandler {
+    static classInfo = makeDerivedClassInfo(EventHandler.classInfo, {
         label: () => "ZZX Event",
         properties: [
             {
@@ -143,57 +94,66 @@ export class ZzxEventHandler extends EezObject {
                 displayName: _("zzx.event.name", "Event"),
                 type: PropertyType.Enum,
                 enumItems: (eventHandler: ZzxEventHandler): EnumItem[] =>
-                    getZzxEventItems(ProjectEditor.getWidget(eventHandler)),
-                enumDisallowUndefined: true
+                    getZzxEventEnumItems(
+                        getParent(eventHandler) as ZzxEventHandler[],
+                        eventHandler
+                    ),                enumDisallowUndefined: true
             },
             {
-                name: "target",
-                displayName: _("zzx.event.target", "Target component"),
+                // ZZX 只有 flow 一档：事件就是控件的一个输出端口
+                name: "handlerType",
                 type: PropertyType.Enum,
-                enumItems: (eventHandler: ZzxEventHandler): EnumItem[] =>
-                    getZzxActionComponentTargets(eventHandler).map(target => ({
-                        id: target.id,
-                        label: target.label
-                    })),
-                enumDisallowUndefined: true
+                enumItems: [{ id: "flow", label: "Flow" }],
+                enumDisallowUndefined: true,
+                hideInPropertyGrid: () => true
             },
             {
-                name: "input",
-                displayName: _("zzx.event.input", "Input port"),
-                type: PropertyType.Enum,
-                enumItems: (eventHandler: ZzxEventHandler): EnumItem[] =>
-                    getZzxActionComponentInputs(eventHandler, eventHandler.target),
-                enumDisallowUndefined: true
+                name: "action",
+                type: PropertyType.ObjectReference,
+                referencedObjectCollectionPath: "actions",
+                hideInPropertyGrid: () => true
+            },
+            {
+                name: "userData",
+                type: PropertyType.Number,
+                hideInPropertyGrid: () => true
             }
         ],
-        listLabel: (eventHandler: ZzxEventHandler, collapsed) =>
-            collapsed
-                ? `${eventHandler.eventName} → ${eventHandler.target}`
-                : `${eventHandler.eventName}`,
-        check: (eventHandler: ZzxEventHandler, messages: IMessage[]) => {
-            if (!eventHandler.eventName) {
-                messages.push(propertyNotSetMessage(eventHandler, "eventName"));
-            }
-            if (!eventHandler.target) {
-                messages.push(propertyNotSetMessage(eventHandler, "target"));
-            }
-        },
-        defaultValue: {
-            eventName: "clicked",
-            target: "",
-            input: "@seqin"
+        listLabel: (eventHandler: ZzxEventHandler) => eventHandler.eventName,
+        newItem: async (eventHandlers: ZzxEventHandler[]) => {
+            const project = ProjectEditor.getProject(eventHandlers);
+
+            const result = await showGenericDialog({
+                dialogDefinition: {
+                    title: _("zzx.event.new", "New Event"),
+                    fields: [
+                        {
+                            name: "eventName",
+                            displayName: _("zzx.event.name", "Event"),
+                            type: "enum",
+                            enumItems: (values: any) =>
+                                getZzxEventEnumItems(eventHandlers, values)
+                        }
+                    ]
+                },
+                values: {},
+                dialogContext: project,
+                modal: true,
+                backdrop: "static"
+            });
+
+            return createObject<ZzxEventHandler>(
+                project._store,
+                {
+                    eventName: result.values.eventName,
+                    handlerType: "flow",
+                    action: "",
+                    userData: 0
+                },
+                ZzxEventHandler
+            );
         }
-    };
-
-    override makeEditable() {
-        super.makeEditable();
-
-        makeObservable(this, {
-            eventName: observable,
-            target: observable,
-            input: observable
-        });
-    }
+    });
 }
 
 registerClass("ZzxEventHandler", ZzxEventHandler);
