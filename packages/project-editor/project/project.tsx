@@ -2109,6 +2109,17 @@ export class Project extends EezObject {
                 !this.projectTypeTraits.isIEXT;
         }
 
+        // ZZX：用户控件模板列在「页面」右边的标签里，同一个 tabset 一次只显示一个
+        if (projectType == ProjectType.ZZX) {
+            enableTab(
+                this._store.layoutModels.rootEditor,
+                LayoutModels.USER_WIDGETS_TAB_ID,
+                LayoutModels.WIDGETS_TAB,
+                LayoutModels.PAGES_TAB_ID,
+                true
+            );
+        }
+
         enableTabOnBorder(
             this._store.layoutModels.rootEditor,
             LayoutModels.STYLES_TAB_ID,

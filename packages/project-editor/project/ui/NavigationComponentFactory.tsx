@@ -180,17 +180,10 @@ export const navigateTo = action((object: IEezObject) => {
 
     ancestor = getAncestorOfType(object, Page.classInfo) as Page;
     if (ancestor) {
-        if (ancestor.isUsedAsUserWidget) {
-            projectStore.layoutModels.selectTab(
-                projectStore.layoutModels.root,
-                LayoutModels.USER_WIDGETS_TAB_ID
-            );
-        } else {
-            projectStore.layoutModels.selectTab(
-                projectStore.layoutModels.root,
-                LayoutModels.PAGES_TAB_ID
-            );
-        }
+        projectStore.layoutModels.selectTab(
+            projectStore.layoutModels.root,
+            LayoutModels.PAGES_TAB_ID
+        );
 
         const variable = getAncestorOfType(object, Variable.classInfo);
         if (variable) {

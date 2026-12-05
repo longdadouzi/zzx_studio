@@ -407,7 +407,10 @@ export class LayoutModels extends AbstractLayoutModels {
                                         type: "tabset",
                                         weight: 1,
                                         enableClose: false,
-                                        children: [LayoutModels.PAGES_TAB]
+                                        children: [
+                                            LayoutModels.PAGES_TAB,
+                                            LayoutModels.WIDGETS_TAB
+                                        ]
                                     },
                                     {
                                         type: "tabset",

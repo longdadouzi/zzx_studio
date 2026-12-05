@@ -25,6 +25,8 @@ export function getAllComponentClasses(
             objectClassInfo.objectClass ==
                 ProjectEditor.LVGLUserWidgetWidgetClass ||
             objectClassInfo.objectClass ==
+                ProjectEditor.ZzxUserWidgetWidgetClass ||
+            objectClassInfo.objectClass ==
                 ProjectEditor.CallActionActionComponentClass
         ) {
             return false;
@@ -52,7 +54,11 @@ export function getAllComponentClasses(
     });
 
     const userWidgets: IObjectClassInfo[] = [];
-    if (baseClass == ProjectEditor.WidgetClass) {
+    // ZZX 的用户控件是模板，运行时实例化，控件面板里不放
+    if (
+        baseClass == ProjectEditor.WidgetClass &&
+        !projectStore.projectTypeTraits.isZZX
+    ) {
         for (const pageAsset of projectStore.project._assets.pages) {
             if (pageAsset.page.isUsedAsUserWidget) {
                 const widgetName = projectStore.projectTypeTraits.isLVGL ||

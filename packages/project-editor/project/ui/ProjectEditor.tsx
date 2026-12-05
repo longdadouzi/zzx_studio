@@ -108,7 +108,16 @@ const Content = observer(
 
         /** 在"添加页面"旁边加一个 user_widget：新建一个用户组件模板并打开它 */
         addUserWidget = async () => {
-            await addItem(this.context.project.userWidgets);
+            const page = await addItem(this.context.project.userWidgets);
+            if (page) {
+                const result = getEditorComponent(page, undefined);
+                if (result) {
+                    this.context.editorsStore.openEditor(
+                        result.object,
+                        result.subObject
+                    );
+                }
+            }
         };
 
         factory = (node: FlexLayout.TabNode) => {
