@@ -1025,6 +1025,13 @@ const SelectItemDialog = observer(
                     label: "Built-in Functions",
                     children: Object.keys(builtInFunctions)
                         .filter(functionName => {
+                            // ZZX has no EEZ flow scripting
+                            if (
+                                this.context.projectTypeTraits.isZZX &&
+                                functionName.startsWith("Flow.")
+                            ) {
+                                return false;
+                            }
                             const func = builtInFunctions[functionName];
                             if (func.enabled == undefined) {
                                 return true;
