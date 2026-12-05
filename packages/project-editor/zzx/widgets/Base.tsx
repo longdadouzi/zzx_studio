@@ -65,8 +65,10 @@ import { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
 import type { ZzxBuild } from "project-editor/zzx/build";
 import {
     getCode,
-    isGeometryControlledByParent
+    isGeometryControlledByParent,
+    hideSelfDrawnProxy
 } from "project-editor/zzx/widget-common";
+import { isSelfDrawnWidgetType } from "project-editor/zzx/sgl-render/widget-types";
 
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
@@ -1564,6 +1566,11 @@ export class ZzxWidget extends Widget {
         }
 
         this.toLVGLCodeCommon(code);
+
+        // 画布自绘的控件：占位对象透明，免得和自绘重影
+        if (isSelfDrawnWidgetType(this.type)) {
+            hideSelfDrawnProxy(code);
+        }
 
         // groups
         if (this.group) {

@@ -1,0 +1,46 @@
+import type { Page } from "project-editor/features/page/page";
+import type { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
+import { walkWidgets } from "./geometry";
+import { PAINTERS } from "./painters";
+import { resolveStyle } from "./style";
+import { createTheme } from "./theme";
+
+////////////////////////////////////////////////////////////////////////////////
+// 画布自绘：图形引擎没有的控件按 SGL 的语义画在画布上
+////////////////////////////////////////////////////////////////////////////////
+
+export function renderZzxCanvas(
+    ctx: CanvasRenderingContext2D,
+    page: Page,
+    runtime: ZzxPageRuntime
+) {
+    const root = page.lvglScreenWidget;
+    if (!root) {
+        return;
+    }
+
+    const theme = createTheme(!!runtime.project.settings.general.darkTheme);
+
+    const pageRect = {
+        x: page.rect.left,
+        y: page.rect.top,
+        w: page.rect.width,
+        h: page.rect.height
+    };
+
+    walkWidgets(root, pageRect, (widget, rect, clip) => {
+        const painter = PAINTERS[widget.type];
+        if (!painter) {
+            return;
+        }
+
+        const style = resolveStyle(widget, runtime, theme);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(clip.x, clip.y, clip.w, clip.h);
+        ctx.clip();
+        painter(ctx, widget, rect, style, theme, runtime);
+        ctx.restore();
+    });
+}

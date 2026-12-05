@@ -8,6 +8,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -87,5 +88,16 @@ export class ZzxTextEditWidget extends ZzxWidget {
             cursorPos: observable,
             mode: observable
         });
+    }
+
+    override toLVGLCode(code: ZzxCode) {
+        code.createObject("lv_textarea_create");
+
+        if (this.text) {
+            code.callObjectFunction(
+                "lv_textarea_set_text",
+                code.stringLiteral(this.text)
+            );
+        }
     }
 }

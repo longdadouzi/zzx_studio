@@ -8,6 +8,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -72,5 +73,23 @@ export class ZzxBoxWidget extends ZzxWidget {
             scrollbarColor: observable,
             showScrollbar: observable
         });
+    }
+
+    override toLVGLCode(code: ZzxCode) {
+        code.createObject("lv_obj_create");
+
+        code.callObjectFunction(
+            "lv_obj_set_scrollbar_mode",
+            code.constant(
+                this.showScrollbar
+                    ? "LV_SCROLLBAR_MODE_AUTO"
+                    : "LV_SCROLLBAR_MODE_OFF"
+            )
+        );
+
+        code.callObjectFunction(
+            "lv_obj_set_scroll_dir",
+            code.constant("LV_DIR_VER")
+        );
     }
 }

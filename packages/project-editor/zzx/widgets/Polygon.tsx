@@ -8,6 +8,8 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { filterFloat } from "eez-studio-shared/validation-filters";
+import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -65,5 +67,83 @@ export class ZzxPolygonWidget extends ZzxWidget {
             points: observable,
             text: observable
         });
+    }
+
+    get pointsStrArr() {
+        return this.points.trim().split(/\s+|,/);
+    }
+
+    override toLVGLCode(code: ZzxCode) {
+        // 多边形画成轮廓线，没有填充
+        code.createObject("lv_line_create");
+
+        if (!this.points) {
+            return;
+        }
+
+        const values = this.pointsStrArr.map(valueStr => filterFloat(valueStr));
+
+        if (
+            values.length % 2 != 0 ||
+            values.findIndex(value => isNaN(value)) != -1
+        ) {
+            return;
+        }
+
+        const numPoints = values.length / 2;
+
+        if (code.lvglBuild) {
+            const build = code.lvglBuild;
+
+            build.blockStart(
+                `static ${
+                    build.isV9 ? "lv_point_precise_t" : "lv_point_t"
+                } polygon_points[] = {`
+            );
+
+            for (let i = 0; i < numPoints; i++) {
+                if (build.isV9) {
+                    build.line(
+                        `{ ${values[2 * i]}, ${values[2 * i + 1]} }${
+                            i == numPoints - 1 ? "" : ","
+                        }`
+                    );
+                } else {
+                    build.line(
+                        `{ ${Math.floor(values[2 * i])}, ${Math.floor(
+                            values[2 * i + 1]
+                        )} }${i == numPoints - 1 ? "" : ","}`
+                    );
+                }
+            }
+
+            build.blockEnd(`};`);
+
+            code.callObjectFunction(
+                "lv_line_set_points",
+                "polygon_points",
+                numPoints
+            );
+        } else {
+            const runtime = code.pageRuntime;
+            if (!runtime) {
+                return;
+            }
+
+            const valuesArray = new Float32Array(values);
+            const valuesBuffer = runtime.wasm._malloc(
+                valuesArray.length * valuesArray.BYTES_PER_ELEMENT
+            );
+
+            runtime.wasm.HEAPF32.set(valuesArray, valuesBuffer >> 2);
+
+            code.callObjectFunction(
+                "lvglLineSetPoints",
+                valuesBuffer,
+                numPoints
+            );
+
+            runtime.wasm._free(valuesBuffer);
+        }
     }
 }

@@ -8,6 +8,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -106,5 +107,23 @@ export class ZzxStatusBarWidget extends ZzxWidget {
             rightText2: observable,
             rightText3: observable
         });
+    }
+
+    override toLVGLCode(code: ZzxCode) {
+        code.createObject("lv_label_create");
+
+        const left = [this.leftText1, this.leftText2, this.leftText3].filter(
+            text => !!text
+        );
+        const right = [this.rightText1, this.rightText2, this.rightText3].filter(
+            text => !!text
+        );
+
+        let text = left.join("  ");
+        if (right.length > 0) {
+            text = text.length > 0 ? text + "    " + right.join("  ") : right.join("  ");
+        }
+
+        code.callObjectFunction("lv_label_set_text", code.stringLiteral(text));
     }
 }

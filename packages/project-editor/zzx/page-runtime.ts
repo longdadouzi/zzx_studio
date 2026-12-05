@@ -69,6 +69,7 @@ import {
     getName
 } from "project-editor/build/helper";
 import { SimulatorLVGLCode } from "project-editor/zzx/to-lvgl-code";
+import { renderZzxCanvas } from "project-editor/zzx/sgl-render";
 import { ColorFormat } from "project-editor/features/style/color-format";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -182,6 +183,9 @@ export abstract class ZzxPageRuntime {
     }
 
     abstract get isEditor(): boolean;
+
+    /** 样式编辑器的预览画布：控件要照常画出来 */
+    isStylesPreview?: boolean;
 
     abstract mount(): void;
     abstract unmount(): void;
@@ -928,8 +932,19 @@ export class ZzxPageEditorRuntime extends ZzxPageRuntime {
             }
         }
 
+        this.renderCanvasOverlay();
+
         this.requestAnimationFrameId = window.requestAnimationFrame(this.tick);
     };
+
+    /** 画布自绘：图形引擎没有的控件按 SGL 的语义补画上去 */
+    renderCanvasOverlay() {
+        try {
+            renderZzxCanvas(this.ctx, this.page, this);
+        } catch (e) {
+            console.error(e);
+        }
+    }
 
     unmount() {
         if (!this.isMounted) {
@@ -1060,8 +1075,19 @@ export class ZzxNonActivePageViewerRuntime extends ZzxPageRuntime {
             );
         }
 
+        this.renderCanvasOverlay();
+
         this.requestAnimationFrameId = window.requestAnimationFrame(this.tick);
     };
+
+    /** 画布自绘：图形引擎没有的控件按 SGL 的语义补画上去 */
+    renderCanvasOverlay() {
+        try {
+            renderZzxCanvas(this.ctx, this.page, this);
+        } catch (e) {
+            console.error(e);
+        }
+    }
 
     unmount() {
         if (this.requestAnimationFrameId != undefined) {
@@ -1609,6 +1635,8 @@ export class ZzxStylesEditorRuntime extends ZzxPageRuntime {
     autorRunDispose: IReactionDisposer | undefined;
     requestAnimationFrameId: number | undefined;
     canvas: HTMLCanvasElement | null = null;
+
+    isStylesPreview = false;
 
     constructor(project: Project) {
         const widgets = getClassesDerivedFrom(

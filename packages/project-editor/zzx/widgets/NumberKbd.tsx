@@ -8,6 +8,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -84,5 +85,14 @@ export class ZzxNumberKbdWidget extends ZzxWidget {
             btnBorderWidth: observable,
             btnRadius: observable
         });
+    }
+
+    override toLVGLCode(code: ZzxCode) {
+        code.createObject("lv_keyboard_create");
+
+        code.callObjectFunction(
+            "lv_keyboard_set_mode",
+            code.constant("LV_KEYBOARD_MODE_NUMBER")
+        );
     }
 }

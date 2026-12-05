@@ -611,9 +611,10 @@ const bg_img_src_property_info: ZzxPropertyInfo = {
     displayName: _("style.bgImageSource", "Bg Image Source"),
     type: PropertyType.ObjectReference,
     referencedObjectCollectionPath: "bitmaps",
-    // 运行时没有实现：SGL 的 set_pixmap 会把整图读进 RAM，与"省 RAM 优先"冲突。
-    // 保留定义但不在属性面板露出，避免用户设了看不到效果。
-    hiddenInPropertyPanel: true,
+    // 弧的部件背景可以用位图：MAIN = 轨道图，INDICATOR = 进度弧图。
+    // 旋钮在底层是纯色块，没有位图通道，所以不开这个入口。
+    widgetTypes: ["ZzxArcWidget"],
+    partScopes: [{ part: "INDICATOR", widgetTypes: ["ZzxArcWidget"] }],
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_BG_IMG_SRC,
         description: "Set a background image.",

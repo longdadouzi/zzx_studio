@@ -8,6 +8,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -166,5 +167,81 @@ export class ZzxAnalogClockWidget extends ZzxWidget {
             hubColor: observable,
             hubRadius: observable
         });
+    }
+
+    override toLVGLCode(code: ZzxCode) {
+        if (code.isV9) {
+            // 9.x 没有仪表控件
+            code.createObject("lv_obj_create");
+            return;
+        }
+
+        code.createObject("lv_meter_create");
+
+        const hour = Math.max(0, Math.min(12, this.hour ?? 0));
+        const minute = Math.max(0, Math.min(60, this.minute ?? 0));
+        const second = Math.max(0, Math.min(60, this.second ?? 0));
+
+        // 时针 / 分针 / 秒针各挂一条刻度
+        this.addNeedle(
+            code,
+            12,
+            hour + minute / 60,
+            this.hourPtrWidth ?? 4,
+            this.hourPtrColor ?? "#212121"
+        );
+        this.addNeedle(
+            code,
+            60,
+            minute + second / 60,
+            this.minutePtrWidth ?? 3,
+            this.minutePtrColor ?? "#212121"
+        );
+        this.addNeedle(
+            code,
+            60,
+            second,
+            this.secondPtrWidth ?? 1,
+            this.secondPtrColor ?? "#F44336"
+        );
+    }
+
+    private addNeedle(
+        code: ZzxCode,
+        rangeMax: number,
+        value: number,
+        width: number,
+        color: string
+    ) {
+        code.blockStart("{");
+
+        const scale = code.callObjectFunctionWithAssignment(
+            "lv_meter_scale_t *",
+            "scale",
+            "lv_meter_add_scale"
+        );
+
+        code.callObjectFunction(
+            "lv_meter_set_scale_range",
+            scale,
+            0,
+            rangeMax,
+            360,
+            270
+        );
+
+        const needle = code.callObjectFunctionWithAssignment(
+            "lv_meter_indicator_t *",
+            "needle",
+            "lv_meter_add_needle_line",
+            scale,
+            width,
+            code.color(color),
+            0
+        );
+
+        code.callObjectFunction("lv_meter_set_indicator_value", needle, value);
+
+        code.blockEnd("}");
     }
 }

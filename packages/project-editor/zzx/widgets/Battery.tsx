@@ -8,6 +8,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -108,5 +109,18 @@ export class ZzxBatteryWidget extends ZzxWidget {
             highColor: observable,
             chargingColor: observable
         });
+    }
+
+    override toLVGLCode(code: ZzxCode) {
+        code.createObject("lv_bar_create");
+
+        code.callObjectFunction("lv_bar_set_range", 0, 100);
+
+        const level = Math.max(0, Math.min(100, this.level ?? 0));
+        code.callObjectFunction(
+            "lv_bar_set_value",
+            level,
+            code.constant("LV_ANIM_OFF")
+        );
     }
 }

@@ -8,6 +8,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -77,5 +78,10 @@ export class ZzxRingWidget extends ZzxWidget {
             radiusInner: observable,
             radiusOuter: observable
         });
+    }
+
+    override toLVGLCode(code: ZzxCode) {
+        // 环宽与内外半径交给样式的边框宽度和圆角
+        code.createObject("lv_obj_create");
     }
 }

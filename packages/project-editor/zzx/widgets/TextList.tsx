@@ -8,6 +8,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -76,5 +77,18 @@ export class ZzxTextListWidget extends ZzxWidget {
             selectedIndex: observable,
             selectedColor: observable
         });
+    }
+
+    override toLVGLCode(code: ZzxCode) {
+        code.createObject("lv_label_create");
+
+        const items = this.items.split("\n").filter(item => item.trim().length > 0);
+
+        if (items.length > 0) {
+            code.callObjectFunction(
+                "lv_label_set_text",
+                code.stringLiteral(items.join("\n"))
+            );
+        }
     }
 }

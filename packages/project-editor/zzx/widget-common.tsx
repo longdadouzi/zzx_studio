@@ -318,3 +318,14 @@ export function isGeometryControlledByParent(widget: ZzxWidget) {
     }
     return false;
 }
+
+/** 画布上由自绘渲染器画的控件：这里的占位对象保持尺寸但全透明，免得和自绘重影 */
+export function hideSelfDrawnProxy(code: {
+    pageRuntime?: ZzxPageRuntime;
+    callObjectFunction: (func: string, ...args: any[]) => any;
+}) {
+    if (code.pageRuntime && !code.pageRuntime.isStylesPreview) {
+        // 透明度 0：画不出来，但尺寸还在 —— 画布上照样能点选，选中框大小也对得上
+        code.callObjectFunction("lv_obj_set_style_opa", 0, 0);
+    }
+}

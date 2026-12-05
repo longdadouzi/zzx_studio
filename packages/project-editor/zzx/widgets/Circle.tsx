@@ -7,6 +7,7 @@ import { makeDerivedClassInfo } from "project-editor/core/object";
 import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
+import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -52,5 +53,10 @@ export class ZzxCircleWidget extends ZzxWidget {
         super.makeEditable();
 
         makeObservable(this, {});
+    }
+
+    override toLVGLCode(code: ZzxCode) {
+        // 圆形由样式里的圆角决定
+        code.createObject("lv_obj_create");
     }
 }
