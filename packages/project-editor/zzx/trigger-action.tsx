@@ -14,7 +14,6 @@ import { ValueType } from "project-editor/features/variable/value-type";
 import { COMPONENT_TYPE_EVENT_TRIGGER_ACTION } from "project-editor/flow/components/component-types";
 import type { IFlowContext } from "project-editor/flow/flow-interfaces";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
-import { ProjectType } from "project-editor/project/project";
 import { propertyNotSetMessage } from "project-editor/store";
 import { getZzxWidgetTargets } from "project-editor/zzx/widget-common";
 import { _ } from "eez-studio-shared/i18n";
@@ -41,8 +40,8 @@ export class EventTriggerActionComponent extends ActionComponent {
         flowComponentId: COMPONENT_TYPE_EVENT_TRIGGER_ACTION,
         componentPaletteGroupName: "!2ZZX",
         componentPaletteLabel: _("zzx.eventTrigger", "Event Trigger"),
-        enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType === ProjectType.ZZX,
+        // 不再进动作面板：控件的事件直接是控件自己的输出端口
+        enabledInComponentPalette: () => false,
 
         properties: [
             {
