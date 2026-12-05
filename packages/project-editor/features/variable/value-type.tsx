@@ -318,7 +318,12 @@ export class SystemEnum implements IEnum {
                     projectStore.project.settings.general.projectType
                 ) != -1
             ) {
-                if (projectStore.projectTypeTraits.isLVGL) {
+                // zZX 复用 LVGL 的系统枚举（淡入淡出、状态、部件这些），
+                // 但它的 projectTypeTraits.isLVGL 是 false，所以这里要把 zZX 一起放行
+                if (
+                    projectStore.projectTypeTraits.isLVGL ||
+                    projectStore.projectTypeTraits.isZZX
+                ) {
                     if (systemEnum.lvglVersions == undefined) {
                         return true;
                     }
