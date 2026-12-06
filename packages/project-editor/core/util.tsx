@@ -57,6 +57,10 @@ export function showGenericDialog(
         opts?: IDialogOptions;
         modal?: true;
         backdrop?: "static";
+        onValueChange?: (name: string, value: any) => void;
+        setOnChangeCallback?: (
+            onChange: (fieldProperties: any, value: any) => void
+        ) => void;
     }
 ) {
     return new Promise<GenericDialogResult>((resolve, reject) => {
@@ -69,6 +73,8 @@ export function showGenericDialog(
                     opts={conf.opts}
                     okButtonText={conf.okButtonText}
                     okEnabled={conf.okEnabled}
+                    onValueChange={conf.onValueChange}
+                    setOnChangeCallback={conf.setOnChangeCallback}
                     onOk={
                         conf.showOkButton === undefined || conf.showOkButton
                             ? values => {

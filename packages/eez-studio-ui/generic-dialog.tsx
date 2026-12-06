@@ -329,12 +329,10 @@ export const GenericDialog = observer(
                 this.errorMessages = this.validate();
             }
 
-            if (!this.errorMessages) {
-                if (this.props.embedded) {
-                    if (this.props.onValueChange) {
-                        this.props.onValueChange(fieldProperties.name, value);
-                    }
-                }
+            if (this.props.onValueChange) {
+                // the value change is reported even if the form is invalid,
+                // so that the other fields can be updated accordingly
+                this.props.onValueChange(fieldProperties.name, value);
             }
 
             this.progressType = "none";
