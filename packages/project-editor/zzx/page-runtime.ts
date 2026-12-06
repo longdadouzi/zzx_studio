@@ -476,7 +476,7 @@ export abstract class ZzxPageRuntime {
                 //runtime.wasm._lvglDeleteObject(page._lvglObj);
                 page._lvglObj = undefined;
 
-                page._lvglWidgets.forEach(
+                page._zzxWidgets.forEach(
                     widget => (widget._lvglObj = undefined)
                 );
             }
@@ -808,7 +808,7 @@ export class ZzxPageEditorRuntime extends ZzxPageRuntime {
                     try {
                         // set all _lvglObj to undefined
                         runInAction(() => {
-                            this.page._lvglWidgets.forEach(
+                            this.page._zzxWidgets.forEach(
                                 widget => (widget._lvglObj = undefined)
                             );
                         });
@@ -1680,41 +1680,43 @@ export class ZzxStylesEditorRuntime extends ZzxPageRuntime {
 
         super(page);
 
-        const lvglScreenWidget = page.lvglScreenWidget!;
+        const lvglScreenWidget = page.lvglScreenWidget;
 
-        lvglScreenWidget.localStyles.definition =
-            lvglScreenWidget.localStyles.addPropertyToDefinition(
-                pad_top_property_info,
-                "MAIN",
-                "DEFAULT",
-                10
-            );
-        lvglScreenWidget.localStyles.definition =
-            lvglScreenWidget.localStyles.addPropertyToDefinition(
-                pad_bottom_property_info,
-                "MAIN",
-                "DEFAULT",
-                10
-            );
-        lvglScreenWidget.localStyles.definition =
-            lvglScreenWidget.localStyles.addPropertyToDefinition(
-                pad_left_property_info,
-                "MAIN",
-                "DEFAULT",
-                10
-            );
-        lvglScreenWidget.localStyles.definition =
-            lvglScreenWidget.localStyles.addPropertyToDefinition(
-                pad_right_property_info,
-                "MAIN",
-                "DEFAULT",
-                10
-            );
+        if (lvglScreenWidget) {
+            lvglScreenWidget.localStyles.definition =
+                lvglScreenWidget.localStyles.addPropertyToDefinition(
+                    pad_top_property_info,
+                    "MAIN",
+                    "DEFAULT",
+                    10
+                );
+            lvglScreenWidget.localStyles.definition =
+                lvglScreenWidget.localStyles.addPropertyToDefinition(
+                    pad_bottom_property_info,
+                    "MAIN",
+                    "DEFAULT",
+                    10
+                );
+            lvglScreenWidget.localStyles.definition =
+                lvglScreenWidget.localStyles.addPropertyToDefinition(
+                    pad_left_property_info,
+                    "MAIN",
+                    "DEFAULT",
+                    10
+                );
+            lvglScreenWidget.localStyles.definition =
+                lvglScreenWidget.localStyles.addPropertyToDefinition(
+                    pad_right_property_info,
+                    "MAIN",
+                    "DEFAULT",
+                    10
+                );
 
-        this.lvglWidgetsMap.set(lvglScreenWidget.type, lvglScreenWidget);
+            this.lvglWidgetsMap.set(lvglScreenWidget.type, lvglScreenWidget);
 
-        for (const component of lvglScreenWidget.children) {
-            this.lvglWidgetsMap.set(component.type, component);
+            for (const component of lvglScreenWidget.children) {
+                this.lvglWidgetsMap.set(component.type, component);
+            }
         }
 
         makeObservable(this, {
@@ -1776,7 +1778,7 @@ export class ZzxStylesEditorRuntime extends ZzxPageRuntime {
 
                     // set all _lvglObj to undefined
                     runInAction(() => {
-                        this.page._lvglWidgets.forEach(
+                        this.page._zzxWidgets.forEach(
                             widget => (widget._lvglObj = undefined)
                         );
                     });
@@ -1930,7 +1932,7 @@ function getObjects(page: Page) {
     const objects = [];
     objects.push(page._lvglObj!);
 
-    page._lvglWidgets.forEach(widget => objects.push(widget._lvglObj!));
+    page._zzxWidgets.forEach(widget => objects.push(widget._lvglObj!));
 
     return objects;
 }
@@ -1947,7 +1949,7 @@ function setObjects(
 
         page._lvglObj = objects[index++];
 
-        page._lvglWidgets.forEach(
+        page._zzxWidgets.forEach(
             widget => (widget._lvglObj = objects[index++])
         );
     });

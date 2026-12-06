@@ -366,7 +366,10 @@ export const Canvas = observer(
                         let object = objectAdapter.object;
                         while (object) {
                             if (
-                                object instanceof ProjectEditor.LVGLWidgetClass
+                                object instanceof
+                                    ProjectEditor.LVGLWidgetClass ||
+                                object instanceof
+                                    ProjectEditor.ZzxWidgetClass
                             ) {
                                 const lvglWidget = object;
                                 if (
@@ -611,7 +614,9 @@ export const Canvas = observer(
                             while (true) {
                                 if (
                                     object instanceof
-                                    ProjectEditor.LVGLWidgetClass
+                                        ProjectEditor.LVGLWidgetClass ||
+                                    object instanceof
+                                        ProjectEditor.ZzxWidgetClass
                                 ) {
                                     const lvglWidget = object;
                                     if (

@@ -94,6 +94,7 @@ import {
 import type { InstrumentObject } from "instrument/instrument-object";
 
 import { LVGLIdentifiers } from "project-editor/lvgl/identifiers";
+import { ZzxIdentifiers } from "project-editor/zzx/identifiers";
 import { OpenProjectsManager } from "project-editor/store/open-projects-manager";
 import { ActionComponent } from "project-editor/flow/component";
 import {
@@ -187,6 +188,7 @@ export class ProjectStore {
     outputSectionsStore = new OutputSections(this);
     typesStore = new TypesStore(this);
     lvglIdentifiers = new LVGLIdentifiers(this);
+    zzxIdentifiers = new ZzxIdentifiers(this);
     openProjectsManager = new OpenProjectsManager(this);
 
     runtime: RuntimeBase | undefined;

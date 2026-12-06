@@ -25,7 +25,6 @@ import {
 import { ICommand } from "project-editor/store/undo-manager";
 import { visitObjects } from "project-editor/core/search";
 import { ProjectEditor } from "project-editor/project-editor-interface";
-import type { LVGLWidget } from "project-editor/lvgl/widgets";
 import type { Style } from "project-editor/features/style/style";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -458,31 +457,37 @@ function ensureUniqueProperties(
     const project = ProjectEditor.getProject(parentObject);
     if (project.projectTypeTraits.isLVGL ||
         project.projectTypeTraits.isZZX) {
-        // make sure LVGL widget identifiers are unique
-        const newLvglWidgets: LVGLWidget[] = [];
+        // make sure LVGL/ZZX widget identifiers are unique
+        const newLvglWidgets: IEezObject[] = [];
 
         objects.forEach(object => {
             for (const widget of visitObjects(object)) {
-                if (widget instanceof ProjectEditor.LVGLWidgetClass) {
+                if (
+                    widget instanceof ProjectEditor.LVGLWidgetClass ||
+                    widget instanceof ProjectEditor.ZzxWidgetClass
+                ) {
                     newLvglWidgets.push(widget);
                 }
             }
         });
         if (newLvglWidgets.length > 0) {
-            const existingLvglWidgets: LVGLWidget[] = [];
+            const existingLvglWidgets: IEezObject[] = [];
 
             for (const widget of visitObjects(project)) {
-                if (widget instanceof ProjectEditor.LVGLWidgetClass) {
+                if (
+                    widget instanceof ProjectEditor.LVGLWidgetClass ||
+                    widget instanceof ProjectEditor.ZzxWidgetClass
+                ) {
                     existingLvglWidgets.push(widget);
                 }
             }
 
             newLvglWidgets.forEach(newLvglWidget => {
-                if (newLvglWidget.identifier) {
-                    newLvglWidget.identifier = getUniquePropertyValue(
+                if (getProperty(newLvglWidget, "identifier")) {
+                    (newLvglWidget as any).identifier = getUniquePropertyValue(
                         existingLvglWidgets,
                         "identifier",
-                        newLvglWidget.identifier
+                        getProperty(newLvglWidget, "identifier")
                     ) as string;
                 }
                 existingLvglWidgets.push(newLvglWidget);

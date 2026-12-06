@@ -21,7 +21,7 @@ import {
     Message,
     propertyNotFoundMessage
 } from "project-editor/store";
-import { ProjectEditor } from "project-editor/project-editor-interface";
+import { getZzxWidgetTargets } from "project-editor/zzx/widget-common";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 import { _ } from "eez-studio-shared/i18n";
 
@@ -43,29 +43,9 @@ export class ZzxKeyboardWidget extends ZzxWidget {
                 name: "textarea",
                 type: PropertyType.Enum,
                 enumItems: (widget: ZzxKeyboardWidget) => {
-                    let lvglIdentifiers = ProjectEditor.getProjectStore(
-                        widget
-                    ).lvglIdentifiers.getIdentifiersVisibleFromFlow(
-                        ProjectEditor.getFlow(widget)
-                    );
-
-                    lvglIdentifiers = lvglIdentifiers.filter(lvglIdentifier => {
-                        if (lvglIdentifier.widgets.length > 1) {
-                            return false;
-                        }
-
-                        const widget = lvglIdentifier.widgets[0];
-
-                        return widget instanceof ZzxTextareaWidget;
-                    });
-
-                    lvglIdentifiers.sort((a, b) =>
-                        a.identifier.localeCompare(b.identifier)
-                    );
-
-                    return lvglIdentifiers.map(lvglIdentifier => ({
-                        id: lvglIdentifier.identifier,
-                        label: lvglIdentifier.identifier
+                    return getZzxWidgetTargets(widget, "Textarea").map(target => ({
+                        id: target.id,
+                        label: target.label
                     }));
                 },
                 propertyGridGroup: specificGroup
@@ -154,25 +134,12 @@ export class ZzxKeyboardWidget extends ZzxWidget {
 
         check: (widget: ZzxKeyboardWidget, messages: IMessage[]) => {
             if (widget.textarea) {
-                const lvglIdentifier = ProjectEditor.getProjectStore(
-                    widget
-                ).lvglIdentifiers.getIdentifierByName(
-                    ProjectEditor.getFlow(widget),
-                    widget.textarea
+                const target = getZzxWidgetTargets(widget, "").find(
+                    target => target.id == widget.textarea
                 );
-                if (!lvglIdentifier) {
+                if (!target) {
                     messages.push(propertyNotFoundMessage(widget, "textarea"));
-                } else if (lvglIdentifier.widgets.length > 1) {
-                    messages.push(
-                        new Message(
-                            MessageType.ERROR,
-                            _("lvgl.keyboard.multipleWidgetsWithSameName", "Multiple widgets with the same name"),
-                            getChildOfObject(widget, "textarea")
-                        )
-                    );
-                } else if (
-                    !(lvglIdentifier.widgets[0] instanceof ZzxTextareaWidget)
-                ) {
+                } else if (!(target.widget instanceof ZzxTextareaWidget)) {
                     messages.push(
                         new Message(
                             MessageType.ERROR,
@@ -218,17 +185,11 @@ export class ZzxKeyboardWidget extends ZzxWidget {
         if (!code.pageRuntime || !code.pageRuntime.isEditor) {
             const textarea = this.textarea;
             if (textarea) {
-                const lvglIdentifier = ProjectEditor.getProjectStore(
-                    this
-                ).lvglIdentifiers.getIdentifierByName(
-                    ProjectEditor.getFlow(this),
-                    textarea
+                const target = getZzxWidgetTargets(this, "").find(
+                    target => target.id == textarea
                 );
-                if (
-                    lvglIdentifier != undefined &&
-                    lvglIdentifier.widgets.length == 1
-                ) {
-                    const textareaWidget = lvglIdentifier.widgets[0];
+                if (target != undefined) {
+                    const textareaWidget = target.widget;
 
                     if (textareaWidget instanceof ZzxTextareaWidget) {
                         if (

@@ -375,6 +375,13 @@ export function isNotLVGLProject(object: IEezObject) {
     return !project.projectTypeTraits.isLVGL && !project.projectTypeTraits.isZZX;
 }
 
+// zZX project type (SGL based). It reuses the LVGL infrastructure but with
+// its own (SGL) image and font characteristics.
+export function isZZXProject(object: IEezObject) {
+    const project = ProjectEditor.getProject(object);
+    return project.projectTypeTraits.isZZX;
+}
+
 export function isIEXTProject(object: IEezObject) {
     const project = ProjectEditor.getProject(object);
     return project.projectTypeTraits.isIEXT;

@@ -400,7 +400,7 @@ const WidgetsInGroup = observer(
 
                     return this.selectedPage
 
-                        .getLvglGroupWidgets(this.selectedGroup.name)
+                        .getZzxGroupWidgets(this.selectedGroup.name)
                         .map(widgetPath => {
                             const widget = widgetPath[widgetPath.length - 1];
                             return {

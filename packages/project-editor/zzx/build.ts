@@ -638,7 +638,18 @@ export class ZzxBuild extends Build {
         if (!pageIdentifiers) {
             return 0;
         }
-        const index = pageIdentifiers.identifiers.indexOf(objectName);
+        let index = pageIdentifiers.identifiers.indexOf(objectName);
+
+        if (index == -1) {
+            // 无名控件在动作里用 objID 引用
+            const generatedIdentifier =
+                this.assets.map.lvglWidgetGeneratedIdentifiers[objectName];
+            if (generatedIdentifier) {
+                index = pageIdentifiers.identifiers.indexOf(
+                    generatedIdentifier
+                );
+            }
+        }
 
         if (index == -1) {
             if (!this.isFirstPass) {
@@ -1631,7 +1642,7 @@ export class ZzxBuild extends Build {
         build.line("");
 
         for (const page of this.pages) {
-            page._lvglWidgets.forEach(widget => {
+            page._zzxWidgets.forEach(widget => {
                 const widgetEventHandlers = this.eventHandlers.get(widget);
                 if (widgetEventHandlers) {
                     if (
@@ -2382,7 +2393,7 @@ export class ZzxBuild extends Build {
                 }
             );
 
-            const lvglUserWidgets = page._lvglWidgets.filter(
+            const lvglUserWidgets = page._zzxWidgets.filter(
                 lvglWidget =>
                     lvglWidget instanceof
                         ProjectEditor.ZzxUserWidgetWidgetClass &&

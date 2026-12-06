@@ -43,6 +43,7 @@ import {
 } from "project-editor/flow/components/actions";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import type { LVGLWidget } from "project-editor/lvgl/widgets";
+import type { ZzxWidget } from "project-editor/zzx/widgets";
 import { ConnectionLine } from "project-editor/flow/connection-line";
 import {
     userPropertiesProperty,
@@ -453,6 +454,7 @@ export class FlowFragment extends EezObject {
                     | ContainerWidget
                     | SelectWidget
                     | LVGLWidget
+                    | ZzxWidget
                     | undefined;
 
                 let testObject: IEezObject = object;
@@ -464,7 +466,11 @@ export class FlowFragment extends EezObject {
                         testObject instanceof
                             ProjectEditor.LVGLPanelWidgetClass ||
                         testObject instanceof
-                            ProjectEditor.LVGLContainerWidgetClass
+                            ProjectEditor.LVGLContainerWidgetClass ||
+                        testObject instanceof
+                            ProjectEditor.ZzxPanelWidgetClass ||
+                        testObject instanceof
+                            ProjectEditor.ZzxContainerWidgetClass
                     ) {
                         containerAncestor = testObject;
                         break;
@@ -475,7 +481,9 @@ export class FlowFragment extends EezObject {
                 if (containerAncestor) {
                     const parent =
                         containerAncestor instanceof
-                        ProjectEditor.LVGLWidgetClass
+                            ProjectEditor.LVGLWidgetClass ||
+                        containerAncestor instanceof
+                            ProjectEditor.ZzxWidgetClass
                             ? containerAncestor.children
                             : containerAncestor.widgets;
 

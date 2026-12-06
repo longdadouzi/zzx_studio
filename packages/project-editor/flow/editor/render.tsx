@@ -308,8 +308,14 @@ export const ComponentEnclosure = observer(
                 width = this.props.width;
                 height = this.props.height;
             } else {
+                // LVGL/ZZX widgets get their size from the runtime, so always
+                // take it from the component rect. Otherwise content-sized
+                // widgets (widthUnit/heightUnit == "content") would end up
+                // with no width/height at all and the overlay element would
+                // collapse to 0x0, making them impossible to click/select.
                 if (
                     component instanceof ProjectEditor.LVGLWidgetClass ||
+                    component instanceof ProjectEditor.ZzxWidgetClass ||
                     !(
                         component.autoSize == "width" ||
                         component.autoSize == "both"
@@ -320,6 +326,7 @@ export const ComponentEnclosure = observer(
 
                 if (
                     component instanceof ProjectEditor.LVGLWidgetClass ||
+                    component instanceof ProjectEditor.ZzxWidgetClass ||
                     !(
                         component.autoSize == "height" ||
                         component.autoSize == "both"

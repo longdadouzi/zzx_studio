@@ -176,7 +176,9 @@ export function getObjectIdFromPoint(
                     if (result) {
                         if (
                             object.object instanceof
-                            ProjectEditor.LVGLTabWidgetClass
+                                ProjectEditor.LVGLTabWidgetClass ||
+                            object.object instanceof
+                                ProjectEditor.ZzxTabWidgetClass
                         ) {
                             continue;
                         }
@@ -227,7 +229,12 @@ export function getObjectIdsInsideRect(viewState: IViewState, rect: Rect) {
 }
 
 export function isLVGLWidgetOutsideOfItsPageBounds(object: TreeObjectAdapter, flowDocument: IDocument, viewState: IViewState) {
-    if (!(object.object instanceof ProjectEditor.LVGLWidgetClass)) {
+    if (
+        !(
+            object.object instanceof ProjectEditor.LVGLWidgetClass ||
+            object.object instanceof ProjectEditor.ZzxWidgetClass
+        )
+    ) {
         return false;
     }
     const lvglWidget = object.object as LVGLWidget;

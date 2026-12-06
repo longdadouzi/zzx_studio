@@ -32,7 +32,8 @@ export const layoutGroup: IPropertyGridGroupDefinition = {
     position: (object: IEezObject) =>
         object instanceof ProjectEditor.ActionComponentClass
             ? 3
-            : object instanceof ProjectEditor.LVGLWidgetClass
+            : object instanceof ProjectEditor.LVGLWidgetClass ||
+              object instanceof ProjectEditor.ZzxWidgetClass
             ? 2
             : 0
 };
@@ -51,6 +52,7 @@ export const geometryGroup: IPropertyGridGroupDefinition = {
         object instanceof ProjectEditor.ActionComponentClass
             ? 3
             : object instanceof ProjectEditor.LVGLWidgetClass ||
+              object instanceof ProjectEditor.ZzxWidgetClass ||
               object instanceof ProjectEditor.PageClass
             ? 2
             : 0

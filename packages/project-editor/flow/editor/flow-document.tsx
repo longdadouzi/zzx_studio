@@ -159,8 +159,13 @@ export class FlowDocument implements IDocument {
             return [];
         }
 
-        // if single LVGLWidget is selected and this widget is not with its page bounds, exclude it from selection
-        const lvglWidgets = maxLengthGroup.filter(editorObject => editorObject.object instanceof ProjectEditor.LVGLWidgetClass);
+        // if single LVGL/ZZX widget is selected and this widget is not with its page bounds, exclude it from selection
+        const lvglWidgets = maxLengthGroup.filter(
+            editorObject =>
+                editorObject.object instanceof
+                    ProjectEditor.LVGLWidgetClass ||
+                editorObject.object instanceof ProjectEditor.ZzxWidgetClass
+        );
         if (
             lvglWidgets.length == 1 &&
             isLVGLWidgetOutsideOfItsPageBounds(lvglWidgets[0], this, this.flowContext.viewState)

@@ -99,7 +99,7 @@ export class ZzxScreenWidget extends ZzxWidget {
                             `lv_group_remove_all_objs(${groupVariableName});`
                         );
 
-                        const widgets = page.getLvglGroupWidgets(group.name);
+                        const widgets = page.getZzxGroupWidgets(group.name);
 
                         widgets.forEach(widgetPath => {
                             build.line(

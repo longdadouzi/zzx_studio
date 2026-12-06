@@ -27,6 +27,7 @@ import { getId } from "project-editor/core/object";
 import type { Component } from "project-editor/flow/component";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import type { LVGLWidget } from "project-editor/lvgl/widgets/Base";
+import type { ZzxWidget } from "project-editor/zzx/widgets/Base";
 import { ComponentGroup } from "project-editor/flow/component-group";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -209,7 +210,7 @@ export class PanMouseHandler extends MouseHandler {
 ////////////////////////////////////////////////////////////////////////////////
 
 export class LVGLPanMouseHandler extends MouseHandler {
-    constructor(public lvglWidget: LVGLWidget) {
+    constructor(public lvglWidget: LVGLWidget | ZzxWidget) {
         super();
     }
 

@@ -88,7 +88,7 @@ export class ZzxIdentifiers {
     }
 
     enumIdentifiers(page: Page, identifiers: ZzxIdentifier[], prefix: string) {
-        page._lvglWidgets.forEach(widget => {
+        page._zzxWidgets.forEach(widget => {
             let identifierName;
 
             if (widget instanceof ProjectEditor.ZzxScreenWidgetClass) {
