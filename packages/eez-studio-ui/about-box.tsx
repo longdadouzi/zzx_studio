@@ -34,6 +34,7 @@ const AboutBox = observer(
                                         ? "../eez-studio-ui/_images/eez_studio_logo_with_title_dark.png"
                                         : "../eez-studio-ui/_images/eez_studio_logo_with_title.png"
                                 }
+                                style={{ width: 261, height: 72 }}
                             ></img>
                         </div>
 
