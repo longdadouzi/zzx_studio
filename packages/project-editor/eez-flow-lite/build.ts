@@ -31,7 +31,7 @@ import {
 } from "project-editor/eez-flow-lite/expression";
 
 interface Delay {
-    delayComponent: DelayActionComponent;
+    delayComponent: DelayActionComponent | LoopActionComponent;
     varName: string;
     flowCode: string;
 }
@@ -335,6 +335,80 @@ export class BuildEezFlowLite {
                 const from = this.buildExpression(component, component.from);
                 const to = this.buildExpression(component, component.to);
 
+                const connectionLinesSeqout = flow.connectionLines.filter(
+                    connectionLine =>
+                        connectionLine.sourceComponent == component &&
+                        connectionLine.output == "@seqout"
+                );
+                const connectionLinesDone = flow.connectionLines.filter(
+                    connectionLine =>
+                        connectionLine.sourceComponent == component &&
+                        connectionLine.output == "done"
+                );
+
+                const interval = this.buildLoopInterval(component);
+
+                if (interval && this.canUseLoopDelay(flow)) {
+                    const step = this.buildExpression(component, component.step);
+                    const condition = this.buildLoopCondition(
+                        component,
+                        variable,
+                        to
+                    );
+
+                    const delay = this.addDelay(component, "");
+
+                    const flowCodeBuild = new Build();
+                    flowCodeBuild.startBuild();
+                    flowCodeBuild.indent();
+                    flowCodeBuild.indent();
+
+                    flowCodeBuild.blockStart(`if (${condition}) {`);
+                    for (const connectionLine of connectionLinesSeqout) {
+                        this.genFlowCode(
+                            flowCodeBuild,
+                            connectionLine.targetComponent,
+                            flow
+                        );
+                    }
+                    flowCodeBuild.line(`${variable} += ${step};`);
+                    flowCodeBuild.blockStart(`if (${condition}) {`);
+                    flowCodeBuild.line(`${delay.varName}.ticking = true;`);
+                    flowCodeBuild.line(
+                        `${delay.varName}.tick_time = System_getTick() + ${interval};`
+                    );
+                    flowCodeBuild.blockEnd("} else {");
+                    flowCodeBuild.indent();
+                    for (const connectionLine of connectionLinesDone) {
+                        this.genFlowCode(
+                            flowCodeBuild,
+                            connectionLine.targetComponent,
+                            flow
+                        );
+                    }
+                    flowCodeBuild.blockEnd("}");
+                    flowCodeBuild.blockEnd("} else {");
+                    flowCodeBuild.indent();
+                    for (const connectionLine of connectionLinesDone) {
+                        this.genFlowCode(
+                            flowCodeBuild,
+                            connectionLine.targetComponent,
+                            flow
+                        );
+                    }
+                    flowCodeBuild.blockEnd("}");
+
+                    delay.flowCode = flowCodeBuild.result;
+
+                    build.line(`${variable} = ${from};`);
+                    build.line(`${delay.varName}.ticking = true;`);
+                    build.line(
+                        `${delay.varName}.tick_time = System_getTick() + ${interval};`
+                    );
+
+                    return;
+                }
+
                 try {
                     let step = evalConstantExpression(
                         this.project,
@@ -372,11 +446,6 @@ export class BuildEezFlowLite {
                     );
                 }
 
-                const connectionLinesSeqout = flow.connectionLines.filter(
-                    connectionLine =>
-                        connectionLine.sourceComponent == component &&
-                        connectionLine.output == "@seqout"
-                );
                 if (connectionLinesSeqout.length > 0) {
                     for (const connectionLine of connectionLinesSeqout) {
                         genFlowCode(connectionLine.targetComponent);
@@ -384,12 +453,6 @@ export class BuildEezFlowLite {
                 }
 
                 build.blockEnd("}");
-
-                const connectionLinesDone = flow.connectionLines.filter(
-                    connectionLine =>
-                        connectionLine.sourceComponent == component &&
-                        connectionLine.output == "done"
-                );
 
                 if (connectionLinesDone.length > 0) {
                     for (const connectionLine of connectionLinesDone) {
@@ -534,7 +597,10 @@ export class BuildEezFlowLite {
         return varName;
     }
 
-    addDelay(delayComponent: DelayActionComponent, flowCode: string) {
+    addDelay(
+        delayComponent: DelayActionComponent | LoopActionComponent,
+        flowCode: string
+    ) {
         const varNames = new Set(this.delays.map(delay => delay.varName));
         const varName = this.getUniqueVarName("delay", varNames);
 
@@ -547,6 +613,46 @@ export class BuildEezFlowLite {
         this.delays.push(delay);
 
         return delay;
+    }
+
+    buildLoopInterval(component: LoopActionComponent) {
+        const intervalMs = component.intervalMs;
+        if (!(intervalMs > 0)) {
+            return undefined;
+        }
+
+        return "" + intervalMs;
+    }
+
+    buildLoopCondition(
+        component: LoopActionComponent,
+        variable: string,
+        to: string
+    ) {
+        try {
+            const step = evalConstantExpression(
+                this.project,
+                component.step
+            ).value;
+            if (step > 0) {
+                return `${variable} <= ${to}`;
+            }
+            return `${variable} >= ${to}`;
+        } catch (err) {
+            const step = this.buildExpression(component, component.step);
+            return `${step} > 0 ? ${variable} <= ${to} : ${variable} >= ${to}`;
+        }
+    }
+
+    // the loop body is moved to the delay tick function, so it can't access
+    // variables that are local to the action function
+    canUseLoopDelay(flow: Flow) {
+        if (flow instanceof Action) {
+            return (
+                flow.localVariables.length == 0 && flow.userProperties.length == 0
+            );
+        }
+        return true;
     }
 
     buildDelaysUpdate(build: Build) {

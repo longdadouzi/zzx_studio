@@ -10,7 +10,7 @@ import {
     StateMachineAction
 } from "project-editor/flow/runtime/runtime";
 import { ValueType, ValueWithType } from "eez-studio-types";
-import { Widget, Component } from "project-editor/flow/component";
+import { Widget, Component, ActionComponent } from "project-editor/flow/component";
 
 import {
     evalAssignableExpression,
@@ -40,7 +40,7 @@ export abstract class EezFlowLiteWasmRuntime extends RuntimeBase {
     delays: {
         time: number;
         flowState: FlowState;
-        component: DelayActionComponent;
+        component: ActionComponent;
     }[] = [];
     continueExecution: boolean;
 
@@ -189,8 +189,12 @@ export abstract class EezFlowLiteWasmRuntime extends RuntimeBase {
                 component.step
             );
 
+            let intervalMs = component.intervalMs || 0;
+
+            const isFirstIteration = connectionLine!.input == "start";
+
             let variableValue;
-            if (connectionLine!.input == "start") {
+            if (isFirstIteration) {
                 variableValue = from;
             } else {
                 variableValue = flowState.dataContext.get(variable.name) + step;
@@ -199,6 +203,23 @@ export abstract class EezFlowLiteWasmRuntime extends RuntimeBase {
             flowState.dataContext.set(variable.name, variableValue);
 
             if (step > 0 ? variableValue <= to : variableValue >= to) {
+                if (!isFirstIteration && intervalMs > 0) {
+                    const delay = this.delays.find(
+                        delay =>
+                            delay.component == component &&
+                            delay.flowState == flowState
+                    );
+                    if (!delay) {
+                        this.delays.push({
+                            time: this.getTick() + intervalMs,
+                            flowState,
+                            component
+                        });
+                    }
+
+                    return;
+                }
+
                 this.addToQueueConnectionLines(flowState, component, "@seqout");
             } else {
                 this.addToQueueConnectionLines(flowState, component, "done");

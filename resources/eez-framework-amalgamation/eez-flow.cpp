@@ -3078,12 +3078,17 @@ struct LoopComponenentExecutionState : public ComponenentExecutionState {
     Value dstValue;
     Value toValue;
     Value currentValue;
+    double intervalMs;
+    uint32_t waitUntil;
+    bool pendingSeqout;
 };
 void executeLoopComponent(FlowState *flowState, unsigned componentIndex) {
     auto component = flowState->flow->components[componentIndex];
     auto loopComponentExecutionState = (LoopComponenentExecutionState *)flowState->componenentExecutionStates[componentIndex];
     static const unsigned START_INPUT_INDEX = 0;
     auto startInputIndex = component->inputs[START_INPUT_INDEX];
+    static const unsigned NEXT_INPUT_INDEX = 1;
+    auto nextInputIndex = component->inputs.count > NEXT_INPUT_INDEX ? component->inputs[NEXT_INPUT_INDEX] : (uint16_t)0;
     if (flowState->values[startInputIndex].type != VALUE_TYPE_UNDEFINED) {
         if (loopComponentExecutionState) {
             deallocateComponentExecutionState(flowState, componentIndex);
@@ -3094,11 +3099,23 @@ void executeLoopComponent(FlowState *flowState, unsigned componentIndex) {
             return;
         }
     }
+    if (loopComponentExecutionState && loopComponentExecutionState->pendingSeqout) {
+        if (millis() < loopComponentExecutionState->waitUntil) {
+            if (!addToQueue(flowState, componentIndex, -1, -1, -1, true)) {
+                return;
+            }
+            return;
+        }
+        loopComponentExecutionState->pendingSeqout = false;
+        propagateValueThroughSeqout(flowState, componentIndex);
+        return;
+    }
     Value stepValue;
     if (!evalProperty(flowState, componentIndex, defs_v3::LOOP_ACTION_COMPONENT_PROPERTY_STEP, stepValue, FlowError::Property("Loop", "Step"))) {
         return;
     }
     Value currentValue;
+    bool firstIteration = false;
     if (!loopComponentExecutionState) {
         Value dstValue;
         if (!evalAssignableProperty(flowState, componentIndex, defs_v3::LOOP_ACTION_COMPONENT_PROPERTY_VARIABLE, dstValue, FlowError::Property("Loop", "Variable"))) {
@@ -3112,11 +3129,28 @@ void executeLoopComponent(FlowState *flowState, unsigned componentIndex) {
         if (!evalProperty(flowState, componentIndex, defs_v3::LOOP_ACTION_COMPONENT_PROPERTY_TO, toValue, FlowError::Property("Loop", "To"))) {
             return;
         }
+        double intervalMs = 0;
+        if ((int)component->properties.count > (int)defs_v3::LOOP_ACTION_COMPONENT_PROPERTY_INTERVAL_MS) {
+            Value intervalValue;
+            if (evalProperty(flowState, componentIndex, defs_v3::LOOP_ACTION_COMPONENT_PROPERTY_INTERVAL_MS, intervalValue, FlowError::Property("Loop", "Interval"))) {
+                intervalMs = intervalValue.toDouble();
+                if (isNaN(intervalMs) || intervalMs < 0) {
+                    intervalMs = 0;
+                }
+            }
+        }
         loopComponentExecutionState = allocateComponentExecutionState<LoopComponenentExecutionState>(flowState, componentIndex);
         loopComponentExecutionState->dstValue = dstValue;
         loopComponentExecutionState->toValue = toValue;
+        loopComponentExecutionState->intervalMs = intervalMs;
+        loopComponentExecutionState->pendingSeqout = false;
+        firstIteration = true;
 		currentValue = fromValue;
     } else {
+        if (flowState->values[nextInputIndex].type == VALUE_TYPE_UNDEFINED) {
+            // not triggered by the "next" input
+            return;
+        }
         if (loopComponentExecutionState->dstValue.getType() == VALUE_TYPE_FLOW_OUTPUT) {
             currentValue = op_add(loopComponentExecutionState->currentValue, stepValue);
         } else {
@@ -3140,6 +3174,14 @@ void executeLoopComponent(FlowState *flowState, unsigned componentIndex) {
     } else {
         if (loopComponentExecutionState->dstValue.getType() == VALUE_TYPE_FLOW_OUTPUT) {
             assignValue(flowState, componentIndex, loopComponentExecutionState->dstValue, currentValue);
+        }
+        if (!firstIteration && loopComponentExecutionState->intervalMs > 0) {
+            loopComponentExecutionState->pendingSeqout = true;
+            loopComponentExecutionState->waitUntil = millis() + (uint32_t)floor(loopComponentExecutionState->intervalMs);
+            if (!addToQueue(flowState, componentIndex, -1, -1, -1, true)) {
+                return;
+            }
+            return;
         }
         propagateValueThroughSeqout(flowState, componentIndex);
     }
