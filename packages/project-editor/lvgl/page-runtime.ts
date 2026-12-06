@@ -1652,41 +1652,43 @@ export class LVGLStylesEditorRuntime extends LVGLPageRuntime {
 
         super(page);
 
-        const lvglScreenWidget = page.lvglScreenWidget!;
+        const lvglScreenWidget = page.lvglScreenWidget;
 
-        lvglScreenWidget.localStyles.definition =
-            lvglScreenWidget.localStyles.addPropertyToDefinition(
-                pad_top_property_info,
-                "MAIN",
-                "DEFAULT",
-                10
-            );
-        lvglScreenWidget.localStyles.definition =
-            lvglScreenWidget.localStyles.addPropertyToDefinition(
-                pad_bottom_property_info,
-                "MAIN",
-                "DEFAULT",
-                10
-            );
-        lvglScreenWidget.localStyles.definition =
-            lvglScreenWidget.localStyles.addPropertyToDefinition(
-                pad_left_property_info,
-                "MAIN",
-                "DEFAULT",
-                10
-            );
-        lvglScreenWidget.localStyles.definition =
-            lvglScreenWidget.localStyles.addPropertyToDefinition(
-                pad_right_property_info,
-                "MAIN",
-                "DEFAULT",
-                10
-            );
+        if (lvglScreenWidget) {
+            lvglScreenWidget.localStyles.definition =
+                lvglScreenWidget.localStyles.addPropertyToDefinition(
+                    pad_top_property_info,
+                    "MAIN",
+                    "DEFAULT",
+                    10
+                );
+            lvglScreenWidget.localStyles.definition =
+                lvglScreenWidget.localStyles.addPropertyToDefinition(
+                    pad_bottom_property_info,
+                    "MAIN",
+                    "DEFAULT",
+                    10
+                );
+            lvglScreenWidget.localStyles.definition =
+                lvglScreenWidget.localStyles.addPropertyToDefinition(
+                    pad_left_property_info,
+                    "MAIN",
+                    "DEFAULT",
+                    10
+                );
+            lvglScreenWidget.localStyles.definition =
+                lvglScreenWidget.localStyles.addPropertyToDefinition(
+                    pad_right_property_info,
+                    "MAIN",
+                    "DEFAULT",
+                    10
+                );
 
-        this.lvglWidgetsMap.set(lvglScreenWidget.type, lvglScreenWidget);
+            this.lvglWidgetsMap.set(lvglScreenWidget.type, lvglScreenWidget);
 
-        for (const component of lvglScreenWidget.children) {
-            this.lvglWidgetsMap.set(component.type, component);
+            for (const component of lvglScreenWidget.children) {
+                this.lvglWidgetsMap.set(component.type, component);
+            }
         }
 
         makeObservable(this, {
