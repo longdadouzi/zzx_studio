@@ -2771,8 +2771,7 @@ export const lvglProperties: LVGLPropertiesGroup[] = [
 
     {
         groupName: _("style.arc", "ARC"),
-        groupDescription: _("style.arcDesc", "TODO"),
-        hiddenInPropertyPanel: true,
+        groupDescription: _("style.arcDesc", "Properties to describe the arc-like objects"),
         properties: [
             arc_width_property_info,
             arc_rounded_property_info,
