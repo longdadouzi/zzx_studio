@@ -46,6 +46,7 @@ import { showGenericDialog } from "project-editor/core/util";
 
 import { MultipleAbsoluteFileInput } from "project-editor/ui-components/FileInput";
 import { findStyle } from "project-editor/project/project";
+import type { Project } from "project-editor/project/project";
 
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import { generalGroup } from "project-editor/ui-components/PropertyGrid/groups";
@@ -53,12 +54,73 @@ import {
     isDashboardProject,
     isEezGuiLiteProject,
     isLVGLProject,
-    isNotLVGLProject
+    isNotLVGLProject,
+    isZZXProject
 } from "project-editor/project/project-type-traits";
 import { IFieldProperties } from "eez-studio-types";
 import type { ProjectEditorFeature } from "project-editor/store/features";
 import { getLvglBitmapColorFormats } from "project-editor/lvgl/lvgl-versions";
-import { CF_TRUE_COLOR_ALPHA } from "project-editor/lvgl/lvgl-constants";
+import {
+    CF_RGB565A8,
+    CF_TRUE_COLOR,
+    CF_TRUE_COLOR_ALPHA
+} from "project-editor/lvgl/lvgl-constants";
+import {
+    DEFAULT_SGL_COLOR_FORMAT,
+    DEFAULT_SGL_COMPRESSION,
+    isSglColorFormat,
+    isSglCompression,
+    isSglCompressionSupported,
+    isSglRgb565ColorFormat,
+    SGL_COLOR_FORMATS,
+    SGL_COMPRESSIONS,
+    SGL_QOI_COLOR_FORMAT
+} from "project-editor/zzx/sgl-image";
+import type {
+    SglColorFormat,
+    SglCompression
+} from "project-editor/zzx/sgl-image";
+
+////////////////////////////////////////////////////////////////////////////////
+
+// The SGL color formats don't have a direct LVGL counterpart for all the
+// formats. Map the SGL color format to the LVGL compatible color format
+// (CF id) used by the internal bitmap pipeline (simulator and code generation)
+function getLvglColorFormatForSglColorFormat(colorFormat: SglColorFormat) {
+    switch (colorFormat) {
+        case "RGB565":
+        case "ARGB8565":
+            // RGB565 with an 8 bit alpha channel
+            return CF_RGB565A8;
+        case "RGB888":
+            return CF_TRUE_COLOR;
+        default:
+            // ARGB8888, ARGB4444, ARGB2222 and RGB332 are stored as ARGB8888
+            return CF_TRUE_COLOR_ALPHA;
+    }
+}
+
+// Legacy (pre SGL) zZX bitmaps were using the "bpp" property with the
+// non LVGL values: 16 (RGB565) or 32 (ARGB8888)
+function getSglColorFormatForLegacyBpp(bpp: number | undefined) {
+    switch (bpp) {
+        case 32:
+            return "ARGB8888" as SglColorFormat;
+        case 24:
+            return "RGB888" as SglColorFormat;
+        case 16:
+            return "RGB565" as SglColorFormat;
+        default:
+            return DEFAULT_SGL_COLOR_FORMAT;
+    }
+}
+
+// zZX (SGL) image options stored in the project file for every bitmap
+export interface SglImageOptions {
+    colorFormat: SglColorFormat;
+    compression: SglCompression;
+    rgb565Swap: boolean;
+}
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -122,6 +184,11 @@ export class Bitmap extends EezObject {
     lvglBinaryOutputFormat: number;
     lvglDither: boolean;
 
+    // zZX (SGL) image options
+    colorFormat?: SglColorFormat;
+    compression?: SglCompression;
+    rgb565Swap?: boolean;
+
     constructor() {
         super();
 
@@ -145,7 +212,10 @@ export class Bitmap extends EezObject {
             alwaysBuild: observable,
             style: observable,
             lvglBinaryOutputFormat: observable,
-            lvglDither: observable
+            lvglDither: observable,
+            colorFormat: observable,
+            compression: observable,
+            rgb565Swap: observable
         });
     }
 
@@ -189,7 +259,37 @@ export class Bitmap extends EezObject {
                         ? getLvglBitmapColorFormats(bitmap)
                         : [{ id: 16 }, { id: 32 }],
                 defaultValue: 16,
+                disabled: isDashboardProject,
+                // zZX projects expose the SGL color format instead (see below)
+                hideInPropertyGrid: (bitmap: Bitmap) => isZZXProject(bitmap)
+            },
+            {
+                name: "colorFormat",
+                displayName: "Color format",
+                type: PropertyType.Enum,
+                enumItems: SGL_COLOR_FORMATS,
+                hideInPropertyGrid: (bitmap: Bitmap) => !isZZXProject(bitmap),
                 disabled: isDashboardProject
+            },
+            {
+                name: "compression",
+                displayName: "Compression",
+                type: PropertyType.Enum,
+                enumItems: SGL_COMPRESSIONS,
+                hideInPropertyGrid: (bitmap: Bitmap) => !isZZXProject(bitmap),
+                disabled: isDashboardProject
+            },
+            {
+                name: "rgb565Swap",
+                displayName: "RGB565 swap",
+                type: PropertyType.Boolean,
+                checkboxStyleSwitch: true,
+                hideInPropertyGrid: (bitmap: Bitmap) => !isZZXProject(bitmap),
+                disabled: (bitmap: Bitmap) =>
+                    isDashboardProject(bitmap) ||
+                    !isSglRgb565ColorFormat(
+                        bitmap.colorFormat ?? DEFAULT_SGL_COLOR_FORMAT
+                    )
             },
             {
                 name: "lvglBinaryOutputFormat",
@@ -202,6 +302,8 @@ export class Bitmap extends EezObject {
                     { id: 3, label: "RGB888" }
                 ],
                 defaultValue: 3,
+                // zZX projects use the SGL image options instead
+                hideInPropertyGrid: (bitmap: Bitmap) => isZZXProject(bitmap),
                 disabled: (bitmap: Bitmap) => {
                     if (isNotLVGLProject(bitmap)) {
                         return true;
@@ -221,6 +323,8 @@ export class Bitmap extends EezObject {
                 displayName: (bitmap: Bitmap) => "Dither image",
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true,
+                // zZX projects use the SGL image options instead
+                hideInPropertyGrid: (bitmap: Bitmap) => isZZXProject(bitmap),
                 disabled: (bitmap: Bitmap) => {
                     if (isNotLVGLProject(bitmap)) {
                         return true;
@@ -298,6 +402,18 @@ export class Bitmap extends EezObject {
         newItem: async (parent: IEezObject) => {
             const projectStore = getProjectStore(parent);
 
+            // zZX projects reuse the LVGL bitmap pipeline, but with the SGL
+            // color formats and compression options
+            const isZZX = projectStore.projectTypeTraits.isZZX;
+            const isLVGL =
+                projectStore.projectTypeTraits.isLVGL || isZZX;
+
+            // used to update a field value from the dialog (used to keep the
+            // SGL color format and the compression in sync)
+            let setDialogValue:
+                | ((fieldProperties: any, value: any) => void)
+                | undefined;
+
             const result = await showGenericDialog(projectStore, {
                 dialogDefinition: {
                     title: "New Bitmap",
@@ -332,7 +448,28 @@ export class Bitmap extends EezObject {
                                 ]
                             }
                         },
-                        ...(projectStore.projectTypeTraits.isLVGL
+                        ...(isZZX
+                            ? [
+                                  {
+                                      name: "colorFormat",
+                                      displayName: "Color format",
+                                      type: "enum",
+                                      enumItems: SGL_COLOR_FORMATS
+                                  } as IFieldProperties,
+                                  {
+                                      name: "compression",
+                                      displayName: "Compression",
+                                      type: "enum",
+                                      enumItems: SGL_COMPRESSIONS
+                                  } as IFieldProperties,
+                                  {
+                                      name: "rgb565Swap",
+                                      displayName: "RGB565 swap",
+                                      type: "boolean",
+                                      checkboxStyleSwitch: true
+                                  } as IFieldProperties
+                              ]
+                            : isLVGL
                             ? [
                                   {
                                       name: "bpp",
@@ -355,15 +492,75 @@ export class Bitmap extends EezObject {
                     ]
                 },
                 values: {
-                    bpp: projectStore.projectTypeTraits.isLVGL
-                        ? CF_TRUE_COLOR_ALPHA
-                        : 32
+                    bpp: isLVGL ? CF_TRUE_COLOR_ALPHA : 32,
+                    colorFormat: DEFAULT_SGL_COLOR_FORMAT,
+                    compression: DEFAULT_SGL_COMPRESSION,
+                    rgb565Swap: false
+                },
+                setOnChangeCallback: onChange => {
+                    setDialogValue = onChange;
+                },
+                onValueChange: (name: string, value: any) => {
+                    if (!isZZX || !setDialogValue) {
+                        return;
+                    }
+
+                    if (name == "compression" && value == "QOI") {
+                        // QOI compression is implemented in SGL only for
+                        // RGB565 images
+                        setDialogValue(
+                            { name: "colorFormat" },
+                            SGL_QOI_COLOR_FORMAT
+                        );
+                    } else if (
+                        name == "colorFormat" &&
+                        value != SGL_QOI_COLOR_FORMAT
+                    ) {
+                        // the new color format is not compatible with the
+                        // QOI compression
+                        setDialogValue(
+                            { name: "compression" },
+                            DEFAULT_SGL_COMPRESSION
+                        );
+                    }
                 },
                 modal: true,
                 backdrop: "static"
             });
 
             const bpp: number = result.values.bpp;
+
+            // zZX (SGL) image options
+            let sglOptions: SglImageOptions | undefined;
+
+            if (isZZX) {
+                let colorFormat: SglColorFormat = isSglColorFormat(
+                    result.values.colorFormat
+                )
+                    ? result.values.colorFormat
+                    : DEFAULT_SGL_COLOR_FORMAT;
+
+                let compression: SglCompression = isSglCompression(
+                    result.values.compression
+                )
+                    ? result.values.compression
+                    : DEFAULT_SGL_COMPRESSION;
+
+                // QOI compression is implemented in SGL only for RGB565 images
+                if (compression == "QOI" && colorFormat != SGL_QOI_COLOR_FORMAT) {
+                    colorFormat = SGL_QOI_COLOR_FORMAT;
+                }
+
+                if (!isSglCompressionSupported(colorFormat, compression)) {
+                    compression = DEFAULT_SGL_COMPRESSION;
+                }
+
+                sglOptions = {
+                    colorFormat,
+                    compression,
+                    rgb565Swap: !!result.values.rgb565Swap
+                };
+            }
 
             if (result.values.imageFilePaths.length == 1) {
                 const name: string = result.values.name;
@@ -373,7 +570,8 @@ export class Bitmap extends EezObject {
                     result.values.imageFilePaths[0],
                     undefined,
                     name,
-                    bpp
+                    bpp,
+                    sglOptions
                 );
             } else {
                 projectStore.undoManager.setCombineCommands(true);
@@ -392,7 +590,8 @@ export class Bitmap extends EezObject {
                         filePath,
                         undefined,
                         name,
-                        bpp
+                        bpp,
+                        sglOptions
                     );
                     if (bitmap) {
                         projectStore.addObject(parent, bitmap);
@@ -406,12 +605,69 @@ export class Bitmap extends EezObject {
         },
         icon: "material:image",
         updateObjectValueHook: (bitmap: Bitmap, values: any) => {
+            const isZZX = isZZXProject(bitmap);
+
             if (values.image != undefined && bitmap.image != values.image) {
                 const project = ProjectEditor.getProject(bitmap);
 
-                if (project.projectTypeTraits.isLVGL) {
+                if (project.projectTypeTraits.isLVGL || isZZX) {
                     project._store.updateObject(bitmap, {});
                 }
+            }
+
+            if (!isZZX) {
+                return;
+            }
+
+            // zZX (SGL) image options: keep the color format and the
+            // compression always consistent with each other
+            let colorFormat: SglColorFormat = isSglColorFormat(
+                values.colorFormat ?? bitmap.colorFormat
+            )
+                ? (values.colorFormat ?? bitmap.colorFormat)!
+                : DEFAULT_SGL_COLOR_FORMAT;
+
+            let compression: SglCompression = isSglCompression(
+                values.compression ?? bitmap.compression
+            )
+                ? (values.compression ?? bitmap.compression)!
+                : DEFAULT_SGL_COMPRESSION;
+
+            const colorFormatChanged = values.colorFormat !== undefined;
+            const compressionChanged = values.compression !== undefined;
+
+            if (compressionChanged) {
+                // QOI compression is implemented in SGL only for RGB565 images
+                if (
+                    compression == "QOI" &&
+                    colorFormat != SGL_QOI_COLOR_FORMAT
+                ) {
+                    colorFormat = SGL_QOI_COLOR_FORMAT;
+                    values.colorFormat = colorFormat;
+                }
+            } else if (colorFormatChanged) {
+                // the new color format is not compatible with the current
+                // compression, so drop the compression
+                if (!isSglCompressionSupported(colorFormat, compression)) {
+                    compression = DEFAULT_SGL_COMPRESSION;
+                    values.compression = compression;
+                }
+            }
+
+            // safety net, make sure the combination is always valid
+            if (!isSglCompressionSupported(colorFormat, compression)) {
+                if (compression == "QOI") {
+                    colorFormat = SGL_QOI_COLOR_FORMAT;
+                    values.colorFormat = colorFormat;
+                } else {
+                    compression = DEFAULT_SGL_COMPRESSION;
+                    values.compression = compression;
+                }
+            }
+
+            // keep the internal (LVGL compatible) color format in sync
+            if (values.colorFormat !== undefined) {
+                values.bpp = getLvglColorFormatForSglColorFormat(colorFormat);
             }
         },
 
@@ -660,10 +916,16 @@ export async function createBitmap(
     filePath: string,
     fileType?: string,
     name?: string,
-    bpp?: number
+    bpp?: number,
+    sglOptions?: SglImageOptions
 ) {
+    const isZZX = projectStore.projectTypeTraits.isZZX;
+
     if (bpp == undefined) {
-        bpp = projectStore.projectTypeTraits.isLVGL ? CF_TRUE_COLOR_ALPHA : 32;
+        bpp =
+            projectStore.projectTypeTraits.isLVGL || isZZX
+                ? CF_TRUE_COLOR_ALPHA
+                : 32;
     }
 
     if (!name) {
@@ -699,6 +961,22 @@ export async function createBitmap(
             alwaysBuild: false
         };
 
+        if (isZZX) {
+            const colorFormat =
+                sglOptions?.colorFormat ?? DEFAULT_SGL_COLOR_FORMAT;
+            const compression =
+                sglOptions?.compression ?? DEFAULT_SGL_COMPRESSION;
+
+            bitmapProperties.colorFormat = colorFormat;
+            bitmapProperties.compression = compression;
+            bitmapProperties.rgb565Swap = sglOptions?.rgb565Swap ?? false;
+
+            // keep the internal (LVGL compatible) color format in sync
+            bitmapProperties.bpp = getLvglColorFormatForSglColorFormat(
+                colorFormat
+            );
+        }
+
         const bitmap = createObject<Bitmap>(
             projectStore,
             bitmapProperties,
@@ -717,7 +995,12 @@ export async function createBitmapFromFile(
     file: File,
     filePath: string
 ) {
-    let bpp = projectStore.projectTypeTraits.isLVGL ? CF_TRUE_COLOR_ALPHA : 32;
+    const isZZX = projectStore.projectTypeTraits.isZZX;
+
+    let bpp =
+        projectStore.projectTypeTraits.isLVGL || isZZX
+            ? CF_TRUE_COLOR_ALPHA
+            : 32;
 
     let name = getUniquePropertyValue(
         projectStore.project.bitmaps,
@@ -756,6 +1039,16 @@ export async function createBitmapFromFile(
             bpp,
             alwaysBuild: false
         };
+
+        if (isZZX) {
+            bitmapProperties.colorFormat = DEFAULT_SGL_COLOR_FORMAT;
+            bitmapProperties.compression = DEFAULT_SGL_COMPRESSION;
+            bitmapProperties.rgb565Swap = false;
+
+            bitmapProperties.bpp = getLvglColorFormatForSglColorFormat(
+                DEFAULT_SGL_COLOR_FORMAT
+            );
+        }
 
         const bitmap = createObject<Bitmap>(
             projectStore,
@@ -868,6 +1161,50 @@ const feature: ProjectEditorFeature = {
     typeClass: Bitmap,
     icon: "material:image",
     create: () => [],
+    afterLoadProject: (project: Project) => {
+        // zZX (SGL) projects store the image options (color format,
+        // compression and RGB565 byte swap) in the project file
+        if (!project.projectTypeTraits.isZZX) {
+            return;
+        }
+
+        for (const bitmap of project.bitmaps) {
+            if (!isSglColorFormat(bitmap.colorFormat)) {
+                // migrate the legacy "bpp" value
+                bitmap.colorFormat = getSglColorFormatForLegacyBpp(bitmap.bpp);
+            }
+
+            if (!isSglCompression(bitmap.compression)) {
+                bitmap.compression = DEFAULT_SGL_COMPRESSION;
+            }
+
+            if (bitmap.rgb565Swap == undefined) {
+                bitmap.rgb565Swap = false;
+            }
+
+            // QOI compression is implemented in SGL only for RGB565 images
+            if (
+                bitmap.compression == "QOI" &&
+                bitmap.colorFormat != SGL_QOI_COLOR_FORMAT
+            ) {
+                bitmap.colorFormat = SGL_QOI_COLOR_FORMAT;
+            }
+
+            if (
+                !isSglCompressionSupported(
+                    bitmap.colorFormat,
+                    bitmap.compression
+                )
+            ) {
+                bitmap.compression = DEFAULT_SGL_COMPRESSION;
+            }
+
+            // keep the internal (LVGL compatible) color format in sync
+            bitmap.bpp = getLvglColorFormatForSglColorFormat(
+                bitmap.colorFormat
+            );
+        }
+    },
     check: (projectStore, object: EezObject[], messages: IMessage[]) => {
         if (object.length > 65535) {
             messages.push(

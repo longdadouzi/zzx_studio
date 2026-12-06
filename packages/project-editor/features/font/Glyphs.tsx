@@ -97,6 +97,12 @@ export const Glyphs = observer(
         };
 
         render() {
+            // ZZX projects share the LVGL font model: glyphs are produced by
+            // the LVGL font converter, so they can't be edited manually here.
+            const isLVGL =
+                this.context.projectTypeTraits.isLVGL ||
+                this.context.projectTypeTraits.isZZX;
+
             const glyphs: JSX.Element[] = this.props.glyphs
                 .slice()
                 .sort((a, b) => a.encoding - b.encoding)
@@ -115,7 +121,7 @@ export const Glyphs = observer(
 
             let addGlyphButton: JSX.Element | undefined;
             if (
-                !this.context.projectTypeTraits.isLVGL &&
+                !isLVGL &&
                 !this.props.dialog &&
                 this.props.onAddGlyph
             ) {
@@ -131,7 +137,7 @@ export const Glyphs = observer(
 
             let deleteGlyphButton: JSX.Element | undefined;
             if (
-                !this.context.projectTypeTraits.isLVGL &&
+                !isLVGL &&
                 !this.props.dialog &&
                 this.props.onDeleteGlyph
             ) {
@@ -168,7 +174,7 @@ export const Glyphs = observer(
 
             let createShadowButton: JSX.Element | undefined;
             if (
-                !this.context.projectTypeTraits.isLVGL &&
+                !isLVGL &&
                 !this.props.dialog &&
                 this.props.onCreateShadow
             ) {

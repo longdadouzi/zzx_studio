@@ -102,7 +102,10 @@ export const FontEditor = observer(
         }
 
         onBrowseGlyph = (glyph: Glyph) => {
-            if (this.context.projectTypeTraits.isLVGL) {
+            if (
+                this.context.projectTypeTraits.isLVGL ||
+                this.context.projectTypeTraits.isZZX
+            ) {
                 return;
             }
 
@@ -586,7 +589,8 @@ export const FontEditor = observer(
                         onDoubleClickGlyph={this.onBrowseGlyph}
                         onAddGlyph={this.onAddGlyph}
                         onEditGlyphs={
-                            this.context.projectTypeTraits.isLVGL
+                            this.context.projectTypeTraits.isLVGL ||
+                            this.context.projectTypeTraits.isZZX
                                 ? () => onEditGlyphs(this.font)
                                 : undefined
                         }
@@ -718,7 +722,10 @@ const GlyphEditor = observer(
         }
 
         onMouseDown = (event: any) => {
-            if (this.context.projectTypeTraits.isLVGL) {
+            if (
+                this.context.projectTypeTraits.isLVGL ||
+                this.context.projectTypeTraits.isZZX
+            ) {
                 return;
             }
             if (event.nativeEvent.which === 1) {
@@ -733,7 +740,10 @@ const GlyphEditor = observer(
         };
 
         onMouseMove = (event: any) => {
-            if (this.context.projectTypeTraits.isLVGL) {
+            if (
+                this.context.projectTypeTraits.isLVGL ||
+                this.context.projectTypeTraits.isZZX
+            ) {
                 return;
             }
             this.selectPixel(event);
@@ -753,7 +763,10 @@ const GlyphEditor = observer(
         };
 
         onMouseUp = (event: any) => {
-            if (this.context.projectTypeTraits.isLVGL) {
+            if (
+                this.context.projectTypeTraits.isLVGL ||
+                this.context.projectTypeTraits.isZZX
+            ) {
                 return;
             }
             if (event.nativeEvent.which === 1) {

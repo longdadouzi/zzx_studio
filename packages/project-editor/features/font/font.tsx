@@ -50,7 +50,8 @@ import {
     isEezGuiLiteProject,
     isLVGLProject,
     isNotV1Project,
-    isV1Project
+    isV1Project,
+    isZZXProject
 } from "project-editor/project/project-type-traits";
 
 import type { Project } from "project-editor/project/project";
@@ -82,6 +83,12 @@ import { settingsController } from "home/settings";
 import { ProjectContext } from "project-editor/project/context";
 
 ////////////////////////////////////////////////////////////////////////////////
+
+// SGL (zZX) fonts are rendered with 1, 2 or 4 bits per pixel, while the
+// LVGL fonts can use up to 8 bits per pixel
+export function getFontBppEnumItems(object: IEezObject) {
+    return isZZXProject(object) ? [1, 2, 4] : [1, 2, 4, 8];
+}
 
 export class GlyphSource extends EezObject {
     filePath?: string;
@@ -467,6 +474,9 @@ export class Glyph extends EezObject {
         // draw pixels
         if (this.glyphBitmap) {
             const project = ProjectEditor.getProject(this);
+            const isLVGL =
+                project.projectTypeTraits.isLVGL ||
+                project.projectTypeTraits.isZZX;
 
             ctx.fillStyle = settingsController.isDarkTheme ? "white" : "black";
             for (let y = 0; y < height; y++) {
@@ -475,10 +485,10 @@ export class Glyph extends EezObject {
                         this.glyphBitmap,
                         x,
                         y,
-                        project.projectTypeTraits.isLVGL ? 8 : font.bpp
+                        isLVGL ? 8 : font.bpp
                     );
 
-                    if (font.bpp === 8 || project.projectTypeTraits.isLVGL) {
+                    if (font.bpp === 8 || isLVGL) {
                         ctx.globalAlpha = pixelValue / 255;
                     } else if (font.bpp === 4) {
                         ctx.globalAlpha = pixelValue / 15;
@@ -1271,7 +1281,7 @@ const ChangeBitsPerPixel = observer(
                             name: "bpp",
                             displayName: "Bits per pixel",
                             type: "enum",
-                            enumItems: [1, 2, 4, 8]
+                            enumItems: getFontBppEnumItems(font)
                         }
                     ]
                 },
@@ -1576,7 +1586,8 @@ export class Font extends EezObject {
                 name: "bpp",
                 displayName: "Bits per pixel",
                 type: PropertyType.Enum,
-                enumItems: [{ id: 1 }, { id: 2 }, { id: 4 }, { id: 8 }],
+                enumItems: (font: Font) =>
+                    getFontBppEnumItems(font).map(id => ({ id })),
                 defaultValue: 1,
                 readOnlyInPropertyGrid: true,
                 enumDisallowUndefined: true,
@@ -1896,10 +1907,20 @@ export class Font extends EezObject {
 
             const projectStore = getProjectStore(parent);
 
-            let values = projectStore.projectTypeTraits.isLVGL
+            // ZZX projects reuse the LVGL font pipeline entirely: the same
+            // "New Font" dialog, the same font object layout (lvglRanges /
+            // lvglSymbols) and the same LVGL font converter at build time.
+            const isLVGL =
+                projectStore.projectTypeTraits.isLVGL ||
+                projectStore.projectTypeTraits.isZZX;
+
+            let values = isLVGL
                 ? {
                       size: 14,
-                      bpp: getLvglDefaultFontBpp(parent),
+                      // SGL fonts are rendered with max. 4 bits per pixel
+                      bpp: projectStore.projectTypeTraits.isZZX
+                          ? 4
+                          : getLvglDefaultFontBpp(parent),
                       ranges: "32-127",
                       symbols: "",
                       useFreeType: false,
@@ -1924,7 +1945,7 @@ export class Font extends EezObject {
                     let lvglRanges;
                     let lvglSymbols;
 
-                    if (projectStore.projectTypeTraits.isLVGL) {
+                    if (isLVGL) {
                         result = await showGenericDialog(projectStore, {
                             dialogDefinition: {
                                 title: "New Font",
@@ -1964,7 +1985,7 @@ export class Font extends EezObject {
                                         name: "bpp",
                                         displayName: "Bits per pixel",
                                         type: "enum",
-                                        enumItems: [1, 2, 4, 8],
+                                        enumItems: getFontBppEnumItems(parent),
                                         visible: values =>
                                             values.useFreeType === false
                                     },
@@ -2133,7 +2154,7 @@ export class Font extends EezObject {
                                         name: "bpp",
                                         displayName: "Bits per pixel",
                                         type: "enum",
-                                        enumItems: [1, 2, 4, 8],
+                                        enumItems: getFontBppEnumItems(parent),
                                         visible: () =>
                                             isV1Project(parent) ||
                                             isEezGuiLiteProject(parent)
@@ -2186,10 +2207,7 @@ export class Font extends EezObject {
 
                     try {
                         let font;
-                        if (
-                            projectStore.projectTypeTraits.isLVGL &&
-                            result.values.useFreeType
-                        ) {
+                        if (isLVGL && result.values.useFreeType) {
                             let relativeFilePath = getProjectStore(
                                 parent
                             ).getFilePathRelativeToProjectPath(
@@ -2232,7 +2250,7 @@ export class Font extends EezObject {
                                 size: result.values.size,
                                 threshold: result.values.threshold,
                                 createGlyphs: result.values.createGlyphs,
-                                encodings: projectStore.projectTypeTraits.isLVGL
+                                encodings: isLVGL
                                     ? result.values.encodings
                                     : result.values.createGlyphs
                                       ? result.values.encodings
@@ -2255,13 +2273,10 @@ export class Font extends EezObject {
                                 lvglInclude:
                                     projectStore.project.settings.build
                                         .lvglInclude,
-                                getAllGlyphs: projectStore.projectTypeTraits
-                                    .isLVGL
-                                    ? true
-                                    : undefined
+                                getAllGlyphs: isLVGL ? true : undefined
                             });
 
-                            if (projectStore.projectTypeTraits.isLVGL) {
+                            if (isLVGL) {
                                 (fontProperties as Font).lvglRanges =
                                     lvglRanges;
                                 (fontProperties as Font).lvglSymbols =
