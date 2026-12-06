@@ -625,11 +625,14 @@ export class Variable extends EezObject {
                         },
                         {
                             name: "stringLength",
-                            displayName: "String length",
+                            displayName: project.projectTypeTraits.isZZX
+                                ? _("zzx.variable.stringLength", "String length (bytes)")
+                                : "String length",
                             type: "number",
                             validators: [validators.required],
                             visible: (values: any) =>
-                                project.projectTypeTraits.isEezFlowLite &&
+                                (project.projectTypeTraits.isEezFlowLite ||
+                                    project.projectTypeTraits.isZZX) &&
                                 values.type == "string" &&
                                 !values.native
                         },
@@ -658,7 +661,7 @@ export class Variable extends EezObject {
                         }
                     ]
                 },
-                values: {},
+                values: { stringLength: 32 },
                 dialogContext: ProjectEditor.getProject(parent),
                 modal: true,
                 backdrop: "static"

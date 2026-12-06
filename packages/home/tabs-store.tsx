@@ -495,8 +495,13 @@ export class ProjectEditorTab implements IHomeTab {
             }
         } catch (err) {
             console.log(err);
+            const detail =
+                err instanceof Error
+                    ? `${err.message}\n${err.stack ?? ""}`
+                    : String(err);
             runInAction(() => {
-                this.error = "Failed to load file!";
+                // 真实原因直接显示在界面上，只有一句通用文案没法定位
+                this.error = `Failed to load file!\n${detail}`;
             });
         }
     }
@@ -879,7 +884,18 @@ export class ProjectEditorTab implements IHomeTab {
                     }}
                 >
                     {this.error ? (
-                        <div className="error">{this.error}</div>
+                        <div
+                            className="error"
+                            style={{
+                                whiteSpace: "pre-wrap",
+                                maxWidth: 900,
+                                maxHeight: 500,
+                                overflow: "auto",
+                                textAlign: "left"
+                            }}
+                        >
+                            {this.error}
+                        </div>
                     ) : (
                         <Loader size={60} />
                     )}

@@ -40,6 +40,8 @@ export const VariablesTab = observer(
             return undefined;
         }
         render() {
+            const isZZX = this.context.projectTypeTraits.isZZX;
+
             const items: SubNavigationItem[] = [
                 {
                     name: _("ui.global"),
@@ -78,37 +80,46 @@ export const VariablesTab = observer(
                     });
                 }
 
+                // ZZX 运行时只有 integer / boolean / string，没有结构体
+                if (!isZZX) {
+                    items.push({
+                        name: _("ui.structs"),
+                        component: (
+                            <ListNavigation
+                                id="structs"
+                                navigationObject={
+                                    this.context.project.variables.structures
+                                }
+                                selectedObject={
+                                    this.context.navigationStore
+                                        .selectedStructureObject
+                                }
+                            />
+                        ),
+                        numItems:
+                            this.context.project.variables.structures.length
+                    });
+                }
+            }
+
+            // ZZX 没有枚举类型
+            if (!isZZX) {
                 items.push({
-                    name: _("ui.structs"),
+                    name: _("ui.enums"),
                     component: (
                         <ListNavigation
-                            id="structs"
+                            id="enums"
                             navigationObject={
-                                this.context.project.variables.structures
+                                this.context.project.variables.enums
                             }
                             selectedObject={
-                                this.context.navigationStore
-                                    .selectedStructureObject
+                                this.context.navigationStore.selectedEnumObject
                             }
                         />
                     ),
-                    numItems: this.context.project.variables.structures.length
+                    numItems: this.context.project.variables.enums.length
                 });
             }
-
-            items.push({
-                name: _("ui.enums"),
-                component: (
-                    <ListNavigation
-                        id="enums"
-                        navigationObject={this.context.project.variables.enums}
-                        selectedObject={
-                            this.context.navigationStore.selectedEnumObject
-                        }
-                    />
-                ),
-                numItems: this.context.project.variables.enums.length
-            });
 
             return (
                 <SubNavigation

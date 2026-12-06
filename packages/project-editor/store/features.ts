@@ -29,6 +29,7 @@ import diffFeature from "project-editor/features/changes";
 import jsonStylesFeature from "project-editor/lvgl/style";
 import zzxStylesFeature from "project-editor/zzx/style";
 import lvglGroupsFeature from "project-editor/lvgl/groups";
+import zzxCommandsFeature from "project-editor/features/zzx-commands/zzx-commands";
 
 export type BuildResult = { [key: string]: string };
 
@@ -81,7 +82,8 @@ let features: ProjectEditorFeature[] = [
     microPythonFeature,
     diffFeature,
     readmeFeature,
-    lvglGroupsFeature
+    lvglGroupsFeature,
+    zzxCommandsFeature
 ];
 
 export function getProjectFeatures() {

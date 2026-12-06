@@ -49,6 +49,7 @@ import type { InstrumentCommands } from "project-editor/features/instrument-comm
 import type { Shortcuts } from "project-editor/features/shortcuts/project-shortcuts";
 import type { ExtensionDefinition } from "project-editor/features/extension-definitions/extension-definitions";
 import type { MicroPython } from "project-editor/features/micropython/micropython";
+import type { ZzxCommands } from "project-editor/features/zzx-commands/zzx-commands";
 
 import { visitObjects } from "project-editor/core/search";
 import {
@@ -61,11 +62,18 @@ import type { Style } from "project-editor/features/style/style";
 import type { Font } from "project-editor/features/font/font";
 import type { Bitmap } from "project-editor/features/bitmap/bitmap";
 import { ProjectEditor } from "project-editor/project-editor-interface";
-import { ZZX_MODELS } from "project-editor/zzx/model-catalog";
+import {
+    ZZX_MODELS,
+    zzxModelById
+} from "project-editor/zzx/model-catalog";
 import {
     ZZX_BAUD_OPTIONS,
     ZZX_PROTOCOL_IDS,
-    zzxProtocolLabel
+    ZZX_CHECKSUM_IDS,
+    zzxProtocolLabel,
+    zzxChecksumLabel,
+    zzxFrameDefaults,
+    checkZzxFrameHeader
 } from "project-editor/zzx/device-config";
 import { Texts } from "project-editor/features/texts";
 import { Readme } from "project-editor/features/readme";
@@ -792,6 +800,10 @@ export class General extends EezObject {
     zzxBaudRate: string;
     zzxBacklight: number;
     zzxProtocol: string;
+    zzxFrameHeaderEnabled: boolean;
+    zzxFrameHeader: string;
+    zzxChecksum: string;
+    zzxChecksumExpr: string;
     commandsDocFolder?: string;
     masterProject: string;
     extensions: ExtensionDirective[];
@@ -831,6 +843,24 @@ export class General extends EezObject {
 
     static classInfo: ClassInfo = {
         label: () => "General",
+        updateObjectValueHook(object: General, values: any) {
+            // 分辨率跟型号走：改型号时把 displayWidth / displayHeight 一起改掉
+            if (values.zzxModel !== undefined) {
+                const model = zzxModelById(values.zzxModel);
+                if (model) {
+                    values.displayWidth = model.width;
+                    values.displayHeight = model.height;
+                }
+            }
+
+            // 换档位时帧头 / 校验回到该档位的默认值，之后用户再改就是覆盖
+            if (values.zzxProtocol !== undefined) {
+                const defaults = zzxFrameDefaults(values.zzxProtocol);
+                values.zzxFrameHeaderEnabled = defaults.headerEnabled;
+                values.zzxFrameHeader = defaults.header;
+                values.zzxChecksum = defaults.checksum;
+            }
+        },
         properties: [
             {
                 name: "projectType",
@@ -928,7 +958,7 @@ export class General extends EezObject {
                         id: model.id,
                         label: `${model.name}  ${model.width} x ${model.height}`
                     })),
-                enumDisallowUndefined: true,
+                // 不选型号 = 调试工程，分辨率可手改，所以这里允许空
                 disabled: (general: General) =>
                     general.projectType != ProjectType.ZZX
             },
@@ -962,6 +992,54 @@ export class General extends EezObject {
                 enumDisallowUndefined: true,
                 disabled: (general: General) =>
                     general.projectType != ProjectType.ZZX
+            },
+            {
+                name: "zzxFrameHeaderEnabled",
+                displayName: _("settings.zzxFrameHeaderEnabled", "Frame header"),
+                type: PropertyType.Boolean,
+                checkboxStyleSwitch: true,
+                disabled: (general: General) =>
+                    general.projectType != ProjectType.ZZX ||
+                    general.zzxProtocol == "M0"
+            },
+            {
+                name: "zzxFrameHeader",
+                displayName: _("settings.zzxFrameHeader", "Frame header bytes"),
+                type: PropertyType.String,
+                formText: _(
+                    "settings.zzxFrameHeader.formText",
+                    "Hex bytes separated by space, max. 2 bytes, for example: 5A A5"
+                ),
+                disabled: (general: General) =>
+                    general.projectType != ProjectType.ZZX ||
+                    general.zzxProtocol == "M0" ||
+                    !general.zzxFrameHeaderEnabled
+            },
+            {
+                name: "zzxChecksum",
+                displayName: _("settings.zzxChecksum", "Checksum"),
+                type: PropertyType.Enum,
+                enumItems: ZZX_CHECKSUM_IDS.map(id => ({
+                    id: id,
+                    label: zzxChecksumLabel(id)
+                })),
+                enumDisallowUndefined: true,
+                disabled: (general: General) =>
+                    general.projectType != ProjectType.ZZX ||
+                    general.zzxProtocol == "M0"
+            },
+            {
+                name: "zzxChecksumExpr",
+                displayName: _("settings.zzxChecksumExpr", "Checksum expression"),
+                type: PropertyType.String,
+                formText: _(
+                    "settings.zzxChecksumExpr.formText",
+                    "Byte access b[i], sum(b[a..b]) and xor(b[a..b]) with operators, for example: xor(b[0..3]) + b[4]"
+                ),
+                disabled: (general: General) =>
+                    general.projectType != ProjectType.ZZX ||
+                    general.zzxProtocol == "M0" ||
+                    general.zzxChecksum != "custom"
             },
             {
                 name: "commandsDocFolder",
@@ -1029,6 +1107,9 @@ export class General extends EezObject {
                 displayName: _("settings.displayWidth", "Display width"),
                 type: PropertyType.Number,
                 disabled: (general: General) =>
+                    // 选了型号的工程分辨率跟型号走；调试工程（没选型号）可以手改
+                    (general.projectType === ProjectType.ZZX &&
+                        !!general.zzxModel) ||
                     !ProjectEditor.getProject(general).projectTypeTraits
                         .hasDisplaySizeProperty
             },
@@ -1037,6 +1118,9 @@ export class General extends EezObject {
                 displayName: _("settings.displayHeight", "Display height"),
                 type: PropertyType.Number,
                 disabled: (general: General) =>
+                    // 选了型号的工程分辨率跟型号走；调试工程（没选型号）可以手改
+                    (general.projectType === ProjectType.ZZX &&
+                        !!general.zzxModel) ||
                     !ProjectEditor.getProject(general).projectTypeTraits
                         .hasDisplaySizeProperty
             },
@@ -1234,6 +1318,31 @@ export class General extends EezObject {
             }
         ],
         check: (general: General, messages: IMessage[]) => {
+            if (general.projectType == ProjectType.ZZX) {
+                if (general.zzxFrameHeaderEnabled) {
+                    const error = checkZzxFrameHeader(general.zzxFrameHeader || "");
+                    if (error) {
+                        messages.push(
+                            new Message(
+                                MessageType.ERROR,
+                                error,
+                                getChildOfObject(general, "zzxFrameHeader")
+                            )
+                        );
+                    }
+                }
+
+                if (general.zzxChecksum == "custom" && !general.zzxChecksumExpr) {
+                    messages.push(
+                        new Message(
+                            MessageType.ERROR,
+                            "Checksum expression is not set",
+                            getChildOfObject(general, "zzxChecksumExpr")
+                        )
+                    );
+                }
+            }
+
             if (general.masterProject) {
                 const projectStore = getProjectStore(general);
                 if (
@@ -1390,9 +1499,7 @@ export class General extends EezObject {
             }
 
             if (jsObject.projectType == ProjectType.ZZX) {
-                if (!jsObject.zzxModel) {
-                    jsObject.zzxModel = ZZX_MODELS[0].id;
-                }
+                // zzxModel 不补默认值：没选型号的是调试工程，分辨率要能手动改
                 if (!jsObject.zzxBaudRate) {
                     jsObject.zzxBaudRate = "115200";
                 }
@@ -1402,12 +1509,34 @@ export class General extends EezObject {
                 if (!jsObject.zzxProtocol) {
                     jsObject.zzxProtocol = "Z2";
                 }
+
+                // 老工程没有帧头 / 校验字段，按档位默认值补齐
+                const frameDefaults = zzxFrameDefaults(jsObject.zzxProtocol);
+                if (jsObject.zzxFrameHeaderEnabled == undefined) {
+                    jsObject.zzxFrameHeaderEnabled = frameDefaults.headerEnabled;
+                }
+                if (jsObject.zzxFrameHeader == undefined) {
+                    jsObject.zzxFrameHeader = frameDefaults.header;
+                }
+                if (!jsObject.zzxChecksum) {
+                    jsObject.zzxChecksum = frameDefaults.checksum;
+                }
             }
         }
     };
 
     override makeEditable() {
         super.makeEditable();
+
+        // makeEditable 早于 beforeLoadHook，字段还不存在，先建位再 makeObservable
+        (this as any).zzxModel = undefined;
+        (this as any).zzxBaudRate = undefined;
+        (this as any).zzxBacklight = undefined;
+        (this as any).zzxProtocol = undefined;
+        (this as any).zzxFrameHeaderEnabled = undefined;
+        (this as any).zzxFrameHeader = undefined;
+        (this as any).zzxChecksum = undefined;
+        (this as any).zzxChecksumExpr = undefined;
 
         makeObservable(this, {
             projectVersion: observable,
@@ -1417,6 +1546,10 @@ export class General extends EezObject {
             zzxBaudRate: observable,
             zzxBacklight: observable,
             zzxProtocol: observable,
+            zzxFrameHeaderEnabled: observable,
+            zzxFrameHeader: observable,
+            zzxChecksum: observable,
+            zzxChecksumExpr: observable,
             commandsDocFolder: observable,
             masterProject: observable,
             extensions: observable,
@@ -1529,6 +1662,11 @@ function getProjectClassInfo() {
             label: () => "Project",
             properties: projectProperties,
             beforeLoadHook: (project: Project, projectJs: any) => {
+                // 老工程没有自定义指令集合，补一个空的
+                if (projectJs.zzxCommands == undefined) {
+                    projectJs.zzxCommands = { commands: [] };
+                }
+
                 if (
                     projectJs.settings.general.projectType == ProjectType.LVGL
                 ) {
@@ -1866,6 +2004,7 @@ export class Project extends EezObject {
     micropython: MicroPython;
     extensionDefinitions: ExtensionDefinition[];
     changes: Changes;
+    zzxCommands: ZzxCommands;
 
     colors: Color[];
     themes: Theme[];
@@ -1916,6 +2055,7 @@ export class Project extends EezObject {
             micropython: observable,
             extensionDefinitions: observable,
             changes: observable,
+            zzxCommands: observable,
             colors: observable,
             themes: observable,
 
@@ -2308,6 +2448,16 @@ export class Project extends EezObject {
             LayoutModels.COMPONENTS_PALETTE_TAB,
             LayoutModels.PROPERTIES_TAB_ID,
             settingsController.showComponentsPaletteInProjectEditor
+        );
+
+        // ZZX：自定义指令放在右侧标签条最后（断点下面）
+        // 条件只看工程类型：zzxCommands 在工程加载完才有值，早期判断会把 tab 删掉
+        enableTabOnBorder(
+            this._store.layoutModels.rootEditor,
+            LayoutModels.ZZX_COMMANDS_TAB_ID,
+            LayoutModels.ZZX_COMMANDS_TAB,
+            FlexLayout.DockLocation.RIGHT,
+            projectType == ProjectType.ZZX
         );
     }
 

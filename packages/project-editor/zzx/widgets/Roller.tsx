@@ -7,6 +7,7 @@ import { PropertyType, makeDerivedClassInfo } from "project-editor/core/object";
 import { ProjectType } from "project-editor/project/project";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 
 import { lvglStates, lvglStates_V9_5_0, ROLLER_MODES } from "project-editor/zzx/lvgl-constants";
 
@@ -69,6 +70,7 @@ export class ZzxRollerWidget extends ZzxWidget {
         componentPaletteLabel: _("lvgl.widget.roller"),
 
         properties: [
+            makeZzxTextLangsProperty("options"),
             ...makeLvglExpressionProperty(
                 "options",
                 "array:string",

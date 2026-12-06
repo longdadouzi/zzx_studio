@@ -9,6 +9,7 @@ import { ProjectType } from "project-editor/project/project";
 import { ZzxWidget } from "./internal";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -21,6 +22,7 @@ export class ZzxWindowWidget extends ZzxWidget {
         componentPaletteLabel: _("zzx.widget.window", "Window"),
 
         properties: [
+            makeZzxTextLangsProperty("titleText"),
             {
                 name: "titleText",
                 type: PropertyType.String,

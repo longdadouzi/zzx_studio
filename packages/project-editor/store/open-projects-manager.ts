@@ -261,8 +261,16 @@ export class OpenProjectsManager {
             project._store = this.projectStore;
 
             // 老工程没有地址字段 —— 打开时补一遍（只读工程不动）
+            // 补地址失败不能连累整个工程打不开，缺的下次打开再补
             if (!project._isReadOnly) {
-                runInAction(() => zzxBackfillAddresses(project));
+                try {
+                    runInAction(() => zzxBackfillAddresses(project));
+                } catch (err) {
+                    console.error("zzxBackfillAddresses failed", err);
+                    notification.error(
+                        `Failed to backfill ZZX addresses: ${err}`
+                    );
+                }
             }
         }
 

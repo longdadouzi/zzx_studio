@@ -8,6 +8,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -21,6 +22,12 @@ export class ZzxStatusBarWidget extends ZzxWidget {
         componentPaletteLabel: _("zzx.widget.statusBar", "Status Bar"),
 
         properties: [
+            makeZzxTextLangsProperty("leftText1"),
+            makeZzxTextLangsProperty("leftText2"),
+            makeZzxTextLangsProperty("leftText3"),
+            makeZzxTextLangsProperty("rightText1"),
+            makeZzxTextLangsProperty("rightText2"),
+            makeZzxTextLangsProperty("rightText3"),
             {
                 name: "leftText1",
                 type: PropertyType.String,

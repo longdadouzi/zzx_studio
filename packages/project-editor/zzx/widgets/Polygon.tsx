@@ -12,6 +12,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 import { filterFloat } from "eez-studio-shared/validation-filters";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 import type { IResizeHandler } from "project-editor/flow/flow-interfaces";
@@ -130,6 +131,7 @@ export class ZzxPolygonWidget extends ZzxWidget {
         componentPaletteLabel: _("zzx.widget.polygon", "Polygon"),
 
         properties: [
+            makeZzxTextLangsProperty("text"),
             {
                 name: "points",
                 type: PropertyType.String,

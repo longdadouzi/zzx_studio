@@ -14,7 +14,6 @@ import { ValueType } from "project-editor/features/variable/value-type";
 import { COMPONENT_TYPE_SET_VALUE_ACTION } from "project-editor/flow/components/component-types";
 import type { IFlowContext } from "project-editor/flow/flow-interfaces";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
-import { ProjectType } from "project-editor/project/project";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import { propertyNotSetMessage } from "project-editor/store";
 import { getZzxWidgetTargets } from "project-editor/zzx/widget-common";
@@ -100,8 +99,8 @@ export class SetValueActionComponent extends ActionComponent {
         flowComponentId: COMPONENT_TYPE_SET_VALUE_ACTION,
         componentPaletteGroupName: "!2ZZX",
         componentPaletteLabel: _("zzx.setValue", "Set Value"),
-        enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType === ProjectType.ZZX,
+        /* ZZX 动作图只有时序没有值流：写变量用 SetVariable，写控件用 ZzxAction —— 不进面板 */
+        enabledInComponentPalette: () => false,
 
         properties: [
             {

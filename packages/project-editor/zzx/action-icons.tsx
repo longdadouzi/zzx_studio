@@ -147,3 +147,23 @@ export const ZZX_ICON_MODEL = (
         <path d="M12 17v4" />
     </svg>
 );
+
+/** 发送数据：向右的箭头出框 */
+export const ZZX_ICON_SEND_DATA = (
+    <svg {...base}>
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M4 5v14" />
+        <path d="M8 12h12" />
+        <path d="M16 8l4 4-4 4" />
+    </svg>
+);
+
+/** 接收数据处理：向左的箭头入框 */
+export const ZZX_ICON_RECV_DATA = (
+    <svg {...base}>
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M20 5v14" />
+        <path d="M16 12H4" />
+        <path d="M8 8l-4 4 4 4" />
+    </svg>
+);

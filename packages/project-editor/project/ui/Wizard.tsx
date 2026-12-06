@@ -705,6 +705,18 @@ export class WizardModel {
                     )
                 }
             },
+            // 调试用：不绑型号，直接用 ZZX 模板，分辨率保持模板里的 800 x 480
+            {
+                id: ProjectType.ZZX,
+                projectType: PROJECT_TYPE_NAMES[ProjectType.ZZX],
+                image: LVGL_PROJECT_ICON(128),
+                projectName: "zZX-超值型",
+                description:
+                    "Start your new zZX-超值型 project development here.",
+                projectFileUrl: getTemplatePathOrUrl(
+                    "templates/v0.23.0/ZZX-1.0.eez-project"
+                )
+            },
             // ZZX 型号：每个型号一张卡，分辨率写在卡片上
             ...this.zzxModelProjectTypes()
         ]

@@ -12,6 +12,7 @@ import {
 import { ProjectType } from "project-editor/project/project";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 
 import { ZzxTabviewWidget, ZzxWidget } from "./internal";
 import {
@@ -41,6 +42,7 @@ export class ZzxTabWidget extends ZzxWidget {
         componentPaletteLabel: _("lvgl.widget.tab"),
 
         properties: [
+            makeZzxTextLangsProperty("tabName"),
             ...makeLvglExpressionProperty(
                 "tabName",
                 "string",

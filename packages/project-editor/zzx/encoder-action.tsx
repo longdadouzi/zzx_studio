@@ -16,6 +16,8 @@ import { ProjectEditor } from "project-editor/project-editor-interface";
 import { ProjectType } from "project-editor/project/project";
 import { _ } from "eez-studio-shared/i18n";
 import { ZZX_ICON_ENCODER } from "project-editor/zzx/action-icons";
+import { currentFlowHasSource } from "project-editor/zzx/source-limit";
+import type { ProjectStore } from "project-editor/store";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -25,8 +27,12 @@ export class EncoderActionComponent extends ActionComponent {
         flowComponentId: COMPONENT_TYPE_ENCODER_ACTION,
         componentPaletteGroupName: "!2ZZX",
         componentPaletteLabel: _("zzx.encoder", "Encoder"),
-        enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType === ProjectType.ZZX,
+        enabledInComponentPalette: (
+            projectType: ProjectType,
+            projectStore?: ProjectStore
+        ) =>
+            projectType === ProjectType.ZZX &&
+            !currentFlowHasSource(projectStore, EncoderActionComponent),
 
         properties: [],
 

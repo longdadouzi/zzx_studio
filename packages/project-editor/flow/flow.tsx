@@ -50,6 +50,7 @@ import {
     UserProperty
 } from "project-editor/flow/user-property";
 import { ComponentGroup } from "project-editor/flow/component-group";
+import { dropLegacyDataActionPorts } from "project-editor/zzx/data-action-ports";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -139,6 +140,8 @@ export abstract class Flow extends EezObject {
             }
 
             if (jsObject.connectionLines) {
+                dropLegacyDataActionPorts(jsObject);
+
                 for (let i = 1; i < jsObject.connectionLines.length; i++) {
                     for (let j = 0; j < i; j++) {
                         const a = jsObject.connectionLines[i];

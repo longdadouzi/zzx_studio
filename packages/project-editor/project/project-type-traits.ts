@@ -423,11 +423,6 @@ export function createProjectTypeTraits(project: Project) {
     if (projectType === ProjectType.EEZ_GUI_LITE)
         return new EezGuiLiteProjectTypeTraits(project);
     if (projectType === ProjectType.ZZX) {
-        console.log("[ZZX] createProjectTypeTraits → ZZXProjectTypeTraits", {
-            projectType,
-            zzxVersion: project.settings.general.zzxVersion,
-            lvglVersion: project.settings.general.lvglVersion
-        });
         return new ZZXProjectTypeTraits(project);
     }
 

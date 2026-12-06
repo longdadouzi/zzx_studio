@@ -7,6 +7,7 @@ import { makeDerivedClassInfo, PropertyType } from "project-editor/core/object";
 import { ProjectType } from "project-editor/project/project";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 
 import {
     LV_DIR_TOP,
@@ -51,6 +52,7 @@ export class ZzxDropdownWidget extends ZzxWidget {
         componentPaletteLabel: _("lvgl.widget.dropdown"),
 
         properties: [
+            makeZzxTextLangsProperty("options"),
             ...makeLvglExpressionProperty(
                 "options",
                 "array:string",

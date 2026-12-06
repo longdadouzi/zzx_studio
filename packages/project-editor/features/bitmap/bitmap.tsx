@@ -1219,6 +1219,7 @@ const feature: ProjectEditorFeature = {
         if (
             !projectStore.projectTypeTraits.isDashboard &&
             !projectStore.projectTypeTraits.isLVGL &&
+            !projectStore.projectTypeTraits.isZZX &&
             !findStyle(projectStore.project, "default")
         ) {
             messages.push(

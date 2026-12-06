@@ -533,6 +533,9 @@ export function getValueLabel(
 
 export const GLOBAL_VARIABLE_BASIC_TYPE_NAMES = ["integer", "string"];
 
+/* ZZX 运行时只认这三种；其余类型打包端会降成整数，语义直接丢 */
+export const ZZX_VARIABLE_TYPE_NAMES = ["integer", "boolean", "string"];
+
 export const VariableTypeSelect = observer(
     class VariableTypeSelect extends React.Component<{
         value: string;
@@ -647,17 +650,21 @@ export const VariableTypeSelect = observer(
 
             const { value, onChange, project } = this.props;
 
+            const isZzx = this.props.project.projectTypeTraits.isZZX;
+
             const basicTypeNames =
                 this.props.basicTypeNames ??
-                (this.props.project.projectTypeTraits.isLVGL
-                    ? this.props.project.projectTypeTraits.hasFlowSupport
+                (isZzx
+                    ? ZZX_VARIABLE_TYPE_NAMES
+                    : this.props.project.projectTypeTraits.isLVGL
+                      ? this.props.project.projectTypeTraits.hasFlowSupport
                         ? LVGL_FLOW_BASIC_TYPE_NAMES
                         : LVGL_BASIC_TYPE_NAMES
-                    : this.props.project.projectTypeTraits.isDashboard
-                      ? BASIC_TYPE_NAMES
-                      : FIRMWARE_BASIC_TYPE_NAMES);
+                      : this.props.project.projectTypeTraits.isDashboard
+                        ? BASIC_TYPE_NAMES
+                        : FIRMWARE_BASIC_TYPE_NAMES);
 
-            const showExtendedTypes = !this.props.basicTypesOnly;
+            const showExtendedTypes = !this.props.basicTypesOnly && !isZzx;
 
             const basicTypes = basicTypeNames.map(basicTypeName => {
                 return (

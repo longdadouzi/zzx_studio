@@ -40,6 +40,7 @@ import { BitmapsTab } from "project-editor/features/bitmap/BitmapsNavigation";
 import { TextsTab } from "project-editor/features/texts/navigation";
 import { ScpiTab } from "project-editor/features/scpi/ScpiNavigation";
 import { InstrumentCommandsList } from "project-editor/features/instrument-commands/InstrumentCommandsNavigation";
+import { ZzxCommandsList } from "project-editor/features/zzx-commands/ZzxCommandsNavigation";
 import { ExtensionDefinitionsTab } from "project-editor/features/extension-definitions/extension-definitions";
 import { ChangesTab } from "project-editor/features/changes/navigation";
 import { SearchPanel } from "project-editor/project/ui/SearchPanel";
@@ -257,6 +258,10 @@ const Content = observer(
 
             if (component === "themesSideView") {
                 return <ThemesSideView />;
+            }
+
+            if (component === "zzxCommands") {
+                return <ZzxCommandsList />;
             }
 
             if (component === "checksMessages") {

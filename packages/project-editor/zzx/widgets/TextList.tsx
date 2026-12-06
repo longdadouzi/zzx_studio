@@ -8,6 +8,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -21,6 +22,7 @@ export class ZzxTextListWidget extends ZzxWidget {
         componentPaletteLabel: _("zzx.widget.textList", "Text List"),
 
         properties: [
+            makeZzxTextLangsProperty("items"),
             {
                 name: "items",
                 type: PropertyType.String,

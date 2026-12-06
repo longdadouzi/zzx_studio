@@ -9,6 +9,7 @@ import { ZzxWidget } from "./internal";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 import { QR_CODE_ICON } from "project-editor/ui-components/icons";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -21,6 +22,7 @@ export class ZzxQRCodeWidget extends ZzxWidget {
         componentPaletteLabel: _("zzx.widget.qrcode", "QR Code"),
 
         properties: [
+            makeZzxTextLangsProperty("text"),
             {
                 name: "text",
                 type: PropertyType.String,

@@ -417,15 +417,23 @@ export class DragMouseHandler extends MouseHandlerWithSnapLines {
             let targetInputX;
             let targetInputY;
 
-            const outputPos =
+            const outputGeometry =
                 connectionLine.sourceComponent.geometry.outputs[
                     connectionLine.output
-                ].position;
-
-            const inputPos =
+                ];
+            const inputGeometry =
                 connectionLine.targetComponent.geometry.inputs[
                     connectionLine.input
-                ].position;
+                ];
+
+            // 端口没了的连线直接跳过，别让整个画布的鼠标处理挂掉
+            if (!outputGeometry || !inputGeometry) {
+                continue;
+            }
+
+            const outputPos = outputGeometry.position;
+
+            const inputPos = inputGeometry.position;
 
             if (sourceComponentIndex != -1) {
                 sourceOutputX =
@@ -491,12 +499,16 @@ export class DragMouseHandler extends MouseHandlerWithSnapLines {
             const sourceOutputY =
                 foundConnectionLine.sourceComponent.geometry.outputs[
                     foundConnectionLine.output
-                ].position.y;
+                ]?.position.y;
 
             const targetInputY =
                 foundConnectionLine.targetComponent.geometry.inputs[
                     foundConnectionLine.input
-                ].position.y;
+                ]?.position.y;
+
+            if (sourceOutputY == undefined || targetInputY == undefined) {
+                return undefined;
+            }
 
             return (
                 topTarget +
@@ -518,12 +530,16 @@ export class DragMouseHandler extends MouseHandlerWithSnapLines {
             const sourceOutputY =
                 foundConnectionLine.sourceComponent.geometry.outputs[
                     foundConnectionLine.output
-                ].position.y;
+                ]?.position.y;
 
             const targetInputY =
                 foundConnectionLine.targetComponent.geometry.inputs[
                     foundConnectionLine.input
-                ].position.y;
+                ]?.position.y;
+
+            if (sourceOutputY == undefined || targetInputY == undefined) {
+                return undefined;
+            }
 
             return (
                 topSource +

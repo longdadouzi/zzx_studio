@@ -146,6 +146,8 @@ import "project-editor/zzx/setvalue-action";
 import "project-editor/zzx/trigger-action";
 import "project-editor/zzx/encoder-action";
 import "project-editor/zzx/keylist-action";
+import "project-editor/zzx/send-data-action";
+import "project-editor/zzx/recv-data-action";
 import { FlowEditor } from "project-editor/flow/editor/editor";
 import { newComponentMenuItem } from "project-editor/flow/editor/ComponentsPalette";
 

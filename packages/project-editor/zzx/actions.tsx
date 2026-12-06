@@ -71,6 +71,7 @@ import { SearchInput } from "eez-studio-ui/search-input";
 import { IListNode, List, ListContainer, ListItem } from "eez-studio-ui/list";
 import { ColorFormat, ColorFormatType } from "project-editor/features/style/color-format";
 import { lvglProperties, ZzxPropertiesGroup, ZzxPropertyInfo } from "project-editor/zzx/style-catalog";
+import { ZZX_ICON_ACTION } from "project-editor/zzx/action-icons";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -1729,8 +1730,8 @@ export function generateLVGLActionsMarkdown() {
 
 ////////////////////////////////////////////////////////////////////////////////
 
+// 必须留在这里：actions-catalog 反过来 import 本文件，挪到顶部会 TDZ
 import "./actions-catalog";
-import { ZZX_ICON_ACTION } from "project-editor/zzx/action-icons";
 
 /*
 

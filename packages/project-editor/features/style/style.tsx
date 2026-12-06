@@ -1165,7 +1165,11 @@ export class Style extends EezObject {
         check: (style: Style, messages: IMessage[]) => {
             const projectStore = getProjectStore(style);
 
-            if (projectStore.projectTypeTraits.isLVGL) {
+            // ZZX 跟 LVGL 一样不用这套 EEZ 样式，样式走 localStyles / lvglStyles
+            if (
+                projectStore.projectTypeTraits.isLVGL ||
+                projectStore.projectTypeTraits.isZZX
+            ) {
                 return;
             }
 

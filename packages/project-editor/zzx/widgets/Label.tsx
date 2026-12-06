@@ -7,6 +7,7 @@ import { PropertyType, makeDerivedClassInfo } from "project-editor/core/object";
 import { ProjectType } from "project-editor/project/project";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 
 import { LONG_MODE_CODES } from "project-editor/zzx/lvgl-constants";
 
@@ -50,6 +51,7 @@ export class ZzxLabelWidget extends ZzxWidget {
         },
 
         properties: [
+            makeZzxTextLangsProperty("text"),
             ...makeLvglExpressionProperty(
                 "text",
                 "string",
