@@ -20,7 +20,6 @@ import {
 import { observer } from "mobx-react";
 
 import {
-    fetchUrlOrReadFromCache,
     getHomePath,
     readJsObjectFromFile
 } from "eez-studio-shared/util-electron";
@@ -39,7 +38,6 @@ import { SearchInput } from "eez-studio-ui/search-input";
 import { Icon } from "eez-studio-ui/icon";
 
 import { openProject } from "home/tabs-store";
-import { settingsController } from "home/settings";
 
 import {
     LVGL_PROJECT_ICON,
@@ -132,76 +130,28 @@ interface IProjectType {
     authorLink?: string;
 }
 
-// Base URL for eez-project-templates on GitHub
-const EEZ_PROJECT_TEMPLATES_BASE_URL =
-    "https://raw.githubusercontent.com/eez-open/eez-project-templates/master/";
-
-// Warn once when falling back to GitHub so developers know local templates are missing
-let _warnedGitHubFallback = false;
-function warnGitHubFallbackOnce(relativePath: string, localTemplatePath: string) {
-    if (_warnedGitHubFallback) return;
-    _warnedGitHubFallback = true;
-    console.warn(
-        `[ZZX Studio] Local template not found: ${relativePath}\n` +
-        `  Local path checked: ${localTemplatePath}\n` +
-        `  Falling back to GitHub (may be slow or blocked in China).\n` +
-        `  To fix: copy template files to build/project-editor/templates/ or set localTemplatesPath in settings.\n` +
-        `  This warning will only show once per session.`
-    );
-}
-
 // Helper function to get local path for bundled templates
 // For ZZX, templates are bundled at build/project-editor/templates/ — no network needed.
-// For other project types, also try the bundled path first.
 function getTemplatePathOrUrl(relativePath: string): string {
     // __dirname for Wizard.js is build/project-editor/project/ui/
     // templates/ is at build/project-editor/templates/ (two levels up from project/ui/)
-    const localTemplatePath = path.join(
+    return path.join(
         __dirname + "/../..",
         "templates",
         relativePath.replace(/^templates\//, "")
     );
-    // For bundled templates (templates/...), always return the local path.
-    // fs.existsSync may not work reliably in renderer process, so we trust the build.
-    if (relativePath.startsWith("templates/")) {
-        return localTemplatePath;
-    }
-    // For non-template resources (e.g. fonts), use settings if configured
-    if (
-        settingsController.useLocalTemplates &&
-        settingsController.localTemplatesPath
-    ) {
-        return path.join(settingsController.localTemplatesPath, relativePath);
-    }
-    // Fall back to GitHub for non-template resources
-    warnGitHubFallbackOnce(relativePath, localTemplatePath);
-    return (
-        EEZ_PROJECT_TEMPLATES_BASE_URL +
-        relativePath
-            .split("/")
-            .map(segment => encodeURIComponent(segment))
-            .join("/")
-    );
 }
 
-// Helper function to load template file (either from local path or URL)
+// Load a template file from the local file system
 async function loadTemplateFile(
-    pathOrUrl: string,
+    filePath: string,
     resultType: "json" | "buffer"
 ): Promise<any> {
-    // If it's a local path (not http/https), use filesystem directly
-    if (
-        !pathOrUrl.startsWith("http://") &&
-        !pathOrUrl.startsWith("https://")
-    ) {
-        if (resultType === "json") {
-            return readJsObjectFromFile(pathOrUrl);
-        } else {
-            return fs.promises.readFile(pathOrUrl);
-        }
+    if (resultType === "json") {
+        return readJsObjectFromFile(filePath);
+    } else {
+        return fs.promises.readFile(filePath);
     }
-    // It's a URL — fetch it
-    return fetchUrlOrReadFromCache(pathOrUrl, resultType);
 }
 
 const SAVED_OPTIONS_VERSION = 12;
@@ -979,34 +929,11 @@ export class WizardModel {
     }
 
     async loadResourceFile(resourceFileRelativePath: string) {
-        return new Promise<any>((resolve, reject) => {
-            const resourceFileUrl =
-                path.dirname(this.type!) + "/" + resourceFileRelativePath;
-
-            let req = new XMLHttpRequest();
-            req.responseType = "arraybuffer";
-            req.open("GET", resourceFileUrl);
-
-            req.addEventListener("load", async () => {
-                if (req.readyState == 4) {
-                    if (req.status != 200 || !req.response) {
-                        reject("Download failed!");
-                        return;
-                    }
-                    try {
-                        resolve(Buffer.from(req.response));
-                    } catch (err) {
-                        reject(err);
-                    }
-                }
-            });
-
-            req.addEventListener("error", error => {
-                reject("Network error");
-            });
-
-            req.send();
-        });
+        const resourceFilePath = path.join(
+            path.dirname(this.type!),
+            resourceFileRelativePath
+        );
+        return await fs.promises.readFile(resourceFilePath);
     }
 
     get projectFolderPath() {

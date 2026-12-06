@@ -10,7 +10,7 @@ import {
 } from "mobx";
 
 import {
-    fetchUrlOrReadFromCache,
+    fileExists,
     isDev,
     readJsObjectFromFile
 } from "eez-studio-shared/util-electron";
@@ -108,9 +108,9 @@ class Model {
     groupByProjectType = false;
     searchText = "";
 
-    dashboardProjectStore: ProjectStore;
-    eezguiProjectStore: ProjectStore;
-    lvglProjectStore: ProjectStore;
+    dashboardProjectStore: ProjectStore | undefined;
+    eezguiProjectStore: ProjectStore | undefined;
+    lvglProjectStore: ProjectStore | undefined;
 
     allComponentsNoSearchFilter: ComponentInfo[];
 
@@ -195,21 +195,32 @@ class Model {
                 relativePath
             );
         }
-        return (
-            "https://raw.githubusercontent.com/eez-open/eez-project-templates/master/" +
-            relativePath
+        // templates are bundled with the app, no download needed
+        return path.join(
+            __dirname,
+            "..",
+            "..",
+            "project-editor",
+            "templates",
+            relativePath.replace(/^templates\//, "")
         );
     }
 
     async loadModel() {
         this.dashboardProjectStore = await this.createProjectStore(
-            this.getTemplatePathOrUrl("templates/dashboard.eez-project")
+            this.getTemplatePathOrUrl(
+                "templates/v0.23.0/dashboard.eez-project"
+            )
         );
         this.eezguiProjectStore = await this.createProjectStore(
-            this.getTemplatePathOrUrl("templates/firmware.eez-project")
+            this.getTemplatePathOrUrl(
+                "templates/v0.23.0/firmware.eez-project"
+            )
         );
         this.lvglProjectStore = await this.createProjectStore(
-            this.getTemplatePathOrUrl("templates/LVGL-8.3.eez-project")
+            this.getTemplatePathOrUrl(
+                "templates/v0.23.0/LVGL-8.3.eez-project"
+            )
         );
 
         await this.loadComponents();
@@ -231,21 +242,12 @@ class Model {
         setupMarkdownWatcher();
     }
 
-    async createProjectStore(projectFilePathOrUrl: string) {
-        let jsonStr;
-        if (
-            settingsController.useLocalTemplates &&
-            settingsController.localTemplatesPath &&
-            !projectFilePathOrUrl.startsWith("http://") &&
-            !projectFilePathOrUrl.startsWith("https://")
-        ) {
-            jsonStr = await readJsObjectFromFile(projectFilePathOrUrl);
-        } else {
-            jsonStr = await fetchUrlOrReadFromCache(
-                projectFilePathOrUrl,
-                "json"
-            );
+    async createProjectStore(projectFilePath: string) {
+        if (!(await fileExists(projectFilePath))) {
+            return undefined;
         }
+
+        const jsonStr = await readJsObjectFromFile(projectFilePath);
 
         const projectStore = ProjectStore.create({ type: "read-only" });
 
@@ -575,9 +577,9 @@ class Model {
                 );
             }
 
-            if (isDashboardComponent) {
+            if (isDashboardComponent && this.dashboardProjectStore) {
                 const componentObject = ComponentInfo.createComponentObject(
-                    model.dashboardProjectStore,
+                    this.dashboardProjectStore,
                     componentClass
                 );
 
@@ -591,9 +593,9 @@ class Model {
                 );
             }
 
-            if (isEEZGUIComponent) {
+            if (isEEZGUIComponent && this.eezguiProjectStore) {
                 const componentObject = ComponentInfo.createComponentObject(
-                    model.eezguiProjectStore,
+                    this.eezguiProjectStore,
                     componentClass
                 );
 
@@ -607,9 +609,9 @@ class Model {
                 );
             }
 
-            if (isLVGLComponent) {
+            if (isLVGLComponent && this.lvglProjectStore) {
                 const componentObject = ComponentInfo.createComponentObject(
-                    model.lvglProjectStore,
+                    this.lvglProjectStore,
                     componentClass
                 );
 
