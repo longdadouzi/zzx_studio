@@ -19,6 +19,7 @@ import { Section } from "project-editor/store/output-sections";
 import {
     BuildConfig,
     ProjectInfo,
+    LVGL_SIMULATOR_REPOSITORY_SOURCE,
     buildProjectInfoFromProjectData,
     checkDocker,
     setupProject,
@@ -76,7 +77,7 @@ export class DockerBuildManager {
      */
     private getBuildConfig(): BuildConfig {
         return {
-            repositoryName: "lvgl-simulator-for-studio-docker-build",
+            repositorySource: LVGL_SIMULATOR_REPOSITORY_SOURCE,
             dockerVolumeName: "eez-studio-lvgl-build",
             dockerBuildPath: this.getDockerBuildPath()
         };

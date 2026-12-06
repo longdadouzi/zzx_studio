@@ -20,6 +20,19 @@ let dockerCommandPath: string | null | undefined;
 // Global state for incremental builds
 let lastProjectInfo: ProjectInfo | null = null;
 
+// Source of the LVGL simulator build project used by the "Full Sim" docker build.
+// A local folder is copied into the build container, an http(s)/git URL is cloned.
+// Leave empty to keep the docker build disabled.
+export const LVGL_SIMULATOR_REPOSITORY_SOURCE = "";
+
+function isRemoteRepositorySource(source: string) {
+    return /^(https?:\/\/|git@)/i.test(source) || /\.git$/i.test(source);
+}
+
+function localRepositorySourceArg(source: string) {
+    return `"${source.replace(/[\\/]+$/, "").replace(/\\/g, "/")}/."`;
+}
+
 function getDockerCommandPath(): string | null {
     if (dockerCommandPath !== undefined) {
         return dockerCommandPath;
@@ -72,7 +85,7 @@ function resolveCommand(command: string): string {
 }
 
 export interface BuildConfig {
-    repositoryName: string;
+    repositorySource: string;
     dockerVolumeName: string;
     dockerBuildPath: string;
 }
@@ -737,25 +750,56 @@ export async function setupProject(
     let containerId: string | undefined;
 
     if (!projectAlreadySetup) {
-        // Step 3: Clone repository (only on first setup)
-        log("First-time setup: Cloning repository from GitHub...");
-        log("Note: This can take several minutes, especially while cloning the LVGL submodule.", "info");
+        // Step 3: Get the build project (clone a repository or copy a local folder)
+        const repositorySource = (config.repositorySource || "").trim();
+        if (!repositorySource) {
+            throw new Error(
+                "LVGL 模拟器构建源未配置：请设置 LVGL_SIMULATOR_REPOSITORY_SOURCE（本地目录或 git 地址）"
+            );
+        }
+
+        const isRemote = isRemoteRepositorySource(repositorySource);
+
+        log(
+            isRemote
+                ? "First-time setup: Cloning repository..."
+                : "First-time setup: Copying local build project...",
+            "info"
+        );
+        if (isRemote) {
+            log(
+                "Note: This can take several minutes, especially while cloning the LVGL submodule.",
+                "info"
+            );
+        }
 
         containerId = await createTempContainer(config, env, log);
 
-        result = await runCommand(
-            "docker",
-            [
-                "exec",
-                containerId,
-                "sh",
-                "-c",
-                `"cd /project && git clone --recursive https://github.com/eez-open/${config.repositoryName} ."`
-            ],
-            config.dockerBuildPath,
-            env,
-            log
-        );
+        result = isRemote
+            ? await runCommand(
+                  "docker",
+                  [
+                      "exec",
+                      containerId,
+                      "sh",
+                      "-c",
+                      `"cd /project && git clone --recursive ${repositorySource} ."`
+                  ],
+                  config.dockerBuildPath,
+                  env,
+                  log
+              )
+            : await runCommand(
+                  "docker",
+                  [
+                      "cp",
+                      localRepositorySourceArg(repositorySource),
+                      `${containerId}:/project`
+                  ],
+                  config.dockerBuildPath,
+                  env,
+                  log
+              );
 
         if (!result.success) {
             await runCommand(
@@ -765,15 +809,27 @@ export async function setupProject(
                 env,
                 log
             );
-            throw new Error("Git clone failed");
+            throw new Error(
+                isRemote
+                    ? "Git clone failed"
+                    : "Copying the local build project failed"
+            );
         }
 
-        log("Repository cloned successfully.", "success");
+        log("Build project is ready.", "success");
     } else {
         log("Project already exists in Docker volume. Checking for updates...");
 
-        // Pull latest changes from GitHub
-        log("Pulling latest changes from GitHub...");
+        const repositorySource = (config.repositorySource || "").trim();
+        const isRemote = isRemoteRepositorySource(repositorySource);
+
+        // Only a git checkout can be updated, a copied local folder cannot
+        log(
+            isRemote
+                ? "Pulling latest changes..."
+                : "Local build project, nothing to pull",
+            "info"
+        );
 
         result = await runCommand(
             "docker",
@@ -784,7 +840,9 @@ export async function setupProject(
                 "emscripten-build",
                 "sh",
                 "-c",
-                '"cd /project && git pull"'
+                isRemote
+                    ? '"cd /project && git pull"'
+                    : '"cd /project && true"'
             ],
             config.dockerBuildPath,
             env,
