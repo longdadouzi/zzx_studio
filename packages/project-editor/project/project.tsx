@@ -75,6 +75,10 @@ import {
     zzxFrameDefaults,
     checkZzxFrameHeader
 } from "project-editor/zzx/device-config";
+import {
+    ZzxVersionPartPropertyUI,
+    normalizeZzxVersionPart
+} from "project-editor/zzx/version-property";
 import { Texts } from "project-editor/features/texts";
 import { Readme } from "project-editor/features/readme";
 import { Changes } from "project-editor/features/changes";
@@ -799,6 +803,8 @@ export class General extends EezObject {
     zzxModel: string;
     zzxBaudRate: string;
     zzxBacklight: number;
+    zzxVersionMajor: string;
+    zzxVersionMinor: string;
     zzxProtocol: string;
     zzxFrameHeaderEnabled: boolean;
     zzxFrameHeader: string;
@@ -978,6 +984,24 @@ export class General extends EezObject {
                 name: "zzxBacklight",
                 displayName: _("settings.zzxBacklight", "Default backlight (%)"),
                 type: PropertyType.Number,
+                disabled: (general: General) =>
+                    general.projectType != ProjectType.ZZX
+            },
+            {
+                name: "zzxVersionMajor",
+                displayName: _("settings.zzxVersionMajor", "Version (major)"),
+                type: PropertyType.String,
+                defaultValue: "01",
+                propertyGridColumnComponent: ZzxVersionPartPropertyUI,
+                disabled: (general: General) =>
+                    general.projectType != ProjectType.ZZX
+            },
+            {
+                name: "zzxVersionMinor",
+                displayName: _("settings.zzxVersionMinor", "Version (minor)"),
+                type: PropertyType.String,
+                defaultValue: "00",
+                propertyGridColumnComponent: ZzxVersionPartPropertyUI,
                 disabled: (general: General) =>
                     general.projectType != ProjectType.ZZX
             },
@@ -1271,42 +1295,6 @@ export class General extends EezObject {
                 embeddedImage: true
             },
             {
-                name: "keywords",
-                displayName: _("settings.keywords", "Keywords"),
-                type: PropertyType.String
-            },
-            {
-                name: "targetPlatform",
-                displayName: (general: General) =>
-                    general.projectType == ProjectType.IEXT
-                        ? _("settings.targetInstrument", "Target instrument")
-                        : _("settings.targetPlatform", "Target platform"),
-                type: PropertyType.MultilineText
-            },
-            {
-                name: "targetPlatformLink",
-                displayName: (general: General) =>
-                    general.projectType == ProjectType.IEXT
-                        ? _("settings.targetInstrumentLink", "Target instrument link")
-                        : _("settings.targetPlatformLink", "Target platform link"),
-                type: PropertyType.String
-            },
-            {
-                name: "author",
-                displayName: _("settings.author", "Author"),
-                type: PropertyType.String
-            },
-            {
-                name: "authorLink",
-                displayName: _("settings.authorLink", "Author link"),
-                type: PropertyType.String
-            },
-            {
-                name: "minStudioVersion",
-                displayName: _("settings.minStudioVersion", "Min. studio version"),
-                type: PropertyType.String
-            },
-            {
                 name: "resourceFiles",
                 type: PropertyType.Array,
                 typeClass: ResourceFile,
@@ -1506,6 +1494,14 @@ export class General extends EezObject {
                 if (jsObject.zzxBacklight == undefined) {
                     jsObject.zzxBacklight = 100;
                 }
+                jsObject.zzxVersionMajor = normalizeZzxVersionPart(
+                    jsObject.zzxVersionMajor,
+                    "01"
+                );
+                jsObject.zzxVersionMinor = normalizeZzxVersionPart(
+                    jsObject.zzxVersionMinor,
+                    "00"
+                );
                 if (!jsObject.zzxProtocol) {
                     jsObject.zzxProtocol = "Z2";
                 }
@@ -1532,6 +1528,8 @@ export class General extends EezObject {
         (this as any).zzxModel = undefined;
         (this as any).zzxBaudRate = undefined;
         (this as any).zzxBacklight = undefined;
+        (this as any).zzxVersionMajor = undefined;
+        (this as any).zzxVersionMinor = undefined;
         (this as any).zzxProtocol = undefined;
         (this as any).zzxFrameHeaderEnabled = undefined;
         (this as any).zzxFrameHeader = undefined;
@@ -1545,6 +1543,8 @@ export class General extends EezObject {
             zzxModel: observable,
             zzxBaudRate: observable,
             zzxBacklight: observable,
+            zzxVersionMajor: observable,
+            zzxVersionMinor: observable,
             zzxProtocol: observable,
             zzxFrameHeaderEnabled: observable,
             zzxFrameHeader: observable,
