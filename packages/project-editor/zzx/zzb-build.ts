@@ -400,6 +400,7 @@ async function startDebugWindow(request: ZzxRequest): Promise<ZzxResult> {
             "debug",
             "--input",
             compiled.outputPath,
+            ...circularArgs(request.projectJson),
             ...serialArgs(request.serial)
         ]);
     } catch (err) {
@@ -745,6 +746,16 @@ function startZzxHmiWindow(args: string[]): Promise<void> {
             resolve();
         });
     });
+}
+
+/** 圆屏标志：.zzb 文件头里没有，靠启动参数告诉 ZZXHMI */
+function circularArgs(projectJson: string): string[] {
+    try {
+        const project = JSON.parse(projectJson);
+        return project?.settings?.general?.circularDisplay ? ["--circular"] : [];
+    } catch (err) {
+        return [];
+    }
 }
 
 /**

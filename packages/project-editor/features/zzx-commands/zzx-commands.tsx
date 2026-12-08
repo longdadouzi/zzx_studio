@@ -15,6 +15,7 @@ import {
 import { Message } from "project-editor/store";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import type { ProjectEditorFeature } from "project-editor/store/features";
+import { getZzxWidgetTargetLabel } from "project-editor/zzx/widget-common";
 import { _ } from "eez-studio-shared/i18n";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -101,9 +102,11 @@ export function getZzxProjectWidgetNames(object: IEezObject): EnumItem[] {
             }
             usedIds.add(id);
 
+            const label = getZzxWidgetTargetLabel(widget);
+
             result.push({
                 id,
-                label: pageName ? `${pageName} / ${id}` : id
+                label: pageName ? `${pageName} / ${label}` : label
             });
         }
     }

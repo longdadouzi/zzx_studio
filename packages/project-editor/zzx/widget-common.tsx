@@ -36,7 +36,7 @@ function getZzxWidgetTypeName(widget: ZzxWidget) {
 }
 
 // 控件的显示名：起过名字的用名字，没名字的用「类型名 #页内地址」
-function getZzxWidgetTargetLabel(widget: ZzxWidget) {
+export function getZzxWidgetTargetLabel(widget: ZzxWidget) {
     if (widget.identifier) {
         return widget.identifier;
     }

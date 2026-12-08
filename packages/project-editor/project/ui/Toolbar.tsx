@@ -858,6 +858,9 @@ const ZzxSerialControls = observer(
                     <select
                         className="form-select form-control-sm"
                         value={serial.port}
+                        // 展开前重扫一遍：运行中插上的口要能露出来
+                        onMouseDown={() => refreshZzxPorts()}
+                        onKeyDown={() => refreshZzxPorts()}
                         onChange={action((e: any) => {
                             settingsController.zzxSerialPort = e.target.value;
                         })}

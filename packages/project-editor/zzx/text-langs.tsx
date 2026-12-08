@@ -9,6 +9,9 @@ import {
     registerClass
 } from "project-editor/core/object";
 
+import { createObject } from "project-editor/store";
+import { ProjectEditor } from "project-editor/project-editor-interface";
+
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -52,6 +55,23 @@ export class ZzxTextLang extends EezObject {
         defaultValue: {
             lang: "1",
             text: ""
+        },
+
+        // 新增一行时语言号接着已有的往后排，不用每次手动改
+        newItem: async (langs: ZzxTextLang[]) => {
+            const used = langs
+                .map(item => parseInt(item.lang, 10))
+                .filter(n => !isNaN(n));
+            const maxLang = parseInt(
+                ZZX_TEXT_LANG_ITEMS[ZZX_TEXT_LANG_ITEMS.length - 1],
+                10
+            );
+            const next = Math.min(Math.max(0, ...used) + 1, maxLang);
+            return createObject<ZzxTextLang>(
+                ProjectEditor.getProject(langs)._store,
+                { lang: String(next), text: "" },
+                ZzxTextLang
+            );
         }
     };
 

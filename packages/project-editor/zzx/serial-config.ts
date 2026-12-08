@@ -20,11 +20,24 @@ export const zzxPorts = observable.array<ZzxPortInfo>([], {
     deep: false
 });
 
-export async function refreshZzxPorts() {
-    const ports = await listZzxPorts();
-    runInAction(() => {
-        zzxPorts.replace(ports);
-    });
+let refreshing: Promise<void> | null = null;
+
+/** 正在扫就复用同一次，别叠一堆 ZzxHmi 进程 */
+export function refreshZzxPorts() {
+    if (refreshing) return refreshing;
+
+    refreshing = (async () => {
+        try {
+            const ports = await listZzxPorts();
+            runInAction(() => {
+                zzxPorts.replace(ports);
+            });
+        } finally {
+            refreshing = null;
+        }
+    })();
+
+    return refreshing;
 }
 
 export function getZzxSerialOptions(): ZzxSerialOptions {
