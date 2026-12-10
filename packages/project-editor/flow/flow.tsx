@@ -51,6 +51,7 @@ import {
 } from "project-editor/flow/user-property";
 import { ComponentGroup } from "project-editor/flow/component-group";
 import { dropLegacyDataActionPorts } from "project-editor/zzx/data-action-ports";
+import { isZzxContainerWidget, isZzxPanelWidget, isZzxWidget } from "project-editor/zzx/zzx-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -470,10 +471,8 @@ export class FlowFragment extends EezObject {
                             ProjectEditor.LVGLPanelWidgetClass ||
                         testObject instanceof
                             ProjectEditor.LVGLContainerWidgetClass ||
-                        testObject instanceof
-                            ProjectEditor.ZzxPanelWidgetClass ||
-                        testObject instanceof
-                            ProjectEditor.ZzxContainerWidgetClass
+                        isZzxPanelWidget(testObject) ||
+                        isZzxContainerWidget(testObject)
                     ) {
                         containerAncestor = testObject;
                         break;
@@ -485,8 +484,7 @@ export class FlowFragment extends EezObject {
                     const parent =
                         containerAncestor instanceof
                             ProjectEditor.LVGLWidgetClass ||
-                        containerAncestor instanceof
-                            ProjectEditor.ZzxWidgetClass
+                        isZzxWidget(containerAncestor)
                             ? containerAncestor.children
                             : containerAncestor.widgets;
 

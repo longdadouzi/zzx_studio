@@ -172,6 +172,7 @@ import {
 import { StylePropertyUI } from "project-editor/features/style/StylePropertyUI";
 import { findVariable, ProjectType } from "project-editor/project/project";
 import type { Action } from "project-editor/features/action/action";
+import { isZzxWidget } from "project-editor/zzx/zzx-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -1758,7 +1759,7 @@ export class Component extends EezObject {
                 isOptional: true,
                 disabled: () => true,
                 hideInPropertyGrid: (component: Component) =>
-                    !(component instanceof ProjectEditor.ZzxWidgetClass),
+                    !(isZzxWidget(component)),
                 hideInDocumentation: "all"
             },
             {
@@ -3284,7 +3285,7 @@ export class Widget extends Component {
             if (
                 object instanceof Widget &&
                 !(object instanceof ProjectEditor.LVGLWidgetClass) &&
-                !(object instanceof ProjectEditor.ZzxWidgetClass) &&
+                !(isZzxWidget(object)) &&
                 !object.allowOutside
             ) {
                 const parent = getWidgetParent(object);
@@ -4955,7 +4956,7 @@ export function checkProperty(
             }
         } else if (
             !isPropertyOptional(object, propertyInfo) &&
-            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass || object instanceof ProjectEditor.ZzxWidgetClass) &&
+            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass || isZzxWidget(object)) &&
             !isPropertyHidden(object, propertyInfo)
         ) {
             messages.push(propertyNotSetMessage(object, propertyInfo.name));
@@ -4992,7 +4993,7 @@ export function checkProperty(
             }
         } else if (
             !isPropertyOptional(object, propertyInfo) &&
-            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass || object instanceof ProjectEditor.ZzxWidgetClass) &&
+            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass || isZzxWidget(object)) &&
             !isPropertyHidden(object, propertyInfo)
         ) {
             messages.push(propertyNotSetMessage(object, propertyInfo.name));
@@ -5017,7 +5018,7 @@ export function checkProperty(
             }
         } else if (
             !isPropertyOptional(object, propertyInfo) &&
-            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass || object instanceof ProjectEditor.ZzxWidgetClass) &&
+            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass || isZzxWidget(object)) &&
             !isPropertyHidden(object, propertyInfo)
         ) {
             messages.push(propertyNotSetMessage(object, propertyInfo.name));

@@ -61,6 +61,7 @@ import type {
     SimulatorLVGLCode
 } from "project-editor/zzx/to-lvgl-code";
 import { _ } from "eez-studio-shared/i18n";
+import { isZzxUserWidgetWidget } from "project-editor/zzx/zzx-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -265,7 +266,7 @@ export class ZzxUserWidgetWidget extends ZzxWidget {
             visited.add(page);
 
             for (const widget of visitObjects(page)) {
-                if (widget instanceof ProjectEditor.ZzxUserWidgetWidgetClass) {
+                if (isZzxUserWidgetWidget(widget)) {
                     if (widget.userWidgetPageName) {
                         const userWidgetPage = findPage(
                             project,

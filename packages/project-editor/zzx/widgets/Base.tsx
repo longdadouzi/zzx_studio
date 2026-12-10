@@ -101,6 +101,7 @@ import { ZzxPropertyInfo } from "project-editor/zzx/style-catalog";
 
 import { ZzxScreenWidget } from "./internal";
 import { FIT_HEIGHT_TO_CONTENT_ICON, FIT_WIDTH_TO_CONTENT_ICON, PERCENT_ICON, PX_ICON } from "project-editor/ui-components/icons";
+import { isZzxTabWidget } from "project-editor/zzx/zzx-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -2114,7 +2115,7 @@ export class ZzxWidget extends Widget {
     get childrenToRender() {
         // do not render Tab's that are not visible
         return this.children.filter(child => {
-            if (child instanceof ProjectEditor.ZzxTabWidgetClass) {
+            if (isZzxTabWidget(child)) {
                 if (child.tabview && child.tabIndex != child.tabview.selectedTabIndex) {
                     return false;
                 }

@@ -37,6 +37,7 @@ import { cleanupSourceFile } from "project-editor/build/cleanup-c-source-files";
 import { BUILT_IN_FONTS } from "project-editor/zzx/style-catalog";
 import { visitObjects } from "project-editor/core/search";
 import { ColorFormat, ColorFormatType } from "project-editor/features/style/color-format";
+import { isZzxScreenWidget, isZzxUserWidgetWidget } from "project-editor/zzx/zzx-family";
 
 interface Identifiers {
     identifiers: string[];
@@ -286,7 +287,7 @@ export class ZzxBuild extends Build {
 
                 pageIdentifiers.identifiers.push(prefix + identifier);
 
-                if (widget instanceof ProjectEditor.ZzxUserWidgetWidgetClass) {
+                if (isZzxUserWidgetWidget(widget)) {
                     const page = widget.userWidgetPage;
                     if (page) {
                         addIdentifiersForUserWidget(
@@ -1099,7 +1100,7 @@ export class ZzxBuild extends Build {
             }
 
             for (const widget of visitObjects(page)) {
-                if (widget instanceof ProjectEditor.ZzxUserWidgetWidgetClass) {
+                if (isZzxUserWidgetWidget(widget)) {
                     if (
                         widget.userWidgetPage &&
                         userWidgetHasState(widget.userWidgetPage)
@@ -1124,8 +1125,7 @@ export class ZzxBuild extends Build {
 
                 for (const widget of visitObjects(page)) {
                     if (
-                        widget instanceof
-                        ProjectEditor.ZzxUserWidgetWidgetClass
+                        isZzxUserWidgetWidget(widget)
                     ) {
                         if (
                             widget.userWidgetPage &&
@@ -1249,14 +1249,16 @@ export class ZzxBuild extends Build {
 
     buildWidgetSetPosAndSize(widget: ZzxWidget) {
         const build = this;
-        if (widget instanceof ProjectEditor.ZzxScreenWidgetClass) {
+        const zzxWidget = widget;
+
+        if (isZzxScreenWidget(widget)) {
             const page = ProjectEditor.getPage(widget);
             build.line(`lv_obj_set_pos(obj, ${page.left}, ${page.top});`);
             build.line(`lv_obj_set_size(obj, ${page.width}, ${page.height});`);
         } else if (isGeometryControlledByParent(widget)) {
             // skip
         } else {
-            let rect = widget.getLvglBuildRect();
+            let rect = zzxWidget.getLvglBuildRect();
             build.line(`lv_obj_set_pos(obj, ${rect.left}, ${rect.top});`);
             build.line(`lv_obj_set_size(obj, ${rect.width}, ${rect.height});`);
         }
@@ -2395,8 +2397,7 @@ export class ZzxBuild extends Build {
 
             const lvglUserWidgets = page._zzxWidgets.filter(
                 lvglWidget =>
-                    lvglWidget instanceof
-                        ProjectEditor.ZzxUserWidgetWidgetClass &&
+                    isZzxUserWidgetWidget(lvglWidget) &&
                     lvglWidget.userWidgetPage
             ) as ZzxUserWidgetWidget[];
 

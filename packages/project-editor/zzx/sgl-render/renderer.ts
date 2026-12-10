@@ -6,6 +6,7 @@ import { PAINTERS } from "./painters";
 import { drawScreenMask } from "./screen-mask";
 import { resolveStyle } from "./style";
 import { createTheme } from "./theme";
+import { zzxRenderTypeName } from "project-editor/zzx/zzx-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 // 画布自绘：图形引擎没有的控件按 SGL 的语义画在画布上
@@ -35,7 +36,7 @@ export function renderZzxCanvas(
             return;
         }
 
-        const painter = PAINTERS[widget.type];
+        const painter = PAINTERS[zzxRenderTypeName(widget.type)];
         if (!painter) {
             return;
         }

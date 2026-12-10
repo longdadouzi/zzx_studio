@@ -35,6 +35,7 @@ import {
 import { ITreeNode, Tree } from "eez-studio-ui/tree";
 import { Checkbox } from "project-editor/ui-components/PropertyGrid/Checkbox";
 import { getStyleStatesForPart } from "project-editor/zzx/lvgl-constants";
+import { isZzxWidget } from "project-editor/zzx/zzx-family";
 
 type TreeNodeData =
     | {
@@ -48,7 +49,7 @@ function getWidgetType(object: IEezObject | undefined): string | undefined {
     if (!object) {
         return undefined;
     }
-    if (object instanceof ProjectEditor.ZzxWidgetClass) {
+    if (isZzxWidget(object)) {
         return (object as any).type;
     }
     if (object instanceof ProjectEditor.ZzxStyleClass) {
@@ -145,7 +146,7 @@ export const ZzxStylesDefinitionProperty = observer(
             let runtime: ZzxPageRuntime | undefined;
             {
                 const object = this.props.objects[0];
-                if (object instanceof ProjectEditor.ZzxWidgetClass) {
+                if (isZzxWidget(object)) {
                     const page = ProjectEditor.getPage(object);
                     runtime = page && page._lvglRuntime;
                 } else if (object instanceof ProjectEditor.ZzxStyleClass) {
@@ -540,8 +541,7 @@ export const ZzxStylesDefinitionGroupProperties = observer(
                                 let lvglObj: number | undefined;
 
                                 if (
-                                    object instanceof
-                                    ProjectEditor.ZzxWidgetClass
+                                    isZzxWidget(object)
                                 ) {
                                     lvglObj = object._lvglObj;
                                 } else if (

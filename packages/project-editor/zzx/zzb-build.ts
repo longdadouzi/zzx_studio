@@ -33,6 +33,8 @@ export interface ZzxRequest {
     destinationFolderPath: string;
     onLog: (text: string) => void;
     serial?: ZzxSerialOptions;
+    /** 渲染后端：v1 = SGL，v3 = LVGL */
+    renderBackend?: "v1" | "v3";
 }
 
 /** 串口配置：工具栏上那三个下拉框 */
@@ -419,6 +421,7 @@ async function startDebugWindow(request: ZzxRequest): Promise<ZzxResult> {
             "--input",
             compiled.outputPath,
             ...circularArgs(request.projectJson),
+            ...renderBackendArgs(request.renderBackend),
             ...serialArgs(request.serial)
         ]);
     } catch (err) {
@@ -492,16 +495,19 @@ async function runZzxTask(
             outputPath,
             resultFilePath,
             onLog,
-            operation == "download"
-                ? [
-                      ...serialArgs(request.serial),
-                      "--cancel-file",
-                      cancelFilePath,
-                      "--exit-file",
-                      exitFilePath,
-                      "--keep-alive"
-                  ]
-                : [],
+            [
+                ...renderBackendArgs(request.renderBackend),
+                ...(operation == "download"
+                    ? [
+                          ...serialArgs(request.serial),
+                          "--cancel-file",
+                          cancelFilePath,
+                          "--exit-file",
+                          exitFilePath,
+                          "--keep-alive"
+                      ]
+                    : [])
+            ],
             child => {
                 myTask = { child, cancelFilePath, exitFilePath, cancelled: false };
                 runningTask = myTask;
@@ -776,6 +782,11 @@ function circularArgs(projectJson: string): string[] {
     } catch (err) {
         return [];
     }
+}
+
+/** 渲染后端标志：v1 = SGL，v3 = LVGL */
+function renderBackendArgs(renderBackend?: "v1" | "v3"): string[] {
+    return renderBackend == "v3" ? ["--render-backend", "v3"] : [];
 }
 
 /**

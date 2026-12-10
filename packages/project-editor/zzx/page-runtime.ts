@@ -35,11 +35,7 @@ import {
     findFont,
     findFontByVarName
 } from "project-editor/project/project";
-import {
-    getClassesDerivedFrom,
-    getDefaultValue,
-    setParent
-} from "project-editor/core/object";
+import { getDefaultValue, setParent } from "project-editor/core/object";
 import type { ZzxStyle } from "project-editor/zzx/style";
 import type { PageTabState } from "project-editor/features/page/PageEditor";
 import {
@@ -71,6 +67,7 @@ import {
 import { SimulatorLVGLCode } from "project-editor/zzx/to-lvgl-code";
 import { renderZzxCanvas } from "project-editor/zzx/sgl-render";
 import { ColorFormat } from "project-editor/features/style/color-format";
+import { isZzxWidget, getZzxWidgetClasses } from "project-editor/zzx/zzx-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -1497,7 +1494,7 @@ export class ZzxPageViewerRuntime extends ZzxPageRuntime {
                         widget.objID
                     ]
             ),
-            object instanceof ProjectEditor.ZzxWidgetClass
+            isZzxWidget(object)
                 ? object.identifier ||
                   this.runtime.assetsMap.lvglWidgetGeneratedIdentifiers[
                       object.objID
@@ -1639,16 +1636,14 @@ export class ZzxStylesEditorRuntime extends ZzxPageRuntime {
     isStylesPreview = false;
 
     constructor(project: Project) {
-        const widgets = getClassesDerivedFrom(
-            project._store,
-            ProjectEditor.ZzxWidgetClass
-        ).filter(componentClass =>
-            componentClass.objectClass.classInfo.enabledInComponentPalette
-                ? componentClass.objectClass.classInfo.enabledInComponentPalette(
-                      ProjectType.LVGL,
-                      project._store
-                  )
-                : true
+        const widgets = getZzxWidgetClasses(project._store).filter(
+            componentClass =>
+                componentClass.objectClass.classInfo.enabledInComponentPalette
+                    ? componentClass.objectClass.classInfo.enabledInComponentPalette(
+                          ProjectType.LVGL,
+                          project._store
+                      )
+                    : true
         );
 
         const page = createObject<Page>(

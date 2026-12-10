@@ -16,6 +16,7 @@ import { strokeWidth } from "project-editor/flow/connection-line/ConnectionLineC
 import { DragAndDropManager } from "project-editor/core/dd";
 import { resizeWidget } from "./resizing-widget-property";
 import { getBooleanValue } from "project-editor/flow/helper";
+import { isZzxWidget } from "project-editor/zzx/zzx-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -315,7 +316,7 @@ export const ComponentEnclosure = observer(
                 // collapse to 0x0, making them impossible to click/select.
                 if (
                     component instanceof ProjectEditor.LVGLWidgetClass ||
-                    component instanceof ProjectEditor.ZzxWidgetClass ||
+                    isZzxWidget(component) ||
                     !(
                         component.autoSize == "width" ||
                         component.autoSize == "both"
@@ -326,7 +327,7 @@ export const ComponentEnclosure = observer(
 
                 if (
                     component instanceof ProjectEditor.LVGLWidgetClass ||
-                    component instanceof ProjectEditor.ZzxWidgetClass ||
+                    isZzxWidget(component) ||
                     !(
                         component.autoSize == "height" ||
                         component.autoSize == "both"

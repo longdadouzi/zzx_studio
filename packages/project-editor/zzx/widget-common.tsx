@@ -1,7 +1,6 @@
 import {
     getParent,
     getProperty,
-    getClassByName,
     IEezObject,
     IMessage,
     MessageType
@@ -18,6 +17,7 @@ import type { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
 import { evalConstantExpression } from "project-editor/flow/expression";
 import { ZZX_USER_WIDGET_ADDR_MIN } from "project-editor/zzx/zzx-addresses";
 import { getListParent } from "project-editor/zzx/list-layout";
+import { findZzxWidgetClass } from "project-editor/zzx/zzx-family";
 
 export function getCode<T extends string>(
     arr: T[],
@@ -60,8 +60,9 @@ export function getZzxWidgetTargets(
     }
 
     const projectStore = getProjectStore(object);
+    const projectType = projectStore.project.settings.general.projectType;
     const widgetClass = widgetType
-        ? getClassByName(projectStore, `Zzx${widgetType}Widget`)
+        ? findZzxWidgetClass(widgetType, projectType)
         : undefined;
 
     const result: ZzxWidgetTarget[] = [];
@@ -70,7 +71,9 @@ export function getZzxWidgetTargets(
     for (const widget of page._zzxWidgets) {
         if (
             widget instanceof ProjectEditor.ZzxScreenWidgetClass ||
-            widget instanceof ProjectEditor.ZzxUserWidgetWidgetClass
+            widget instanceof ProjectEditor.ZzxUserWidgetWidgetClass ||
+            widget instanceof ProjectEditor.ZzxV3ScreenWidgetClass ||
+            widget instanceof ProjectEditor.ZzxV3UserWidgetWidgetClass
         ) {
             continue;
         }
@@ -294,7 +297,10 @@ export function checkWidgetTypeLvglVersion(
 export function getTabview(widget: ZzxWidget) {
     const parentChildren = getParent(widget) as ZzxWidget[];
     const parentWidget = getParent(parentChildren);
-    if (parentWidget instanceof ProjectEditor.ZzxTabviewWidgetClass) {
+    if (
+        parentWidget instanceof ProjectEditor.ZzxTabviewWidgetClass ||
+        parentWidget instanceof ProjectEditor.ZzxV3TabviewWidgetClass
+    ) {
         return parentWidget;
     }
     return undefined;
@@ -303,7 +309,10 @@ export function getTabview(widget: ZzxWidget) {
 export function getDropdown(widget: ZzxWidget) {
     const parentChildren = getParent(widget) as ZzxWidget[];
     const parentWidget = getParent(parentChildren);
-    if (parentWidget instanceof ProjectEditor.ZzxDropdownWidgetClass) {
+    if (
+        parentWidget instanceof ProjectEditor.ZzxDropdownWidgetClass ||
+        parentWidget instanceof ProjectEditor.ZzxV3DropdownWidgetClass
+    ) {
         return parentWidget;
     }
     return undefined;
@@ -314,7 +323,8 @@ export function isGeometryControlledByParent(widget: ZzxWidget) {
         getDropdown(widget) ||
         getTabview(widget) ||
         getListParent(widget) ||
-        widget instanceof ProjectEditor.ZzxTabWidgetClass
+        widget instanceof ProjectEditor.ZzxTabWidgetClass ||
+        widget instanceof ProjectEditor.ZzxV3TabWidgetClass
     ) {
         return true;
     }

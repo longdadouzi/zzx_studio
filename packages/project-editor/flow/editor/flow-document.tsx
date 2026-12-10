@@ -31,6 +31,7 @@ import {
     IsTrueActionComponent,
     LogActionComponent
 } from "../components/actions";
+import { isZzxWidget } from "project-editor/zzx/zzx-family";
 
 export class FlowDocument implements IDocument {
     constructor(
@@ -128,7 +129,7 @@ export class FlowDocument implements IDocument {
                 // make sure we can select action components with the widgets that are immediate children of LVGLScreenWidget/ZzxScreenWidget
                 if (
                     editorObject.object instanceof ProjectEditor.LVGLWidgetClass ||
-                    editorObject.object instanceof ProjectEditor.ZzxWidgetClass
+                    isZzxWidget(editorObject.object)
                 ) {
                     const page = ProjectEditor.getPage(parent);
                     if (
@@ -164,7 +165,7 @@ export class FlowDocument implements IDocument {
             editorObject =>
                 editorObject.object instanceof
                     ProjectEditor.LVGLWidgetClass ||
-                editorObject.object instanceof ProjectEditor.ZzxWidgetClass
+                isZzxWidget(editorObject.object)
         );
         if (
             lvglWidgets.length == 1 &&

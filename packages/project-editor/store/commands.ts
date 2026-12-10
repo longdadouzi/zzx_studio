@@ -26,12 +26,13 @@ import { ICommand } from "project-editor/store/undo-manager";
 import { visitObjects } from "project-editor/core/search";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import type { Style } from "project-editor/features/style/style";
+import { isZzxWidget } from "project-editor/zzx/zzx-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
 // make sure LVGL/ZZX widget ends up inside LVGLScreenWidget/ZzxScreenWidget
 function fixParentObject(parentObject: IEezObject, object: EezObject) {
-    if (object instanceof ProjectEditor.LVGLWidgetClass || object instanceof ProjectEditor.ZzxWidgetClass) {
+    if (object instanceof ProjectEditor.LVGLWidgetClass || isZzxWidget(object)) {
         const page = ProjectEditor.getPage(parentObject);
         if (page && page.lvglScreenWidget && parentObject == page.components) {
             return page.lvglScreenWidget.children;
@@ -464,7 +465,7 @@ function ensureUniqueProperties(
             for (const widget of visitObjects(object)) {
                 if (
                     widget instanceof ProjectEditor.LVGLWidgetClass ||
-                    widget instanceof ProjectEditor.ZzxWidgetClass
+                    isZzxWidget(widget)
                 ) {
                     newLvglWidgets.push(widget);
                 }
@@ -476,7 +477,7 @@ function ensureUniqueProperties(
             for (const widget of visitObjects(project)) {
                 if (
                     widget instanceof ProjectEditor.LVGLWidgetClass ||
-                    widget instanceof ProjectEditor.ZzxWidgetClass
+                    isZzxWidget(widget)
                 ) {
                     existingLvglWidgets.push(widget);
                 }

@@ -150,6 +150,7 @@ import { ZZX_ICON_COUNTER } from "project-editor/zzx/action-icons";
 import { ZZX_ICON_LOOP } from "project-editor/zzx/action-icons";
 import { ZZX_ICON_COMPARE } from "project-editor/zzx/action-icons";
 import { ZZX_ICON_SET_VARIABLE } from "project-editor/zzx/action-icons";
+import { isLvglOrZzxProjectType } from "project-editor/zzx/zzx-family";
 
 const NOT_NAMED_LABEL = "";
 
@@ -2975,7 +2976,7 @@ export class OnEventActionComponent extends ActionComponent {
         enabledInComponentPalette: (projectType: ProjectType) =>
             projectType !== ProjectType.LVGL &&
             projectType !== ProjectType.EEZ_GUI_LITE &&
-            projectType !== ProjectType.ZZX,
+            projectType !== ProjectType.ZZX && projectType !== ProjectType.ZZX_V3,
 
         properties: [
             {
@@ -3067,8 +3068,7 @@ export class ShowPageActionComponent extends ActionComponent {
         flowComponentId: COMPONENT_TYPE_SHOW_PAGE_ACTION,
         componentPaletteGroupName: "GUI",
         enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType !== ProjectType.LVGL &&
-            projectType !== ProjectType.ZZX,
+            !isLvglOrZzxProjectType(projectType),
         properties: [
             {
                 name: "page",
@@ -3161,7 +3161,7 @@ export class ShowMessageBoxActionComponent extends ActionComponent {
             projectType !== ProjectType.LVGL &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE &&
-            projectType !== ProjectType.ZZX,
+            projectType !== ProjectType.ZZX && projectType !== ProjectType.ZZX_V3,
         properties: [
             {
                 name: "messageType",
@@ -3282,7 +3282,7 @@ export class ShowKeyboardActionComponent extends ActionComponent {
             projectType !== ProjectType.LVGL &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE &&
-            projectType !== ProjectType.ZZX,
+            projectType !== ProjectType.ZZX && projectType !== ProjectType.ZZX_V3,
         properties: [
             makeExpressionProperty(
                 {
@@ -3413,7 +3413,7 @@ export class ShowKeypadActionComponent extends ActionComponent {
             projectType !== ProjectType.LVGL &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE &&
-            projectType !== ProjectType.ZZX,
+            projectType !== ProjectType.ZZX && projectType !== ProjectType.ZZX_V3,
         properties: [
             makeExpressionProperty(
                 {
@@ -3543,7 +3543,7 @@ export class SelectLanguageActionComponent extends ActionComponent {
         enabledInComponentPalette: (projectType: ProjectType) =>
             projectType !== ProjectType.LVGL &&
             projectType !== ProjectType.EEZ_GUI_LITE &&
-            projectType !== ProjectType.ZZX,
+            projectType !== ProjectType.ZZX && projectType !== ProjectType.ZZX_V3,
         properties: [
             makeExpressionProperty(
                 {
@@ -3602,7 +3602,7 @@ export class SetPageDirectionActionComponent extends ActionComponent {
         enabledInComponentPalette: (projectType: ProjectType) =>
             projectType !== ProjectType.LVGL &&
             projectType !== ProjectType.EEZ_GUI_LITE &&
-            projectType !== ProjectType.ZZX,
+            projectType !== ProjectType.ZZX && projectType !== ProjectType.ZZX_V3,
         properties: [
             {
                 name: "direction",
@@ -3682,7 +3682,7 @@ export class OverrideStyleActionComponent extends ActionComponent {
             projectType !== ProjectType.LVGL &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE &&
-            projectType !== ProjectType.ZZX,
+            projectType !== ProjectType.ZZX && projectType !== ProjectType.ZZX_V3,
         properties: [
             {
                 name: "fromStyle",

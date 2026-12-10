@@ -1,6 +1,7 @@
 import { getParent } from "project-editor/core/object";
 import { readLocalStyle } from "project-editor/zzx/sgl-render/style";
 import { getWidgetStyleDefault } from "project-editor/zzx/widget-style-defaults";
+import { zzxRenderTypeName } from "project-editor/zzx/zzx-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 // 列表（List / SGL viewlist）的排布规则 —— 画布、选中框、属性面板共用这一份
@@ -22,12 +23,18 @@ export interface ZzxListMetrics {
 export function getListParent(widget: any): any | undefined {
     const parentChildren = getParent(widget);
     const parent = parentChildren ? getParent(parentChildren) : undefined;
-    return parent && (parent as any).type == "ZzxListWidget" ? parent : undefined;
+    return parent &&
+        zzxRenderTypeName((parent as any).type) == "ZzxListWidget"
+        ? parent
+        : undefined;
 }
 
 export function getListMetrics(list: any): ZzxListMetrics {
     const border = readLocalStyle(list, "border_width");
-    const borderDefault = getWidgetStyleDefault("ZzxListWidget", "border_width");
+    const borderDefault = getWidgetStyleDefault(
+        zzxRenderTypeName(list.type),
+        "border_width"
+    );
 
     return {
         itemHeight:

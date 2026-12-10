@@ -1,4 +1,5 @@
 import { ProjectEditor } from "project-editor/project-editor-interface";
+import { zzxRenderTypeName } from "project-editor/zzx/zzx-family";
 
 import type { Page } from "project-editor/features/page/page";
 import type { Variable } from "project-editor/features/variable/variable";
@@ -116,11 +117,14 @@ export function isZzxProject(object: any): boolean {
 /** 给控件分配页内地址（页内号段里的最小空闲号）
  *  复制粘贴会带上原来的地址，所以这里无条件重分配 */
 export function zzxAssignComponentAddr(component: any) {
-    if (!(component instanceof ProjectEditor.ZzxWidgetClass)) {
+    if (
+        !(component instanceof ProjectEditor.ZzxWidgetClass) &&
+        !(component instanceof ProjectEditor.ZzxV3WidgetClass)
+    ) {
         return;
     }
     // 页面基类（Screen）不占用户号段
-    if (component.type === "ZzxScreenWidget") {
+    if (zzxRenderTypeName(component.type) === "ZzxScreenWidget") {
         return;
     }
     if (!isZzxProject(component)) {

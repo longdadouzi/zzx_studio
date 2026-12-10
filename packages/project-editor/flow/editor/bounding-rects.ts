@@ -19,6 +19,7 @@ import { ProjectEditor } from "project-editor/project-editor-interface";
 import { getId } from "project-editor/core/object";
 import { ComponentGroup } from "project-editor/flow/component-group";
 import type { LVGLWidget } from "project-editor/lvgl/widgets";
+import { isZzxTabWidget, isZzxWidget } from "project-editor/zzx/zzx-family";
 
 export function getObjectBoundingRect(
     viewState: IViewState,
@@ -177,8 +178,7 @@ export function getObjectIdFromPoint(
                         if (
                             object.object instanceof
                                 ProjectEditor.LVGLTabWidgetClass ||
-                            object.object instanceof
-                                ProjectEditor.ZzxTabWidgetClass
+                            isZzxTabWidget(object.object)
                         ) {
                             continue;
                         }
@@ -232,7 +232,7 @@ export function isLVGLWidgetOutsideOfItsPageBounds(object: TreeObjectAdapter, fl
     if (
         !(
             object.object instanceof ProjectEditor.LVGLWidgetClass ||
-            object.object instanceof ProjectEditor.ZzxWidgetClass
+            isZzxWidget(object.object)
         )
     ) {
         return false;

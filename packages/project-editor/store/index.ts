@@ -125,7 +125,8 @@ import {
     compileZzxProject,
     debugZzxProject,
     downloadZzxProject,
-    ensureZzxOperator
+    ensureZzxOperator,
+    ZzxRequest
 } from "project-editor/zzx/zzb-build";
 import {
     getZzxSerialOptions,
@@ -910,7 +911,7 @@ export class ProjectStore {
                 return false;
             }
 
-            const request = {
+            const request: ZzxRequest = {
                 projectJson: getJSON(this),
                 baseName: getFileNameWithoutExtension(this.filePath),
                 destinationFolderPath: this.getAbsoluteFilePath(
@@ -918,7 +919,8 @@ export class ProjectStore {
                 ),
                 onLog: (text: string) =>
                     outputSections.write(Section.OUTPUT, MessageType.INFO, text),
-                serial: getZzxSerialOptions()
+                serial: getZzxSerialOptions(),
+                renderBackend: this.projectTypeTraits.isZZXV3 ? "v3" : "v1"
             };
 
             if (operation == "download") {

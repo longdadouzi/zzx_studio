@@ -634,6 +634,12 @@
     "zzx.widget.qrcode": "二维码",
     "zzx.widget.circle": "圆形",
     "zzx.widget.ring": "圆环",
+    "zzx.colorwheel.mode": "颜色模式",
+    "zzx.colorwheel.fixedMode": "固定模式",
+    "zzx.colorwheel.knobRecolor": "旋钮用当前色",
+    "zzx.ring.ringWidth": "环宽",
+    "zzx.ring.radiusInner": "内半径",
+    "zzx.ring.radiusOuter": "外半径",
     "zzx.widget.polygon": "多边形",
     "zzx.widget.battery": "电池",
     "zzx.widget.analogClock": "模拟时钟",
@@ -948,5 +954,9 @@
     "zzx.recvData.commands": "指令",
     "zzx.recvData.onlyOne": "每页只能放一个接收数据",
     "zzx.dataCommand.command": "指令",
-    "zzx.dataCommand.portName": "端口名"
+    "zzx.dataCommand.portName": "端口名",
+    "zzx.v3.projectName": "zZX V3",
+    "zzx.v3.description": "zZX 工程，渲染后端是 LVGL 8",
+    "zzx.v3.version": "zZX V3 版本",
+    "zzx.v3.debugTooltip": "用 ZZXHMI 的 LVGL 运行时渲染预览（Ctrl+F5）"
 }

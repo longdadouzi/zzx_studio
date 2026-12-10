@@ -148,6 +148,8 @@ import "project-editor/zzx/encoder-action";
 import "project-editor/zzx/keylist-action";
 import "project-editor/zzx/send-data-action";
 import "project-editor/zzx/recv-data-action";
+import "project-editor/zzx/widgets";
+import "project-editor/zzx-v3/widgets";
 import { FlowEditor } from "project-editor/flow/editor/editor";
 import { newComponentMenuItem } from "project-editor/flow/editor/ComponentsPalette";
 
@@ -166,6 +168,19 @@ import {
     ZzxTabviewWidget,
     ZzxDropdownWidget
 } from "project-editor/zzx/widgets/internal";
+import {
+    ZzxV3Widget,
+    ZzxV3ScreenWidget,
+    ZzxV3ContainerWidget,
+    ZzxV3PanelWidget,
+    ZzxV3UserWidgetWidget,
+    ZzxV3TabWidget,
+    ZzxV3RollerWidget,
+    ZzxV3ButtonMatrixWidget,
+    ZzxV3LedWidget,
+    ZzxV3TabviewWidget,
+    ZzxV3DropdownWidget
+} from "project-editor/zzx-v3/widgets/internal";
 
 export async function createProjectEditor(
     homeTabs: Tabs | undefined,
@@ -258,6 +273,17 @@ export async function createProjectEditor(
         ZzxRollerWidgetClass: ZzxRollerWidget,
         ZzxButtonMatrixWidgetClass: ZzxButtonMatrixWidget,
         ZzxLedWidgetClass: ZzxLedWidget,
+        ZzxV3WidgetClass: ZzxV3Widget,
+        ZzxV3ScreenWidgetClass: ZzxV3ScreenWidget,
+        ZzxV3ContainerWidgetClass: ZzxV3ContainerWidget,
+        ZzxV3PanelWidgetClass: ZzxV3PanelWidget,
+        ZzxV3UserWidgetWidgetClass: ZzxV3UserWidgetWidget,
+        ZzxV3TabviewWidgetClass: ZzxV3TabviewWidget,
+        ZzxV3TabWidgetClass: ZzxV3TabWidget,
+        ZzxV3DropdownWidgetClass: ZzxV3DropdownWidget,
+        ZzxV3RollerWidgetClass: ZzxV3RollerWidget,
+        ZzxV3ButtonMatrixWidgetClass: ZzxV3ButtonMatrixWidget,
+        ZzxV3LedWidgetClass: ZzxV3LedWidget,
         ZzxStyleClass: ZzxStyle,
         ZzxActionComponentClass: ZzxActionComponent,
         ZzxPageEditorRuntimeClass: ZzxPageEditorRuntime,

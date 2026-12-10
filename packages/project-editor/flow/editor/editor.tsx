@@ -74,6 +74,7 @@ import {
 } from "project-editor/flow/editor/snap-lines";
 
 // import { ConnectionLineParams } from "project-editor/flow/connection-line/connection-line-shape";
+import { isZzxWidget } from "project-editor/zzx/zzx-family";
 
 const CONF_DOUBLE_CLICK_TIME = 350; // ms
 const CONF_DOUBLE_CLICK_DISTANCE = 5; // px
@@ -368,8 +369,7 @@ export const Canvas = observer(
                             if (
                                 object instanceof
                                     ProjectEditor.LVGLWidgetClass ||
-                                object instanceof
-                                    ProjectEditor.ZzxWidgetClass
+                                isZzxWidget(object)
                             ) {
                                 const lvglWidget = object;
                                 if (
@@ -615,8 +615,7 @@ export const Canvas = observer(
                                 if (
                                     object instanceof
                                         ProjectEditor.LVGLWidgetClass ||
-                                    object instanceof
-                                        ProjectEditor.ZzxWidgetClass
+                                    isZzxWidget(object)
                                 ) {
                                     const lvglWidget = object;
                                     if (

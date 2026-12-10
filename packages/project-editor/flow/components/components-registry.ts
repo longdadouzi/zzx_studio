@@ -1,12 +1,20 @@
 import {
     EezClass,
     IObjectClassInfo,
+    ProjectType,
     getClassesDerivedFrom,
     isProperSubclassOf
 } from "project-editor/core/object";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import { mostReadable } from "eez-studio-shared/color";
 import type { ProjectStore } from "project-editor/store";
+
+// zZX 家族：V1（SGL 后端）和 V3（LVGL 后端）共用同一套面板规则
+function isZzxFamily(projectType: ProjectType) {
+    return (
+        projectType === ProjectType.ZZX || projectType === ProjectType.ZZX_V3
+    );
+}
 
 export function getAllComponentClasses(
     projectStore: ProjectStore | undefined,
@@ -27,22 +35,26 @@ export function getAllComponentClasses(
             objectClassInfo.objectClass ==
                 ProjectEditor.ZzxUserWidgetWidgetClass ||
             objectClassInfo.objectClass ==
+                ProjectEditor.ZzxV3UserWidgetWidgetClass ||
+            objectClassInfo.objectClass ==
                 ProjectEditor.CallActionActionComponentClass
         ) {
             return false;
         }
 
+        const projectType = projectStore.project.settings.general.projectType;
+
         if (
             (projectStore.projectTypeTraits.isFirmware ||
                 projectStore.projectTypeTraits.isLVGL ||
-                projectStore.projectTypeTraits.isZZX) &&
+                isZzxFamily(projectType)) &&
             projectStore.projectTypeTraits.hasFlowSupport
         ) {
             return (
                 objectClassInfo.objectClass.classInfo.flowComponentId !=
                     undefined ||
                 ((projectStore.projectTypeTraits.isLVGL ||
-                    projectStore.projectTypeTraits.isZZX) &&
+                    isZzxFamily(projectType)) &&
                     isProperSubclassOf(
                         objectClassInfo.objectClass.classInfo,
                         ProjectEditor.WidgetClass.classInfo
@@ -57,20 +69,26 @@ export function getAllComponentClasses(
     // ZZX 的用户控件是模板，运行时实例化，控件面板里不放
     if (
         baseClass == ProjectEditor.WidgetClass &&
-        !projectStore.projectTypeTraits.isZZX
+        !isZzxFamily(projectStore.project.settings.general.projectType)
     ) {
         for (const pageAsset of projectStore.project._assets.pages) {
             if (pageAsset.page.isUsedAsUserWidget) {
-                const widgetName = projectStore.projectTypeTraits.isLVGL ||
-                    projectStore.projectTypeTraits.isZZX
+                const widgetName =
+                    projectStore.projectTypeTraits.isLVGL ||
+                    isZzxFamily(
+                        projectStore.project.settings.general.projectType
+                    )
                     ? "LVGLUserWidgetWidget"
                     : "UserWidgetWidget";
 
                 userWidgets.push({
                     id: `${widgetName}<${pageAsset.name}>`,
                     name: widgetName,
-                    objectClass: projectStore.projectTypeTraits.isLVGL ||
-                        projectStore.projectTypeTraits.isZZX
+                    objectClass:
+                        projectStore.projectTypeTraits.isLVGL ||
+                        isZzxFamily(
+                            projectStore.project.settings.general.projectType
+                        )
                         ? ProjectEditor.LVGLUserWidgetWidgetClass
                         : ProjectEditor.UserWidgetWidgetClass,
                     displayName: pageAsset.name,
@@ -94,7 +112,7 @@ export function getAllComponentClasses(
     const userActions: IObjectClassInfo[] = [];
     if (
         baseClass == ProjectEditor.ActionComponentClass &&
-        !projectStore.projectTypeTraits.isZZX
+        !isZzxFamily(projectStore.project.settings.general.projectType)
     ) {
         for (const actionAsset of projectStore.project._assets.actions) {
             userActions.push({
@@ -185,7 +203,9 @@ const HIDDEN_BASIC_WIDGETS = new Set([
     "LVGLButtonMatrixWidget",
     "LVGLTableWidget",
     "ZzxButtonMatrixWidget",
-    "ZzxTableWidget"
+    "ZzxTableWidget",
+    "ZzxV3ButtonMatrixWidget",
+    "ZzxV3TableWidget"
 ]);
 
 export function getGroups(

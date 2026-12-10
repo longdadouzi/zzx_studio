@@ -34,7 +34,12 @@ const ZZX_KEYBOARD_EVENTS = {
 
 function isKeyboardWidget(widget: IEezObject | undefined) {
     const type = (widget as any)?.type;
-    return type === "ZzxKeyboardWidget" || type === "ZzxNumberKbdWidget";
+    return (
+        type === "ZzxKeyboardWidget" ||
+        type === "ZzxNumberKbdWidget" ||
+        type === "ZzxV3KeyboardWidget" ||
+        type === "ZzxV3NumberKbdWidget"
+    );
 }
 
 /** 这个控件能选的事件 */

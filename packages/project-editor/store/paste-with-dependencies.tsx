@@ -77,6 +77,7 @@ import {
     type Color,
     getProjectWithThemes
 } from "project-editor/features/style/theme";
+import { isZzxScreenWidget } from "project-editor/zzx/zzx-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -2050,7 +2051,7 @@ export function copyObjects(
                 object.components.forEach(component => {
                     if (
                         component instanceof ProjectEditor.LVGLScreenWidgetClass ||
-                        component instanceof ProjectEditor.ZzxScreenWidgetClass
+                        isZzxScreenWidget(component)
                     ) {
                         component.children.forEach(child => {
                             flowFragment.components.push(child);

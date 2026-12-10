@@ -12,6 +12,7 @@ import {
     NamingConvention,
     USER_WIDGET_IDENTIFIER_SEPARATOR
 } from "project-editor/build/helper";
+import { isZzxScreenWidget, isZzxUserWidgetWidget } from "project-editor/zzx/zzx-family";
 
 export const GENERATED_NAME_PREFIX = "obj";
 
@@ -90,15 +91,16 @@ export class ZzxIdentifiers {
     enumIdentifiers(page: Page, identifiers: ZzxIdentifier[], prefix: string) {
         page._zzxWidgets.forEach(widget => {
             let identifierName;
+            const widgetIdentifier = widget.identifier;
 
-            if (widget instanceof ProjectEditor.ZzxScreenWidgetClass) {
+            if (isZzxScreenWidget(widget)) {
                 identifierName = getName(
                     "",
                     page.name,
                     NamingConvention.UnderscoreLowerCase
                 );
             } else {
-                if (!widget.identifier) {
+                if (!widgetIdentifier) {
                     return;
                 }
 
@@ -106,7 +108,7 @@ export class ZzxIdentifiers {
                     prefix +
                     getName(
                         "",
-                        widget.identifier,
+                        widgetIdentifier,
                         NamingConvention.UnderscoreLowerCase
                     );
             }
@@ -127,7 +129,7 @@ export class ZzxIdentifiers {
                 });
             }
 
-            if (widget instanceof ProjectEditor.ZzxUserWidgetWidgetClass) {
+            if (isZzxUserWidgetWidget(widget)) {
                 if (widget.userWidgetPage) {
                     this.enumIdentifiers(
                         widget.userWidgetPage,

@@ -68,6 +68,10 @@ class ProjectTypeTraits {
         return false;
     }
 
+    get isZZXV3() {
+        return false;
+    }
+
     get hasFlowSupport() {
         return false;
     }
@@ -281,6 +285,19 @@ class ZZXProjectTypeTraits extends LVGLProjectTypeTraits {
     }
 }
 
+// zZX V3: 渲染后端是 LVGL，工程化能力跟 zZX 一样
+class ZZXV3ProjectTypeTraits extends ZZXProjectTypeTraits {
+    override get id() {
+        return 10;
+    }
+    override get isLVGL() {
+        return true;
+    }
+    override get isZZXV3() {
+        return true;
+    }
+}
+
 ////////////////////////////////////////////////////////////////////////////////
 
 export function isDashboardProject(object: IEezObject) {
@@ -382,6 +399,20 @@ export function isZZXProject(object: IEezObject) {
     return project.projectTypeTraits.isZZX;
 }
 
+// zZX V3 工程：渲染后端是 LVGL
+export function isZZXV3Project(object: IEezObject) {
+    const project = ProjectEditor.getProject(object);
+    return project.projectTypeTraits.isZZXV3;
+}
+
+// zZX V1 工程：渲染后端是 SGL
+export function isZZXV1Project(object: IEezObject) {
+    const project = ProjectEditor.getProject(object);
+    return (
+        project.projectTypeTraits.isZZX && !project.projectTypeTraits.isZZXV3
+    );
+}
+
 export function isIEXTProject(object: IEezObject) {
     const project = ProjectEditor.getProject(object);
     return project.projectTypeTraits.isIEXT;
@@ -424,6 +455,9 @@ export function createProjectTypeTraits(project: Project) {
         return new EezGuiLiteProjectTypeTraits(project);
     if (projectType === ProjectType.ZZX) {
         return new ZZXProjectTypeTraits(project);
+    }
+    if (projectType === ProjectType.ZZX_V3) {
+        return new ZZXV3ProjectTypeTraits(project);
     }
 
     return new ProjectTypeTraits(project);

@@ -948,6 +948,7 @@ const RunEditSwitchControls = observer(
         render() {
             const iconSize = 30;
             const isZZX = this.context.projectTypeTraits.isZZX;
+            const isZZXV3 = this.context.projectTypeTraits.isZZXV3;
             const isDownloading = isZZX && this.context.zzxDownloadRunning;
 
             return (
@@ -1008,7 +1009,9 @@ const RunEditSwitchControls = observer(
                         text={_("toolbar.debug")}
                         title={
                             isZZX
-                                ? "用 ZZXHMI 渲染预览（Ctrl+F5）"
+                                ? isZZXV3
+                                    ? _("zzx.v3.debugTooltip", "用 ZZXHMI 的 LVGL 运行时渲染预览（Ctrl+F5）")
+                                    : "用 ZZXHMI 渲染预览（Ctrl+F5）"
                                 : "Enter debug mode (Ctrl+F5)"
                         }
                         icon={

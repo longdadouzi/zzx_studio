@@ -12,7 +12,6 @@ import { showGenericDialog } from "eez-studio-ui/generic-dialog";
 import {
     ClassInfo,
     EezObject,
-    getClassesDerivedFrom,
     getParent,
     IEezObject,
     IMessage,
@@ -20,6 +19,7 @@ import {
     PropertyType,
     registerClass
 } from "project-editor/core/object";
+import { getZzxWidgetClasses } from "project-editor/zzx/zzx-family";
 import { ZzxStylesDefinitionProperty } from "project-editor/zzx/ZzxStylesDefinitionProperty";
 import { ProjectContext } from "project-editor/project/context";
 import { extractAnimProperties, ZzxStylesDefinition } from "project-editor/zzx/style-definition";
@@ -134,9 +134,8 @@ export class ZzxStyle extends EezObject {
                 name: "forWidgetType",
                 type: PropertyType.String,
                 displayValue: (style: ZzxStyle) => {
-                    const componentClass = getClassesDerivedFrom(
-                        ProjectEditor.getProjectStore(style),
-                        ProjectEditor.ZzxWidgetClass
+                    const componentClass = getZzxWidgetClasses(
+                        ProjectEditor.getProjectStore(style)
                     ).find(
                         componentClass =>
                             componentClass.name == style.forWidgetType
@@ -172,9 +171,8 @@ export class ZzxStyle extends EezObject {
             }
         ],
         listLabel: (lvglStyle: ZzxStyle) => {
-            const componentClass = getClassesDerivedFrom(
-                ProjectEditor.getProjectStore(lvglStyle),
-                ProjectEditor.ZzxWidgetClass
+            const componentClass = getZzxWidgetClasses(
+                ProjectEditor.getProjectStore(lvglStyle)
             ).find(
                 componentClass => componentClass.name == lvglStyle.forWidgetType
             );
@@ -239,9 +237,8 @@ export class ZzxStyle extends EezObject {
                             name: "forWidgetType",
                             type: "enum",
                             enumItems: () => {
-                                return getClassesDerivedFrom(
-                                    project._store,
-                                    ProjectEditor.ZzxWidgetClass
+                                return getZzxWidgetClasses(
+                                    project._store
                                 ).map(componentClass => {
                                     const classInfo =
                                         componentClass.objectClass.classInfo;
@@ -261,7 +258,10 @@ export class ZzxStyle extends EezObject {
                     ]
                 },
                 values: {
-                    forWidgetType: "ZzxPanelWidget"
+                    forWidgetType:
+                        project.projectTypeTraits.isZZXV3
+                            ? "ZzxV3PanelWidget"
+                            : "ZzxPanelWidget"
                 },
                 modal: true,
                 backdrop: "static"
@@ -286,10 +286,7 @@ export class ZzxStyle extends EezObject {
             definition: {}
         },
         lvgl: (lvglStyle: ZzxStyle, project: Project) => {
-            const componentClass = getClassesDerivedFrom(
-                project._store,
-                ProjectEditor.ZzxWidgetClass
-            ).find(
+            const componentClass = getZzxWidgetClasses(project._store).find(
                 componentClass => componentClass.name == lvglStyle.forWidgetType
             );
 

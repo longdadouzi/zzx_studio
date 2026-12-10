@@ -44,7 +44,10 @@ import { getThemedColor } from "project-editor/features/style/theme";
 
 import { showGenericDialog } from "project-editor/core/util";
 
-import { MultipleAbsoluteFileInput } from "project-editor/ui-components/FileInput";
+import {
+    AbsoluteFolderInput,
+    MultipleAbsoluteFileInput
+} from "project-editor/ui-components/FileInput";
 import { findStyle } from "project-editor/project/project";
 import type { Project } from "project-editor/project/project";
 
@@ -173,6 +176,11 @@ const ExportBitmapFilePropertyGridUI = observer(
 
 ////////////////////////////////////////////////////////////////////////////////
 
+// 文件夹位图：images[] 里有成员才算
+function isFolderBitmap(bitmap: Bitmap) {
+    return !!bitmap.images && bitmap.images.length > 0;
+}
+
 export class Bitmap extends EezObject {
     id: number | undefined;
     name: string;
@@ -188,6 +196,9 @@ export class Bitmap extends EezObject {
     colorFormat?: SglColorFormat;
     compression?: SglCompression;
     rgb565Swap?: boolean;
+
+    // 文件夹位图的成员
+    images?: Bitmap[];
 
     constructor() {
         super();
@@ -215,7 +226,8 @@ export class Bitmap extends EezObject {
             lvglDither: observable,
             colorFormat: observable,
             compression: observable,
-            rgb565Swap: observable
+            rgb565Swap: observable,
+            images: observable
         });
     }
 
@@ -244,6 +256,8 @@ export class Bitmap extends EezObject {
                 type: PropertyType.Image,
                 skipSearch: true,
                 disableBitmapPreview: true,
+                hideInPropertyGrid: (bitmap: Bitmap) =>
+                    isFolderBitmap(bitmap),
                 embeddedImage: (bitmap: Bitmap) => {
                     const project = ProjectEditor.getProject(bitmap);
                     return project.settings.general.embedBitmaps;
@@ -408,6 +422,9 @@ export class Bitmap extends EezObject {
             const isLVGL =
                 projectStore.projectTypeTraits.isLVGL || isZZX;
 
+            // GIF 不开放：运行时要把整块 GIF 读进 RAM
+            const gifAllowed = !isZZX;
+
             // used to update a field value from the dialog (used to keep the
             // SGL color format and the compression in sync)
             let setDialogValue:
@@ -437,12 +454,15 @@ export class Bitmap extends EezObject {
                             name: "imageFilePaths",
                             displayName: "Image",
                             type: MultipleAbsoluteFileInput,
+                            visible: (values: any) => !values.folderPath,
                             validators: [validators.required],
                             options: {
                                 filters: [
                                     {
                                         name: "Image files",
-                                        extensions: ["png", "jpg", "jpeg"]
+                                        extensions: gifAllowed
+                                            ? ["png", "jpg", "jpeg", "gif"]
+                                            : ["png", "jpg", "jpeg"]
                                     },
                                     { name: "All Files", extensions: ["*"] }
                                 ]
@@ -450,6 +470,15 @@ export class Bitmap extends EezObject {
                         },
                         ...(isZZX
                             ? [
+                                  {
+                                      name: "folderPath",
+                                      displayName: "Folder",
+                                      type: AbsoluteFolderInput,
+                                      visible: (values: any) =>
+                                          !values.imageFilePaths ||
+                                          values.imageFilePaths.length == 0,
+                                      validators: [validators.required]
+                                  },
                                   {
                                       name: "colorFormat",
                                       displayName: "Color format",
@@ -560,6 +589,16 @@ export class Bitmap extends EezObject {
                     compression,
                     rgb565Swap: !!result.values.rgb565Swap
                 };
+            }
+
+            if (result.values.folderPath) {
+                return createFolderBitmap(
+                    projectStore,
+                    result.values.folderPath,
+                    result.values.name,
+                    bpp,
+                    sglOptions
+                );
             }
 
             if (result.values.imageFilePaths.length == 1) {
@@ -909,13 +948,43 @@ export class Bitmap extends EezObject {
     }
 }
 
+// 文件夹位图：images[] 里每个成员一张图
+const imagePropertyIndex = Bitmap.classInfo.properties.findIndex(
+    propertyInfo => propertyInfo.name == "image"
+);
+
+Bitmap.classInfo.properties.splice(imagePropertyIndex + 1, 0, {
+    name: "images",
+    type: PropertyType.Array,
+    typeClass: Bitmap,
+    isOptional: true,
+    hideInPropertyGrid: (bitmap: Bitmap) =>
+        !isZZXProject(bitmap) || !isFolderBitmap(bitmap)
+});
+
 registerClass("Bitmap", Bitmap);
 
-export async function createBitmap(
+function getImageForFilePath(
     projectStore: ProjectStore,
     filePath: string,
-    fileType?: string,
-    name?: string,
+    fileType?: string
+) {
+    if (!projectStore.project.settings.general.embedBitmaps) {
+        return projectStore.getFilePathRelativeToProjectPath(filePath);
+    }
+
+    if (fileType == undefined) {
+        const ext = path.extname(filePath).toLowerCase();
+        fileType = ext == ".jpg" || ext == ".jpeg" ? "image/jpg" : "image/png";
+    }
+
+    return `data:${fileType};base64,` + fs.readFileSync(filePath, "base64");
+}
+
+function makeBitmapProperties(
+    projectStore: ProjectStore,
+    image: string,
+    name: string,
     bpp?: number,
     sglOptions?: SglImageOptions
 ) {
@@ -928,6 +997,36 @@ export async function createBitmap(
                 : 32;
     }
 
+    const bitmapProperties: Partial<Bitmap> = {
+        name,
+        image,
+        bpp,
+        alwaysBuild: false
+    };
+
+    if (isZZX) {
+        const colorFormat = sglOptions?.colorFormat ?? DEFAULT_SGL_COLOR_FORMAT;
+        const compression = sglOptions?.compression ?? DEFAULT_SGL_COMPRESSION;
+
+        bitmapProperties.colorFormat = colorFormat;
+        bitmapProperties.compression = compression;
+        bitmapProperties.rgb565Swap = sglOptions?.rgb565Swap ?? false;
+
+        // keep the internal (LVGL compatible) color format in sync
+        bitmapProperties.bpp = getLvglColorFormatForSglColorFormat(colorFormat);
+    }
+
+    return bitmapProperties;
+}
+
+export async function createBitmap(
+    projectStore: ProjectStore,
+    filePath: string,
+    fileType?: string,
+    name?: string,
+    bpp?: number,
+    sglOptions?: SglImageOptions
+) {
     if (!name) {
         name = getUniquePropertyValue(
             projectStore.project.bitmaps,
@@ -937,53 +1036,68 @@ export async function createBitmap(
     }
 
     try {
-        let image;
+        const image = getImageForFilePath(projectStore, filePath, fileType);
 
-        if (projectStore.project.settings.general.embedBitmaps) {
-            const result = fs.readFileSync(filePath, "base64");
-            if (fileType == undefined) {
-                const ext = path.extname(filePath).toLowerCase();
-                if (ext == ".jpg" || ext == ".jpeg") {
-                    fileType = "image/jpg";
-                } else {
-                    fileType = "image/png";
-                }
-            }
-            image = `data:${fileType};base64,` + result;
-        } else {
-            image = projectStore.getFilePathRelativeToProjectPath(filePath);
-        }
-
-        const bitmapProperties: Partial<Bitmap> = {
-            name,
-            image,
-            bpp,
-            alwaysBuild: false
-        };
-
-        if (isZZX) {
-            const colorFormat =
-                sglOptions?.colorFormat ?? DEFAULT_SGL_COLOR_FORMAT;
-            const compression =
-                sglOptions?.compression ?? DEFAULT_SGL_COMPRESSION;
-
-            bitmapProperties.colorFormat = colorFormat;
-            bitmapProperties.compression = compression;
-            bitmapProperties.rgb565Swap = sglOptions?.rgb565Swap ?? false;
-
-            // keep the internal (LVGL compatible) color format in sync
-            bitmapProperties.bpp = getLvglColorFormatForSglColorFormat(
-                colorFormat
-            );
-        }
-
-        const bitmap = createObject<Bitmap>(
+        return createObject<Bitmap>(
             projectStore,
-            bitmapProperties,
+            makeBitmapProperties(projectStore, image, name, bpp, sglOptions),
             Bitmap
         );
+    } catch (err) {
+        notification.error(err);
+        return undefined;
+    }
+}
 
-        return bitmap;
+// 文件夹位图：成员按文件名升序，控件里选中它就展开成很多项
+export async function createFolderBitmap(
+    projectStore: ProjectStore,
+    folderPath: string,
+    name?: string,
+    bpp?: number,
+    sglOptions?: SglImageOptions
+) {
+    try {
+        const fileNames = (await fs.promises.readdir(folderPath))
+            .filter(fileName => /\.(png|jpe?g)$/i.test(fileName))
+            .sort();
+
+        if (fileNames.length == 0) {
+            notification.error(`No image files found in '${folderPath}'`);
+            return undefined;
+        }
+
+        if (!name) {
+            name = getUniquePropertyValue(
+                projectStore.project.bitmaps,
+                "name",
+                path.basename(folderPath)
+            ) as string;
+        }
+
+        const members = fileNames.map(fileName =>
+            makeBitmapProperties(
+                projectStore,
+                getImageForFilePath(
+                    projectStore,
+                    path.join(folderPath, fileName)
+                ),
+                path.parse(fileName).name,
+                bpp,
+                sglOptions
+            )
+        );
+
+        const folderProperties = makeBitmapProperties(
+            projectStore,
+            members[0].image!,
+            name,
+            bpp,
+            sglOptions
+        );
+        folderProperties.images = members as Bitmap[];
+
+        return createObject<Bitmap>(projectStore, folderProperties, Bitmap);
     } catch (err) {
         notification.error(err);
         return undefined;

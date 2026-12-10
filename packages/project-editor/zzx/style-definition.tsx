@@ -38,6 +38,7 @@ import {
 } from "project-editor/zzx/style-helper";
 import { ColorFormat } from "project-editor/features/style/color-format";
 import type { ZzxStyle } from "./style";
+import { isZzxWidget, zzxRenderTypeName, getZzxWidgetBaseClass } from "project-editor/zzx/zzx-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -52,8 +53,8 @@ type Definition = {
 // 画布上判断是不是 Label：底色与渐变要额外补画
 function isZzxLabelWidget(widget: ZzxWidget | Page) {
     return (
-        widget instanceof ProjectEditor.ZzxWidgetClass &&
-        (widget as any).type == "ZzxLabelWidget"
+        isZzxWidget(widget) &&
+        zzxRenderTypeName((widget as any).type) == "ZzxLabelWidget"
     );
 }
 
@@ -641,8 +642,11 @@ export class ZzxStylesDefinition extends EezObject {
                                     return build.getLvglObjectAccessor(
                                         getAncestorOfType<ZzxWidget>(
                                             this,
-                                            ProjectEditor.ZzxWidgetClass
-                                                .classInfo
+                                            getZzxWidgetBaseClass(
+                                                ProjectEditor.getProjectStore(
+                                                    this
+                                                )
+                                            ).classInfo
                                         )!
                                     );
                                 },

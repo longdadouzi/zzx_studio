@@ -112,6 +112,19 @@ import type {
     ZzxTabviewWidget,
     ZzxDropdownWidget
 } from "project-editor/zzx/widgets/internal";
+import type {
+    ZzxV3Widget,
+    ZzxV3ScreenWidget,
+    ZzxV3ContainerWidget,
+    ZzxV3PanelWidget,
+    ZzxV3UserWidgetWidget,
+    ZzxV3TabWidget,
+    ZzxV3RollerWidget,
+    ZzxV3ButtonMatrixWidget,
+    ZzxV3LedWidget,
+    ZzxV3TabviewWidget,
+    ZzxV3DropdownWidget
+} from "project-editor/zzx-v3/widgets/internal";
 import type { LVGLStyle } from "project-editor/lvgl/style";
 import type { ZzxStyle } from "project-editor/zzx/style";
 import type { Property } from "project-editor/ui-components/PropertyGrid/Property";
@@ -208,6 +221,17 @@ export interface IProjectEditor {
     ZzxRollerWidgetClass: typeof ZzxRollerWidget;
     ZzxButtonMatrixWidgetClass: typeof ZzxButtonMatrixWidget;
     ZzxLedWidgetClass: typeof ZzxLedWidget;
+    ZzxV3WidgetClass: typeof ZzxV3Widget;
+    ZzxV3ScreenWidgetClass: typeof ZzxV3ScreenWidget;
+    ZzxV3ContainerWidgetClass: typeof ZzxV3ContainerWidget;
+    ZzxV3PanelWidgetClass: typeof ZzxV3PanelWidget;
+    ZzxV3UserWidgetWidgetClass: typeof ZzxV3UserWidgetWidget;
+    ZzxV3TabviewWidgetClass: typeof ZzxV3TabviewWidget;
+    ZzxV3TabWidgetClass: typeof ZzxV3TabWidget;
+    ZzxV3DropdownWidgetClass: typeof ZzxV3DropdownWidget;
+    ZzxV3RollerWidgetClass: typeof ZzxV3RollerWidget;
+    ZzxV3ButtonMatrixWidgetClass: typeof ZzxV3ButtonMatrixWidget;
+    ZzxV3LedWidgetClass: typeof ZzxV3LedWidget;
     ZzxStyleClass: typeof ZzxStyle;
     ZzxActionComponentClass: typeof ZzxActionComponent;
     LVGLPageEditorRuntimeClass: typeof LVGLPageEditorRuntime;

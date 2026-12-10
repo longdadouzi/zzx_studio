@@ -85,6 +85,7 @@ import { PAGES_ICON } from "project-editor/ui-components/icons";
 import { ProjectContext } from "project-editor/project/context";
 import { Property } from "project-editor/ui-components/PropertyGrid/Property";
 import { EezGuiLitePage } from "project-editor/eez-gui-lite/Page";
+import { isZzxUserWidgetWidget, isZzxWidget } from "project-editor/zzx/zzx-family";
 
 export const FLOW_FRAGMENT_PAGE_NAME = "$FlowFragment";
 
@@ -740,9 +741,12 @@ export class Page extends Flow {
 
             if ((!isUserWidget || zzxUserWidgetRoot) && isLVGLProject(project)) {
                 const isZZX = project.projectTypeTraits.isZZX;
+                const isZZXV3 = project.projectTypeTraits.isZZXV3;
 
                 const screenWidgetClass = isZZX
-                    ? ProjectEditor.ZzxScreenWidgetClass
+                    ? isZZXV3
+                        ? ProjectEditor.ZzxV3ScreenWidgetClass
+                        : ProjectEditor.ZzxScreenWidgetClass
                     : ProjectEditor.LVGLScreenWidgetClass;
 
                 components.push(
@@ -754,7 +758,9 @@ export class Page extends Flow {
                         ),
                         {
                             type: isZZX
-                                ? "ZzxScreenWidget"
+                                ? isZZXV3
+                                    ? "ZzxV3ScreenWidget"
+                                    : "ZzxScreenWidget"
                                 : "LVGLScreenWidget",
                             left: 0,
                             leftUnit: "px",
@@ -1468,7 +1474,7 @@ export class Page extends Flow {
         const widgets: ZzxWidget[] = [];
 
         for (const widget of visitObjects(this.components)) {
-            if (widget instanceof ProjectEditor.ZzxWidgetClass) {
+            if (isZzxWidget(widget)) {
                 widgets.push(widget);
             }
         }
@@ -1481,12 +1487,11 @@ export class Page extends Flow {
 
         const addWidgets = (page: Page, widgetPath: ZzxWidget[]) => {
             for (const widget of visitObjects(page.components)) {
-                if (widget instanceof ProjectEditor.ZzxWidgetClass) {
+                if (isZzxWidget(widget)) {
                     allWidgets.push([...widgetPath, widget]);
 
                     if (
-                        widget instanceof
-                        ProjectEditor.ZzxUserWidgetWidgetClass
+                        isZzxUserWidgetWidget(widget)
                     ) {
                         const userWidgetPage = widget.userWidgetPage;
                         if (userWidgetPage && !widget.isCycleDetected) {

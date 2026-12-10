@@ -786,8 +786,14 @@ export const PROJECT_TYPE_NAMES: { [key: string]: string } = {
     [ProjectType.FIRMWARE_MODULE]: "EEZ-GUI Library",
     [ProjectType.LVGL]: "LVGL",
     [ProjectType.EEZ_GUI_LITE]: "EEZ-GUI Lite",
-    [ProjectType.ZZX]: "zZX"
+    [ProjectType.ZZX]: "zZX",
+    [ProjectType.ZZX_V3]: "zZX V3"
 };
+
+// zZX 家族：V1（SGL 后端）与 V3（LVGL 后端），工程设置项共用
+export function isZzxProjectType(projectType: ProjectType) {
+    return projectType === ProjectType.ZZX || projectType === ProjectType.ZZX_V3;
+}
 
 export type LVGLVersion = "8.4.0" | "9.2.2" | "9.3.0" | "9.4.0" | "9.5.0";
 // zZX project version (1.0 only)
@@ -801,6 +807,7 @@ export class General extends EezObject {
     commandsProtocol: CommandsProtocolType;
     lvglVersion: LVGLVersion;
     zzxVersion: ZzxProjectVersion;
+    zzxV3Version: string = "1.0";
     zzxModel: string;
     zzxBaudRate: string;
     zzxBacklight: number;
@@ -971,7 +978,19 @@ export class General extends EezObject {
                 ],
                 enumDisallowUndefined: true,
                 disabled: (general: General) =>
-                    general.projectType != ProjectType.ZZX,
+                    !isZzxProjectType(general.projectType),
+                defaultValue: "1.0"
+            },
+            {
+                name: "zzxV3Version",
+                displayName: _("zzx.v3.version", "zZX V3 version"),
+                type: PropertyType.Enum,
+                enumItems: [
+                    { id: "1.0", label: "1.0" }
+                ],
+                enumDisallowUndefined: true,
+                disabled: (general: General) =>
+                    general.projectType !== ProjectType.ZZX_V3,
                 defaultValue: "1.0"
             },
             {
@@ -985,7 +1004,7 @@ export class General extends EezObject {
                     })),
                 // 不选型号 = 调试工程，分辨率可手改，所以这里允许空
                 disabled: (general: General) =>
-                    general.projectType != ProjectType.ZZX
+                    !isZzxProjectType(general.projectType)
             },
             {
                 name: "zzxBaudRate",
@@ -997,14 +1016,14 @@ export class General extends EezObject {
                 })),
                 enumDisallowUndefined: true,
                 disabled: (general: General) =>
-                    general.projectType != ProjectType.ZZX
+                    !isZzxProjectType(general.projectType)
             },
             {
                 name: "zzxBacklight",
                 displayName: _("settings.zzxBacklight", "Default backlight (%)"),
                 type: PropertyType.Number,
                 disabled: (general: General) =>
-                    general.projectType != ProjectType.ZZX
+                    !isZzxProjectType(general.projectType)
             },
             {
                 name: "zzxVersionMajor",
@@ -1013,7 +1032,7 @@ export class General extends EezObject {
                 defaultValue: "01",
                 propertyGridColumnComponent: ZzxVersionPartPropertyUI,
                 disabled: (general: General) =>
-                    general.projectType != ProjectType.ZZX
+                    !isZzxProjectType(general.projectType)
             },
             {
                 name: "zzxVersionMinor",
@@ -1022,7 +1041,7 @@ export class General extends EezObject {
                 defaultValue: "00",
                 propertyGridColumnComponent: ZzxVersionPartPropertyUI,
                 disabled: (general: General) =>
-                    general.projectType != ProjectType.ZZX
+                    !isZzxProjectType(general.projectType)
             },
             {
                 name: "zzxProtocol",
@@ -1034,7 +1053,7 @@ export class General extends EezObject {
                 })),
                 enumDisallowUndefined: true,
                 disabled: (general: General) =>
-                    general.projectType != ProjectType.ZZX
+                    !isZzxProjectType(general.projectType)
             },
             {
                 name: "zzxFrameHeaderEnabled",
@@ -1042,7 +1061,7 @@ export class General extends EezObject {
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true,
                 disabled: (general: General) =>
-                    general.projectType != ProjectType.ZZX ||
+                    !isZzxProjectType(general.projectType) ||
                     general.zzxProtocol == "M0"
             },
             {
@@ -1054,7 +1073,7 @@ export class General extends EezObject {
                     "Hex bytes separated by space, max. 2 bytes, for example: 5A A5"
                 ),
                 disabled: (general: General) =>
-                    general.projectType != ProjectType.ZZX ||
+                    !isZzxProjectType(general.projectType) ||
                     general.zzxProtocol == "M0" ||
                     !general.zzxFrameHeaderEnabled
             },
@@ -1068,7 +1087,7 @@ export class General extends EezObject {
                 })),
                 enumDisallowUndefined: true,
                 disabled: (general: General) =>
-                    general.projectType != ProjectType.ZZX ||
+                    !isZzxProjectType(general.projectType) ||
                     general.zzxProtocol == "M0"
             },
             {
@@ -1080,7 +1099,7 @@ export class General extends EezObject {
                     "Byte access b[i], sum(b[a..b]) and xor(b[a..b]) with operators, for example: xor(b[0..3]) + b[4]"
                 ),
                 disabled: (general: General) =>
-                    general.projectType != ProjectType.ZZX ||
+                    !isZzxProjectType(general.projectType) ||
                     general.zzxProtocol == "M0" ||
                     general.zzxChecksum != "custom"
             },
@@ -1151,7 +1170,7 @@ export class General extends EezObject {
                 type: PropertyType.Number,
                 // 选了型号的工程分辨率跟型号走：照样显示，只是不能改
                 readOnlyInPropertyGrid: (general: General) =>
-                    general.projectType === ProjectType.ZZX &&
+                    isZzxProjectType(general.projectType) &&
                     !!general.zzxModel,
                 hideInPropertyGrid: (general: General) =>
                     !ProjectEditor.getProject(general).projectTypeTraits
@@ -1162,7 +1181,7 @@ export class General extends EezObject {
                 displayName: _("settings.displayHeight", "Display height"),
                 type: PropertyType.Number,
                 readOnlyInPropertyGrid: (general: General) =>
-                    general.projectType === ProjectType.ZZX &&
+                    isZzxProjectType(general.projectType) &&
                     !!general.zzxModel,
                 hideInPropertyGrid: (general: General) =>
                     !ProjectEditor.getProject(general).projectTypeTraits
@@ -1225,7 +1244,7 @@ export class General extends EezObject {
                         general.projectType != ProjectType.FIRMWARE &&
                         general.projectType != ProjectType.FIRMWARE_MODULE &&
                         general.projectType != ProjectType.LVGL &&
-                        general.projectType != ProjectType.ZZX
+                        !isZzxProjectType(general.projectType)
                     );
                 }
             },
@@ -1326,7 +1345,7 @@ export class General extends EezObject {
             }
         ],
         check: (general: General, messages: IMessage[]) => {
-            if (general.projectType == ProjectType.ZZX) {
+            if (isZzxProjectType(general.projectType)) {
                 if (general.zzxFrameHeaderEnabled) {
                     const error = checkZzxFrameHeader(general.zzxFrameHeader || "");
                     if (error) {
@@ -1506,7 +1525,7 @@ export class General extends EezObject {
                 jsObject.cacheFonts = false;
             }
 
-            if (jsObject.projectType == ProjectType.ZZX) {
+            if (isZzxProjectType(jsObject.projectType)) {
                 // zzxModel 不补默认值：没选型号的是调试工程，分辨率要能手动改
                 if (!jsObject.zzxBaudRate) {
                     jsObject.zzxBaudRate = "115200";
@@ -2343,7 +2362,7 @@ export class Project extends EezObject {
         }
 
         // ZZX：用户控件模板列在「页面」右边的标签里，同一个 tabset 一次只显示一个
-        if (projectType == ProjectType.ZZX) {
+        if (isZzxProjectType(projectType)) {
             enableTab(
                 this._store.layoutModels.rootEditor,
                 LayoutModels.USER_WIDGETS_TAB_ID,
@@ -2477,7 +2496,7 @@ export class Project extends EezObject {
             LayoutModels.ZZX_COMMANDS_TAB_ID,
             LayoutModels.ZZX_COMMANDS_TAB,
             FlexLayout.DockLocation.RIGHT,
-            projectType == ProjectType.ZZX
+            isZzxProjectType(projectType)
         );
     }
 

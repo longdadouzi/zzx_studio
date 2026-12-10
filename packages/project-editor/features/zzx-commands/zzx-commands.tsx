@@ -17,6 +17,7 @@ import { ProjectEditor } from "project-editor/project-editor-interface";
 import type { ProjectEditorFeature } from "project-editor/store/features";
 import { getZzxWidgetTargetLabel } from "project-editor/zzx/widget-common";
 import { _ } from "eez-studio-shared/i18n";
+import { isZzxScreenWidget, isZzxUserWidgetWidget } from "project-editor/zzx/zzx-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -90,8 +91,8 @@ export function getZzxProjectWidgetNames(object: IEezObject): EnumItem[] {
 
         for (const widget of page?._zzxWidgets || []) {
             if (
-                widget instanceof ProjectEditor.ZzxScreenWidgetClass ||
-                widget instanceof ProjectEditor.ZzxUserWidgetWidgetClass
+                isZzxScreenWidget(widget) ||
+                isZzxUserWidgetWidget(widget)
             ) {
                 continue;
             }

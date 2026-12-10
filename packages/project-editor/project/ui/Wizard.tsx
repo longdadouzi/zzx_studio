@@ -157,6 +157,32 @@ async function loadTemplateFile(
 
 const SAVED_OPTIONS_VERSION = 12;
 
+/** zZX V3 的控件类名带 V3 中缀：模板里的 Zzx*Widget 全部换成 ZzxV3*Widget */
+function rewriteZzxV3WidgetTypes(node: any) {
+    if (node == null || typeof node != "object") {
+        return;
+    }
+
+    if (Array.isArray(node)) {
+        node.forEach(rewriteZzxV3WidgetTypes);
+        return;
+    }
+
+    for (const key of Object.keys(node)) {
+        const value = node[key];
+
+        if (
+            typeof value == "string" &&
+            value.startsWith("Zzx") &&
+            !value.startsWith("ZzxV3")
+        ) {
+            node[key] = "ZzxV3" + value.substring(4);
+        } else {
+            rewriteZzxV3WidgetTypes(value);
+        }
+    }
+}
+
 // ZZX Studio: 暂时隐藏 LVGL 工程入口（代码保留，把这行改回 true 即恢复）
 const SHOW_LVGL_PROJECT_TYPES = false;
 
@@ -714,6 +740,20 @@ export class WizardModel {
                 projectName: "zZX-超值型",
                 description:
                     "Start your new zZX-超值型 project development here.",
+                projectFileUrl: getTemplatePathOrUrl(
+                    "templates/v0.23.0/ZZX-1.0.eez-project"
+                )
+            },
+            // zZX V3：渲染后端是 LVGL 8，模板先沿用 zZX 那份
+            {
+                id: ProjectType.ZZX_V3,
+                projectType: PROJECT_TYPE_NAMES[ProjectType.ZZX_V3],
+                image: LVGL_PROJECT_ICON(128),
+                projectName: _("zzx.v3.projectName", "zZX V3"),
+                description: _(
+                    "zzx.v3.description",
+                    "zZX project with the LVGL 8 rendering backend"
+                ),
                 projectFileUrl: getTemplatePathOrUrl(
                     "templates/v0.23.0/ZZX-1.0.eez-project"
                 )
@@ -1401,6 +1441,40 @@ export class WizardModel {
                         }
                     }
 
+                    // zZX V3：渲染后端是 LVGL 8，分辨率跟型号走，没型号就用模板里的
+                    if (this.type == ProjectType.ZZX_V3) {
+                        const general = projectTemplate.settings.general;
+                        general.projectType = ProjectType.ZZX_V3;
+                        general.lvglVersion = "8.4.0";
+                        general.zzxV3Version = "1.0";
+                        general.displayWidth =
+                            zzxModel?.width ?? general.displayWidth;
+                        general.displayHeight =
+                            zzxModel?.height ?? general.displayHeight;
+                        general.circularDisplay =
+                            zzxModel?.round ?? !!general.circularDisplay;
+                        if (zzxModel) {
+                            general.zzxModel = zzxModel.id;
+                        }
+
+                        // 模板里的控件是 V1 的类名，V3 要换成 ZzxV3*Widget
+                        rewriteZzxV3WidgetTypes(projectTemplate);
+
+                        // 画布跟型号走：页面和根 Screen 都改成型号的画布尺寸
+                        if (zzxModel) {
+                            for (const page of projectTemplate.userPages || []) {
+                                page.width = zzxModel.width;
+                                page.height = zzxModel.height;
+                                for (const component of page.components || []) {
+                                    if (component.type == "ZzxV3ScreenWidget") {
+                                        component.width = zzxModel.width;
+                                        component.height = zzxModel.height;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     let projectTemplateStr = JSON.stringify(
                         projectTemplate,
                         undefined,
@@ -1869,6 +1943,12 @@ const ProjectTypeComponent = observer(
                                 ...(projectType.projectType == PROJECT_TYPE_NAMES[ProjectType.ZZX]
                                     ? {
                                           "zZX version": "1.0"
+                                      }
+                                    : {}),
+                                ...(projectType.projectType ==
+                                PROJECT_TYPE_NAMES[ProjectType.ZZX_V3]
+                                    ? {
+                                          "zZX V3 version": "1.0"
                                       }
                                     : {})
                             }}

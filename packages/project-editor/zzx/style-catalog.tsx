@@ -19,6 +19,7 @@ import {
 } from "project-editor/zzx/lvgl-constants";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import { registerSystemEnum } from "project-editor/features/variable/value-type";
+import { zzxRenderTypeName } from "project-editor/zzx/zzx-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -117,7 +118,7 @@ export function makeEnumPropertyInfo(
             name: key,
             value: enumItemToCode[key]
         })),
-        projectTypes: [ProjectType.ZZX]
+        projectTypes: [ProjectType.ZZX, ProjectType.ZZX_V3]
     });
 
     //
@@ -204,11 +205,11 @@ const BG_OPA_WIDGETS = BG_COLOR_WIDGETS.filter(
     widgetType => widgetType != "ZzxSliderWidget"
 );
 
-// 圆角走通用路径（二维码不吃背景色 / 边框 / 圆角）
+// 圆角走通用路径（二维码不吃背景色 / 边框 / 圆角）；圆环的半径由两个专属属性决定
 const RADIUS_WIDGETS = BG_COLOR_WIDGETS.concat([
     "ZzxImageWidget",
     "ZzxImgbuttonWidget"
-]);
+]).filter(widgetType => widgetType != "ZzxRingWidget");
 
 // 边框色
 const BORDER_COLOR_WIDGETS = [
@@ -294,6 +295,7 @@ const TEXT_FONT_WIDGETS = [
     "ZzxCheckboxWidget",
     "ZzxDropdownWidget",
     "ZzxListButtonWidget",
+    "ZzxSpinboxWidget",
     "ZzxPolygonWidget",
     "ZzxTextBoxWidget",
     "ZzxTextEditWidget",
@@ -1150,11 +1152,14 @@ export function isZzxStylePropertyVisible(
         return false;
     }
 
+    // 属性表按 V1 的控件名写；V3 的控件名带 V3 中缀，归一后再比
+    const type = widgetType != undefined ? zzxRenderTypeName(widgetType) : undefined;
+
     if (part == "MAIN") {
         if (propertyInfo.widgetTypes) {
             return (
-                widgetType != undefined &&
-                propertyInfo.widgetTypes.indexOf(widgetType) != -1
+                type != undefined &&
+                propertyInfo.widgetTypes.indexOf(type) != -1
             );
         }
         return true;
@@ -1173,8 +1178,8 @@ export function isZzxStylePropertyVisible(
             return true;
         }
         if (
-            widgetType != undefined &&
-            partScope.widgetTypes.indexOf(widgetType) != -1
+            type != undefined &&
+            partScope.widgetTypes.indexOf(type) != -1
         ) {
             return true;
         }
