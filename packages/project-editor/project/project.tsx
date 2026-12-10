@@ -64,7 +64,8 @@ import type { Bitmap } from "project-editor/features/bitmap/bitmap";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import {
     ZZX_MODELS,
-    zzxModelById
+    zzxModelById,
+    zzxModelResolution
 } from "project-editor/zzx/model-catalog";
 import {
     ZZX_BAUD_OPTIONS,
@@ -856,6 +857,24 @@ export class General extends EezObject {
                 if (model) {
                     values.displayWidth = model.width;
                     values.displayHeight = model.height;
+                    values.circularDisplay = model.round;
+
+                    // 画布也跟型号走：页面和根 Screen 一起改成型号的画布尺寸
+                    const projectStore = ProjectEditor.getProjectStore(object);
+                    for (const page of ProjectEditor.getProject(object)
+                        .userPages) {
+                        projectStore.updateObject(page, {
+                            width: model.width,
+                            height: model.height
+                        });
+                        const screenWidget = page.lvglScreenWidget;
+                        if (screenWidget) {
+                            projectStore.updateObject(screenWidget, {
+                                width: model.width,
+                                height: model.height
+                            });
+                        }
+                    }
                 }
             }
 
@@ -962,7 +981,7 @@ export class General extends EezObject {
                 enumItems: () =>
                     ZZX_MODELS.map(model => ({
                         id: model.id,
-                        label: `${model.name}  ${model.width} x ${model.height}`
+                        label: `${model.name}  ${zzxModelResolution(model)}`
                     })),
                 // 不选型号 = 调试工程，分辨率可手改，所以这里允许空
                 disabled: (general: General) =>
@@ -1130,10 +1149,11 @@ export class General extends EezObject {
                 name: "displayWidth",
                 displayName: _("settings.displayWidth", "Display width"),
                 type: PropertyType.Number,
-                disabled: (general: General) =>
-                    // 选了型号的工程分辨率跟型号走；调试工程（没选型号）可以手改
-                    (general.projectType === ProjectType.ZZX &&
-                        !!general.zzxModel) ||
+                // 选了型号的工程分辨率跟型号走：照样显示，只是不能改
+                readOnlyInPropertyGrid: (general: General) =>
+                    general.projectType === ProjectType.ZZX &&
+                    !!general.zzxModel,
+                hideInPropertyGrid: (general: General) =>
                     !ProjectEditor.getProject(general).projectTypeTraits
                         .hasDisplaySizeProperty
             },
@@ -1141,10 +1161,10 @@ export class General extends EezObject {
                 name: "displayHeight",
                 displayName: _("settings.displayHeight", "Display height"),
                 type: PropertyType.Number,
-                disabled: (general: General) =>
-                    // 选了型号的工程分辨率跟型号走；调试工程（没选型号）可以手改
-                    (general.projectType === ProjectType.ZZX &&
-                        !!general.zzxModel) ||
+                readOnlyInPropertyGrid: (general: General) =>
+                    general.projectType === ProjectType.ZZX &&
+                    !!general.zzxModel,
+                hideInPropertyGrid: (general: General) =>
                     !ProjectEditor.getProject(general).projectTypeTraits
                         .hasDisplaySizeProperty
             },

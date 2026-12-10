@@ -2,6 +2,7 @@ import type { Page } from "project-editor/features/page/page";
 import type { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
 import { walkWidgets } from "./geometry";
 import { PAINTERS } from "./painters";
+import { drawScreenMask } from "./screen-mask";
 import { resolveStyle } from "./style";
 import { createTheme } from "./theme";
 
@@ -43,4 +44,7 @@ export function renderZzxCanvas(
         painter(ctx, widget, rect, style, theme, runtime);
         ctx.restore();
     });
+
+    const general = runtime.project.settings.general;
+    drawScreenMask(ctx, pageRect, general.zzxModel, general.circularDisplay);
 }

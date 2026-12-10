@@ -49,6 +49,7 @@ import {
     ZZX_MODELS,
     ZZX_TIERS,
     zzxModelById,
+    zzxModelResolution,
     zzxModelsOfTier,
     zzxTierFolderId,
     zzxTierIdFromFolder,
@@ -644,12 +645,12 @@ export class WizardModel {
             projectType: PROJECT_TYPE_NAMES[ProjectType.ZZX],
             image: ZZX_ICON_MODEL,
             projectName: model.name,
-            description: `${model.width} x ${model.height}`,
+            description: zzxModelResolution(model),
             displayWidth: model.width,
             displayHeight: model.height,
-            // ZZX has its own template (ZZX-1.0.eez-project) — no version mapping needed
+            // 每个型号一份模板：屏幕尺寸 / 圆屏已经烘焙在模板里
             projectFileUrl: getTemplatePathOrUrl(
-                "templates/v0.23.0/ZZX-1.0.eez-project"
+                "templates/v0.23.0/" + model.id + ".eez-project"
             )
         }));
     }
@@ -1385,6 +1386,19 @@ export class WizardModel {
                         projectTemplate.settings.general.zzxModel = zzxModel.id;
                         projectTemplate.settings.general.displayWidth = zzxModel.width;
                         projectTemplate.settings.general.displayHeight = zzxModel.height;
+                        projectTemplate.settings.general.circularDisplay = zzxModel.round;
+
+                        // 画布跟型号走：页面和根 Screen 都改成型号的画布尺寸
+                        for (const page of projectTemplate.userPages || []) {
+                            page.width = zzxModel.width;
+                            page.height = zzxModel.height;
+                            for (const component of page.components || []) {
+                                if (component.type == "ZzxScreenWidget") {
+                                    component.width = zzxModel.width;
+                                    component.height = zzxModel.height;
+                                }
+                            }
+                        }
                     }
 
                     let projectTemplateStr = JSON.stringify(

@@ -22,10 +22,22 @@ export interface ZzxModel {
     tier: ZzxTierId;
     /** 显示名 */
     name: string;
-    /** 屏幕分辨率 */
+    /** 画布宽：画图用，也是写进 .zzb 的 display 宽 */
     width: number;
+    /** 画布高：画图用，也是写进 .zzb 的 display 高 */
     height: number;
+    /** 圆屏：画布按圆形遮罩预览 */
+    round: boolean;
+    /** 实际可见高度：圆屏底部切掉一截时比画布矮 */
+    visibleHeight: number;
+    /** Flash 预算（字节）：.zzb 装得下的上限 */
+    flashBytes: number;
+    /** RAM 预算（字节）：控件 + 动作的堆上限 */
+    ramBytes: number;
 }
+
+const MB = 1024 * 1024;
+const KB = 1024;
 
 export const ZZX_TIERS: ZzxTier[] = [
     {
@@ -47,53 +59,71 @@ export const ZZX_TIERS: ZzxTier[] = [
 
 export const ZZX_MODELS: ZzxModel[] = [
     {
-        id: "ZZX-V43",
+        id: "ZZX_F12B_L090_Z01",
         tier: "value",
-        name: "ZZX-V43",
-        width: 480,
-        height: 272
+        name: "ZZX_F12B_L090_Z01",
+        width: 128,
+        height: 128,
+        round: true,
+        visibleHeight: 128,
+        flashBytes: 2 * MB,
+        ramBytes: 16 * KB
     },
     {
-        id: "ZZX-V70",
+        id: "ZZX_F8_L096_Z01",
         tier: "value",
-        name: "ZZX-V70",
-        width: 800,
-        height: 480
+        name: "ZZX_F8_L096_Z01",
+        width: 160,
+        height: 80,
+        round: false,
+        visibleHeight: 80,
+        flashBytes: 2 * MB,
+        ramBytes: 16 * KB
     },
     {
-        id: "ZZX-G43",
-        tier: "general",
-        name: "ZZX-G43",
-        width: 480,
-        height: 272
+        // 画布 128x128，屏是圆的且底部切掉 13 行 → 看得见的只有 128x115
+        id: "ZZX_F12B_L099_Z01",
+        tier: "value",
+        name: "ZZX_F12B_L099_Z01",
+        width: 128,
+        height: 128,
+        round: true,
+        visibleHeight: 115,
+        flashBytes: 2 * MB,
+        ramBytes: 16 * KB
     },
     {
-        id: "ZZX-G70",
-        tier: "general",
-        name: "ZZX-G70",
-        width: 800,
-        height: 480
+        id: "ZZX_F8_L114_Z01",
+        tier: "value",
+        name: "ZZX_F8_L114_Z01",
+        width: 135,
+        height: 240,
+        round: false,
+        visibleHeight: 240,
+        flashBytes: 4 * MB,
+        ramBytes: 32 * KB
     },
     {
-        id: "ZZX-G101",
-        tier: "general",
-        name: "ZZX-G101",
-        width: 1024,
-        height: 600
+        id: "ZZX_F12_L128_Z01",
+        tier: "value",
+        name: "ZZX_F12_L128_Z01",
+        width: 240,
+        height: 240,
+        round: true,
+        visibleHeight: 240,
+        flashBytes: 4 * MB,
+        ramBytes: 32 * KB
     },
     {
-        id: "ZZX-P70",
-        tier: "performance",
-        name: "ZZX-P70",
-        width: 800,
-        height: 480
-    },
-    {
-        id: "ZZX-P101",
-        tier: "performance",
-        name: "ZZX-P101",
-        width: 1024,
-        height: 600
+        id: "ZZX_F12_L138_Z01",
+        tier: "value",
+        name: "ZZX_F12_L138_Z01",
+        width: 240,
+        height: 240,
+        round: true,
+        visibleHeight: 240,
+        flashBytes: 4 * MB,
+        ramBytes: 32 * KB
     }
 ];
 
@@ -103,6 +133,11 @@ export function zzxTierById(id: string): ZzxTier | undefined {
 
 export function zzxModelById(id: string): ZzxModel | undefined {
     return ZZX_MODELS.find(model => model.id === id);
+}
+
+/** 型号的分辨率文本：圆屏按实际可见高度写 */
+export function zzxModelResolution(model: ZzxModel): string {
+    return `${model.width} x ${model.visibleHeight}`;
 }
 
 export function zzxModelsOfTier(tierId: string): ZzxModel[] {
