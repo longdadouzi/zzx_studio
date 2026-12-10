@@ -29,7 +29,8 @@ import {
     BUILT_IN_FONTS,
     lvglPropertiesMap,
     ZzxPropertyInfo,
-    text_font_property_info
+    text_font_property_info,
+    bg_opa_property_info
 } from "project-editor/zzx/style-catalog";
 import {
     getSelectorBuildCode,
@@ -47,6 +48,14 @@ type Definition = {
         };
     };
 };
+
+// 画布上判断是不是 Label：底色与渐变要额外补画
+function isZzxLabelWidget(widget: ZzxWidget | Page) {
+    return (
+        widget instanceof ProjectEditor.ZzxWidgetClass &&
+        (widget as any).type == "ZzxLabelWidget"
+    );
+}
 
 export class ZzxStylesDefinition extends EezObject {
     definition: Definition;
@@ -552,6 +561,55 @@ export class ZzxStylesDefinition extends EezObject {
                         }
                     }
                 );
+            });
+        });
+
+        // 画布对齐运行时的两处补丁：渐变开始色盖掉背景颜色；Label 的底色要自己点亮
+        Object.keys(this.definition).forEach(part => {
+            Object.keys(this.definition[part]).forEach(state => {
+                const props = this.definition[part][state];
+                const selectorCode = getSelectorCode(this, part, state);
+
+                const startColor = props["bg_grad_start_color"];
+                if (startColor !== undefined) {
+                    const propertyInfo = lvglPropertiesMap.get(
+                        "bg_grad_start_color"
+                    );
+                    if (propertyInfo) {
+                        runtime.lvglSetAndUpdateColor(
+                            startColor,
+                            (wasm, colorNum) => {
+                                wasm._lvglObjSetLocalStylePropColor(
+                                    obj,
+                                    runtime.getLvglStylePropCode(
+                                        propertyInfo.lvglStyleProp.code
+                                    ),
+                                    colorNum,
+                                    selectorCode
+                                );
+                            }
+                        );
+                    }
+                }
+
+                // Label 运行时没有独立背景 alpha（底色跟着文字 alpha 画），画布上 LVGL 默认透明
+                if (
+                    isZzxLabelWidget(widget) &&
+                    props["bg_opa"] === undefined &&
+                    (props["bg_color"] !== undefined ||
+                        startColor !== undefined ||
+                        (props["bg_grad_dir"] !== undefined &&
+                            props["bg_grad_dir"] != "NONE"))
+                ) {
+                    runtime.wasm._lvglObjSetLocalStylePropNum(
+                        obj,
+                        runtime.getLvglStylePropCode(
+                            bg_opa_property_info.lvglStyleProp.code
+                        ),
+                        255,
+                        selectorCode
+                    );
+                }
             });
         });
     }

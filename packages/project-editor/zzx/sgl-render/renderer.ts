@@ -1,6 +1,7 @@
 import type { Page } from "project-editor/features/page/page";
 import type { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
 import { walkWidgets } from "./geometry";
+import { isOverlayPaintedWidget, isSelfDrawnWidget } from "./widget-types";
 import { PAINTERS } from "./painters";
 import { drawScreenMask } from "./screen-mask";
 import { resolveStyle } from "./style";
@@ -30,6 +31,10 @@ export function renderZzxCanvas(
     };
 
     walkWidgets(root, pageRect, (widget, rect, clip) => {
+        if (!isSelfDrawnWidget(widget) && !isOverlayPaintedWidget(widget)) {
+            return;
+        }
+
         const painter = PAINTERS[widget.type];
         if (!painter) {
             return;

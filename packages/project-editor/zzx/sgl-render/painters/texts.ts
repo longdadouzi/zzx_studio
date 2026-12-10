@@ -1,6 +1,13 @@
-import { resolveColor, resolveFont } from "../style";
-import { drawText, fillRect, measureText, strokeRect } from "../draw";
-import { ZzxPainter } from "../types";
+import { readLocalStyle, resolveColor, resolveFont } from "../style";
+import {
+    drawText,
+    fillRect,
+    fillRectGradient,
+    measureText,
+    measureTextBox,
+    strokeRect
+} from "../draw";
+import { ZzxPainter, ZzxRect } from "../types";
 
 ////////////////////////////////////////////////////////////////////////////////
 // 状态栏 / 单行输入框 / 多行输入框 / 文本列表
@@ -284,4 +291,108 @@ export const paintTextList: ZzxPainter = (
         style.textColor,
         style.bgOpa
     );
+};
+
+/** 文字在框里的位置：和 SGL 的 sgl_get_align_pos 同一个算法（框宽高 − 文字宽高） */
+function alignTextPos(
+    rect: ZzxRect,
+    textW: number,
+    textH: number,
+    align: string
+) {
+    const x = align.includes("LEFT")
+        ? rect.x
+        : align.includes("RIGHT")
+          ? rect.x + rect.w - textW
+          : rect.x + Math.trunc((rect.w - textW) / 2);
+
+    const y = align.startsWith("TOP")
+        ? rect.y
+        : align.startsWith("BOTTOM")
+          ? rect.y + rect.h - textH
+          : rect.y + Math.trunc((rect.h - textH) / 2);
+
+    return { x, y };
+}
+
+/** Label：底色 / 边框 / 渐变按 SGL 的 label 画，文字按九向放进框里 */
+export const paintLabel: ZzxPainter = (
+    ctx,
+    widget,
+    rect,
+    style,
+    theme,
+    runtime
+) => {
+    const w = widget as any;
+
+    // 底色 / 渐变、边框、文字各听各的透明度
+    const clampOpa = (value: any, fallback: number) =>
+        typeof value == "number" ? Math.max(0, Math.min(255, value)) : fallback;
+
+    const textOpa = clampOpa(readLocalStyle(widget, "text_opa"), 255);
+    const bgOpa = clampOpa(readLocalStyle(widget, "bg_opa"), 0);
+    const borderOpa = clampOpa(readLocalStyle(widget, "border_opa"), 255);
+
+    const borderWidth = style.borderMasked ? 0 : Math.max(0, style.borderWidth);
+
+    // 底色画在边框内侧（和 sgl_draw_rect 一样）
+    const fillArea: ZzxRect = {
+        x: rect.x + borderWidth,
+        y: rect.y + borderWidth,
+        w: rect.w - borderWidth * 2,
+        h: rect.h - borderWidth * 2
+    };
+    const fillRadius = style.radius - borderWidth;
+
+    const bgColor = readLocalStyle(widget, "bg_color");
+    const gradDir = readLocalStyle(widget, "bg_grad_dir");
+    const gradOn = typeof gradDir == "string" && gradDir != "NONE";
+
+    if (gradOn && bgOpa > 0) {
+        const start = readLocalStyle(widget, "bg_grad_start_color");
+        const end = readLocalStyle(widget, "bg_grad_color");
+        fillRectGradient(
+            ctx,
+            fillArea,
+            fillRadius,
+            resolveColor(runtime, start ?? bgColor ?? "#000000"),
+            resolveColor(runtime, end ?? "#ffffff"),
+            gradDir,
+            readLocalStyle(widget, "bg_main_stop") ?? 0,
+            readLocalStyle(widget, "bg_grad_stop") ?? 255,
+            bgOpa
+        );
+    } else if (bgOpa > 0 && typeof bgColor == "string" && bgColor.length > 0) {
+        fillRect(
+            ctx,
+            fillArea,
+            fillRadius,
+            resolveColor(runtime, bgColor),
+            bgOpa
+        );
+    }
+
+    if (borderWidth > 0) {
+        strokeRect(
+            ctx,
+            rect,
+            style.radius,
+            style.borderColor,
+            borderOpa,
+            borderWidth
+        );
+    }
+
+    const text = w.textType == "expression" ? w.previewValue ?? "" : w.text ?? "";
+    if (!text) {
+        return;
+    }
+
+    const font = resolveFont(widget, theme);
+    const box = measureTextBox(ctx, text, font);
+    const pos = alignTextPos(fillArea, box.w, box.h, style.textAlign);
+
+    // 按基线画：行盒顶落在 pos.y，底正好是 pos.y + box.h
+    drawText(ctx, text, pos.x, pos.y + box.ascent, style.textColor, textOpa, font, "LEFT", "alphabetic");
 };

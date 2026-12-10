@@ -17,6 +17,7 @@ import type { ZzxWidget } from "project-editor/zzx/widgets";
 import type { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
 import { evalConstantExpression } from "project-editor/flow/expression";
 import { ZZX_USER_WIDGET_ADDR_MIN } from "project-editor/zzx/zzx-addresses";
+import { getListParent } from "project-editor/zzx/list-layout";
 
 export function getCode<T extends string>(
     arr: T[],
@@ -312,6 +313,7 @@ export function isGeometryControlledByParent(widget: ZzxWidget) {
     if (
         getDropdown(widget) ||
         getTabview(widget) ||
+        getListParent(widget) ||
         widget instanceof ProjectEditor.ZzxTabWidgetClass
     ) {
         return true;

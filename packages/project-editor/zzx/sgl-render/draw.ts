@@ -85,6 +85,16 @@ function roundRectPath(
     ctx.closePath();
 }
 
+export function clipRoundRect(
+    ctx: CanvasRenderingContext2D,
+    rect: ZzxRect,
+    radius: number
+) {
+    ctx.beginPath();
+    roundRectPath(ctx, rect, clampRadius(radius, rect.w, rect.h));
+    ctx.clip();
+}
+
 export function fillCircle(
     ctx: CanvasRenderingContext2D,
     cx: number,
@@ -184,7 +194,8 @@ export function drawText(
     color: string,
     alpha: number,
     font: string,
-    align: "LEFT" | "CENTER" | "RIGHT" = "LEFT"
+    align: "LEFT" | "CENTER" | "RIGHT" = "LEFT",
+    baseline: CanvasTextBaseline = "top"
 ) {
     if (!text || alpha <= 0) {
         return;
@@ -194,7 +205,7 @@ export function drawText(
     ctx.fillStyle = color;
     ctx.font = font;
     ctx.textAlign = align == "CENTER" ? "center" : align == "RIGHT" ? "right" : "left";
-    ctx.textBaseline = "top";
+    ctx.textBaseline = baseline;
     ctx.fillText(text, x, y);
     ctx.restore();
 }
@@ -210,8 +221,96 @@ export function measureText(ctx: CanvasRenderingContext2D, text: string, font: s
     return width;
 }
 
+/** 文字的真实行盒：宽是字形推进宽，高是字体行盒（和 SGL 的 font height 同一口径） */
+export function measureTextBox(
+    ctx: CanvasRenderingContext2D,
+    text: string,
+    font: string
+): { w: number; h: number; ascent: number } {
+    if (!text) {
+        return { w: 0, h: 0, ascent: 0 };
+    }
+
+    ctx.save();
+    ctx.font = font;
+    ctx.textBaseline = "alphabetic";
+    const m = ctx.measureText(text);
+    ctx.restore();
+
+    const ascent = m.fontBoundingBoxAscent ?? m.actualBoundingBoxAscent;
+    const descent = m.fontBoundingBoxDescent ?? m.actualBoundingBoxDescent;
+    if (ascent != undefined && descent != undefined && ascent + descent > 0) {
+        return { w: m.width, h: ascent + descent, ascent };
+    }
+
+    // 量不到行盒就退回字号
+    const size = fontSize(font);
+    return { w: m.width, h: size, ascent: size };
+}
+
 /** 从字体串里取字号 */
 export function fontSize(font: string): number {
     const match = font.match(/(\d+)px/);
     return match ? parseInt(match[1]) : 14;
+}
+
+/** 渐变填充：和 SGL 的 sgl_draw_fill_rect_grad 同一套（起点前全开始色、终点后全结束色） */
+export function fillRectGradient(
+    ctx: CanvasRenderingContext2D,
+    rect: ZzxRect,
+    radius: number,
+    startColor: string,
+    endColor: string,
+    dir: string,
+    startOffset: number,
+    endOffset: number,
+    alpha: number
+) {
+    if (alpha <= 0 || rect.w <= 0 || rect.h <= 0) {
+        return;
+    }
+
+    const s = Math.max(0, Math.min(1, startOffset / 255));
+    const e = Math.max(0, Math.min(1, endOffset / 255));
+
+    const vertical = dir == "VERTICAL" || dir == "VERTICAL_CENTER";
+    const centerOut = dir == "VERTICAL_CENTER" || dir == "HORIZONTAL_CENTER";
+
+    const grad = vertical
+        ? ctx.createLinearGradient(0, rect.y, 0, rect.y + rect.h)
+        : ctx.createLinearGradient(rect.x, 0, rect.x + rect.w, 0);
+
+    // d 是沿渐变轴的位置（0..1）；中心向外时 d 是离中心的距离
+    const stops: [number, string][] = [];
+    const push = (d: number, color: string) => {
+        if (centerOut) {
+            stops.push([0.5 - d / 2, color]);
+            stops.push([0.5 + d / 2, color]);
+        } else {
+            stops.push([d, color]);
+        }
+    };
+
+    push(0, startColor);
+    push(s, startColor);
+    if (s >= e) {
+        // 起点不早于终点：SGL 在 s 处直接跳到结束色
+        push(s, endColor);
+    } else {
+        push(e, endColor);
+    }
+    push(1, endColor);
+
+    stops.sort((a, b) => a[0] - b[0]);
+    for (const [offset, color] of stops) {
+        grad.addColorStop(Math.max(0, Math.min(1, offset)), color);
+    }
+
+    ctx.save();
+    ctx.globalAlpha = alpha / 255;
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    roundRectPath(ctx, rect, clampRadius(radius, rect.w, rect.h));
+    ctx.fill();
+    ctx.restore();
 }

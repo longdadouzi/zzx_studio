@@ -3,16 +3,108 @@ import { _ } from "eez-studio-shared/i18n";
 import { makeObservable } from "mobx";
 
 import {
+    findPropertyByNameInClassInfo,
     getDefaultValue,
-    makeDerivedClassInfo
+    IEezObject,
+    makeDerivedClassInfo,
+    PropertyInfo,
+    PropertyProps
 } from "project-editor/core/object";
 
 import { ProjectType } from "project-editor/project/project";
 
 import { ZzxLabelWidget, ZzxWidget } from "./internal";
+import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { getProjectStore } from "project-editor/store";
+import { Property } from "project-editor/ui-components/PropertyGrid/Property";
+import { observer } from "mobx-react";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
+
+// 按钮的「特定」组就是子 Label 的「特定」组：读写都落到子 Label 上
+function getButtonLabel(
+    widget: ZzxButtonWidget
+): ZzxLabelWidget | undefined {
+    return widget.children?.find(
+        (child): child is ZzxLabelWidget => child instanceof ZzxLabelWidget
+    );
+}
+
+const LabelPropertyProxy = observer(
+    class LabelPropertyProxy extends React.Component<PropertyProps> {
+        render() {
+            const labels = this.props.objects
+                .map(object => getButtonLabel(object as ZzxButtonWidget))
+                .filter((label): label is ZzxLabelWidget => !!label);
+
+            if (labels.length === 0) {
+                return null;
+            }
+
+            const propertyInfo =
+                findPropertyByNameInClassInfo(
+                    ZzxLabelWidget.classInfo,
+                    this.props.propertyInfo.name
+                ) ?? this.props.propertyInfo;
+
+            return (
+                <Property
+                    propertyInfo={propertyInfo}
+                    objects={labels}
+                    readOnly={this.props.readOnly}
+                    updateObject={(values: Object) => {
+                        const projectStore = getProjectStore(labels[0]);
+                        labels.forEach(label =>
+                            projectStore.updateObject(label, values)
+                        );
+                    }}
+                />
+            );
+        }
+    }
+);
+
+// 子 Label「特定」组的每个属性都在按钮上挂一份代理
+function makeLabelProxyProperties(): PropertyInfo[] {
+    return (ZzxLabelWidget.classInfo.properties ?? [])
+        .filter(
+            propertyInfo =>
+                propertyInfo.propertyGridGroup === specificGroup &&
+                !propertyInfo.hideInPropertyGrid
+        )
+        .map(labelPropertyInfo => {
+            const propertyInfo: PropertyInfo = Object.assign(
+                {},
+                labelPropertyInfo,
+                {
+                    propertyGridRowComponent: undefined,
+                    propertyGridFullRowComponent: undefined,
+                    propertyGridColumnComponent: LabelPropertyProxy,
+                    disabled: (object: IEezObject) => {
+                        const label = getButtonLabel(
+                            object as ZzxButtonWidget
+                        );
+                        return (
+                            !label ||
+                            (typeof labelPropertyInfo.disabled == "function"
+                                ? labelPropertyInfo.disabled(
+                                      label,
+                                      labelPropertyInfo
+                                  )
+                                : false)
+                        );
+                    }
+                }
+            );
+
+            if (propertyInfo.name == "text") {
+                propertyInfo.displayName = _("zzx.button.text", "Text");
+            }
+
+            return propertyInfo;
+        });
+}
 
 export class ZzxButtonWidget extends ZzxWidget {
     static classInfo = makeDerivedClassInfo(ZzxWidget.classInfo, {
@@ -22,7 +114,7 @@ export class ZzxButtonWidget extends ZzxWidget {
         componentPaletteGroupName: "!1Basic",
         componentPaletteLabel: _("lvgl.widget.button"),
 
-        properties: [],
+        properties: makeLabelProxyProperties(),
 
         defaultValue: {
             left: 0,

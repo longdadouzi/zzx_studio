@@ -9,6 +9,8 @@ import { ProjectType } from "project-editor/project/project";
 import { ZzxWidget } from "./internal";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import { getCode } from "project-editor/zzx/widget-common";
+import { getLvglFlagCodes } from "project-editor/zzx/lvgl-versions";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -112,5 +114,20 @@ export class ZzxScreenWidget extends ZzxWidget {
                 });
             }
         }
+
+        // SGL 的页面不滚动：画布上也不滚，滚动条一律不画
+        code.postWidgetExecute(() => {
+            const flagCodes: any = getLvglFlagCodes(this);
+            code.callObjectFunction(
+                code.isV9 ? "lv_obj_remove_flag" : "lv_obj_clear_flag",
+                code.lvglBuild
+                    ? "LV_OBJ_FLAG_SCROLLABLE"
+                    : getCode(["SCROLLABLE"], flagCodes)
+            );
+            code.callObjectFunction(
+                "lv_obj_set_scrollbar_mode",
+                code.constant("LV_SCROLLBAR_MODE_OFF")
+            );
+        });
     }
 }

@@ -199,9 +199,9 @@ const BG_COLOR_WIDGETS = [
     "ZzxWindowWidget"
 ];
 
-// 背景透明度：Label 的 alpha 是文字的，Slider 没有单独的背景 alpha
+// 背景透明度：Slider 没有单独的背景 alpha
 const BG_OPA_WIDGETS = BG_COLOR_WIDGETS.filter(
-    widgetType => widgetType != "ZzxLabelWidget" && widgetType != "ZzxSliderWidget"
+    widgetType => widgetType != "ZzxSliderWidget"
 );
 
 // 圆角走通用路径（二维码不吃背景色 / 边框 / 圆角）
@@ -213,6 +213,7 @@ const RADIUS_WIDGETS = BG_COLOR_WIDGETS.concat([
 // 边框色
 const BORDER_COLOR_WIDGETS = [
     "ZzxScreenWidget",
+    "ZzxLabelWidget",
     "ZzxButtonWidget",
     "ZzxListWidget",
     "ZzxRollerWidget",
@@ -240,9 +241,10 @@ const BORDER_COLOR_WIDGETS = [
     "ZzxWindowWidget"
 ];
 
-// 边框透明度只有这三个控件有独立接口
+// 边框透明度只有这四个控件有独立接口
 const BORDER_OPA_WIDGETS = [
     "ZzxScreenWidget",
+    "ZzxLabelWidget",
     "ZzxKeyboardWidget",
     "ZzxMessageBoxWidget"
 ];
@@ -253,8 +255,8 @@ const PAD_WIDGETS = ["ZzxTabWidget", "ZzxMeterWidget"];
 // 图片内容透明度
 const IMG_OPA_WIDGETS = ["ZzxImageWidget", "ZzxImgbuttonWidget"];
 
-// 渐变只有页面容器有接口
-const GRADIENT_WIDGETS = ["ZzxScreenWidget"];
+// 渐变：方向和起止色一起给，只有这两个控件开
+const GRADIENT_WIDGETS = ["ZzxScreenWidget", "ZzxLabelWidget"];
 
 // 文字色
 const TEXT_COLOR_WIDGETS = [
@@ -306,6 +308,20 @@ const TEXT_ALIGN_WIDGETS = [
     "ZzxRollerWidget",
     "ZzxWindowWidget"
 ];
+
+// 画布上 LVGL 的文字对齐只有水平一档：九向取水平分量，AUTO 按居中
+const TEXT_ALIGN_TO_LVGL: { [key: string]: number } = {
+    AUTO: 2,
+    TOP_LEFT: 1,
+    LEFT_MID: 1,
+    BOTTOM_LEFT: 1,
+    TOP_MID: 2,
+    CENTER: 2,
+    BOTTOM_MID: 2,
+    TOP_RIGHT: 3,
+    RIGHT_MID: 3,
+    BOTTOM_RIGHT: 3
+};
 
 // 部件专属属性：Arc 的进度弧 / 旋钮，Slider 的旋钮，Roller 的选中项
 const ARC_INDICATOR_SCOPE: ZzxPropertyPartScope = {
@@ -555,12 +571,31 @@ const bg_grad_dir_property_info = makeEnumPropertyInfo(
         "VERTICAL_CENTER", // Vertical center-out gradient
         "HORIZONTAL_CENTER" // Horizontal center-out gradient
     ],
-    "LV_GRAD_DIR_"
+    "LV_GRAD_DIR_",
+    undefined,
+    GRADIENT_WIDGETS
 );
+
+// 渐变开始色：设了它就不看背景颜色（用起止色时背景颜色无效）
+const bg_grad_start_color_property_info: ZzxPropertyInfo = {
+    name: "bg_grad_start_color",
+    displayName: _("style.bgGradStartColor", "Bg Grad. Start Color"),
+    type: PropertyType.ThemedColor,
+    widgetTypes: GRADIENT_WIDGETS,
+    lvglStyleProp: {
+        code: LVGL_STYLE_PROP_CODES.LV_STYLE_BG_COLOR,
+        description:
+            "Set the start color of the background gradient. Used only if the gradient direction is not NONE.",
+        defaultValue: "0xffffff",
+        inherited: false,
+        layout: false,
+        extDraw: false
+    }
+};
 
 const bg_grad_color_property_info: ZzxPropertyInfo = {
     name: "bg_grad_color",
-    displayName: _("style.bgGradColor", "Bg Grad. color"),
+    displayName: _("style.bgGradEndColor", "Bg Grad. End Color"),
     type: PropertyType.ThemedColor,
     widgetTypes: GRADIENT_WIDGETS,
     lvglStyleProp: {
@@ -612,8 +647,9 @@ const bg_img_src_property_info: ZzxPropertyInfo = {
     type: PropertyType.ObjectReference,
     referencedObjectCollectionPath: "bitmaps",
     // 弧的部件背景可以用位图：MAIN = 轨道图，INDICATOR = 进度弧图。
+    // 圆形的背景位图由 SGL 的圆形自己按需读着画。
     // 旋钮在底层是纯色块，没有位图通道，所以不开这个入口。
-    widgetTypes: ["ZzxArcWidget"],
+    widgetTypes: ["ZzxArcWidget", "ZzxCircleWidget", "ZzxListWidget"],
     partScopes: [{ part: "INDICATOR", widgetTypes: ["ZzxArcWidget"] }],
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_BG_IMG_SRC,
@@ -885,13 +921,25 @@ const text_align_property_info = makeEnumPropertyInfo(
     {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_TEXT_ALIGN,
         description:
-            "Set how to align the lines of the text. It doesn't align the object itself, only the lines inside the object.",
+            "Set how to align the text inside the object. Vertical directions need the object box to be bigger than the text.",
         defaultValue: "LV_TEXT_ALIGN_AUTO",
         inherited: true,
         layout: true,
-        extDraw: false
+        extDraw: false,
+        valueToNum: (value: string) => TEXT_ALIGN_TO_LVGL[value] ?? 2
     },
-    ["AUTO", "LEFT", "CENTER", "RIGHT"],
+    [
+        "AUTO",
+        "TOP_LEFT",
+        "TOP_MID",
+        "TOP_RIGHT",
+        "LEFT_MID",
+        "CENTER",
+        "RIGHT_MID",
+        "BOTTOM_LEFT",
+        "BOTTOM_MID",
+        "BOTTOM_RIGHT"
+    ],
     "LV_TEXT_ALIGN_",
     undefined,
     TEXT_ALIGN_WIDGETS
@@ -909,6 +957,23 @@ export interface ZzxPropertiesGroup {
 export function getLvglPropertiesForPropertyPanel() {
     return lvglProperties.filter(group => !group.hiddenInPropertyPanel);
 }
+
+// 滚动条颜色：只有 List 的 SCROLLBAR 部件有（运行时是 SGL viewlist 自己的滑块颜色）
+const scrollbar_color_property_info: ZzxPropertyInfo = {
+    name: "scrollbar_color",
+    displayName: _("style.scrollbarColor", "Scrollbar color"),
+    type: PropertyType.ThemedColor,
+    widgetTypes: [],
+    partScopes: [{ part: "SCROLLBAR", widgetTypes: ["ZzxListWidget"] }],
+    lvglStyleProp: {
+        code: LVGL_STYLE_PROP_CODES.LV_STYLE_BG_COLOR,
+        description: "Set the color of the scrollbar thumb.",
+        defaultValue: "0x9e9e9e",
+        inherited: false,
+        layout: false,
+        extDraw: false
+    }
+};
 
 export const lvglProperties: ZzxPropertiesGroup[] = [
     {
@@ -955,12 +1020,14 @@ export const lvglProperties: ZzxPropertiesGroup[] = [
             bg_color_property_info,
             bg_opa_property_info,
 
+            bg_grad_start_color_property_info,
             bg_grad_dir_property_info,
             bg_grad_color_property_info,
             bg_main_stop_property_info,
             bg_grad_stop_property_info,
 
-            bg_img_src_property_info
+            bg_img_src_property_info,
+            scrollbar_color_property_info
         ]
     },
 
@@ -1066,4 +1133,16 @@ export function isZzxStylePropertyVisible(
     }
 
     return false;
+}
+
+// 这个部件在当前控件下还有没有能设的属性
+export function hasZzxStylePropertiesForPart(
+    widgetType: string | undefined,
+    part: string
+) {
+    return getLvglPropertiesForPropertyPanel().some(propertiesGroup =>
+        propertiesGroup.properties.some(propertyInfo =>
+            isZzxStylePropertyVisible(propertyInfo, widgetType, part)
+        )
+    );
 }

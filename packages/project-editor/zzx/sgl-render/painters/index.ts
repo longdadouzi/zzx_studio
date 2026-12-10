@@ -1,8 +1,15 @@
 import { ZzxPainter } from "../types";
 import { paintAnalogClock, paintBattery } from "./gauges";
 import { paintNumberKbd } from "./panels";
+import { paintList } from "./list";
 import { paintCircle, paintPolygon, paintRing } from "./shapes";
-import { paintStatusBar, paintTextBox, paintTextEdit, paintTextList } from "./texts";
+import {
+    paintLabel,
+    paintStatusBar,
+    paintTextBox,
+    paintTextEdit,
+    paintTextList
+} from "./texts";
 
 ////////////////////////////////////////////////////////////////////////////////
 // 画布自绘的控件表 —— 只放 SGL 有、图形引擎没有的控件
@@ -10,6 +17,7 @@ import { paintStatusBar, paintTextBox, paintTextEdit, paintTextList } from "./te
 ////////////////////////////////////////////////////////////////////////////////
 
 export const PAINTERS: { [widgetType: string]: ZzxPainter } = {
+    ZzxLabelWidget: paintLabel,
     ZzxCircleWidget: paintCircle,
     ZzxRingWidget: paintRing,
     ZzxPolygonWidget: paintPolygon,
@@ -19,10 +27,11 @@ export const PAINTERS: { [widgetType: string]: ZzxPainter } = {
     ZzxTextBoxWidget: paintTextBox,
     ZzxTextEditWidget: paintTextEdit,
     ZzxNumberKbdWidget: paintNumberKbd,
-    ZzxTextListWidget: paintTextList
+    ZzxTextListWidget: paintTextList,
+    ZzxListWidget: paintList
 };
 
 export { paintCircle, paintRing, paintPolygon };
 export { paintBattery, paintAnalogClock };
-export { paintStatusBar, paintTextBox, paintTextEdit, paintTextList };
+export { paintLabel, paintStatusBar, paintTextBox, paintTextEdit, paintTextList };
 export { paintNumberKbd };

@@ -19,6 +19,7 @@ import React from "react";
 import { ZzxStylesDefinition } from "project-editor/zzx/style-definition";
 import {
     isZzxStylePropertyVisible,
+    hasZzxStylePropertiesForPart,
     getLvglPropertiesForPropertyPanel,
     ZzxPropertiesGroup,
     ZzxPropertyInfo,
@@ -56,6 +57,18 @@ function getWidgetType(object: IEezObject | undefined): string | undefined {
     return undefined;
 }
 
+// 部件在这个控件下没有任何可设属性就不算部件（SCROLLBAR 之类），面板回落到 MAIN
+function getEffectiveParts(
+    object: IEezObject | undefined,
+    widgetType: string | undefined
+) {
+    return object
+        ? getClassInfoLvglParts(object).filter(part =>
+              hasZzxStylePropertiesForPart(widgetType, part)
+          )
+        : [];
+}
+
 export const ZzxStylesDefinitionProperty = observer(
     class ZzxStylesDefinitionProperty extends React.Component<PropertyProps> {
         static contextType = ProjectContext;
@@ -76,7 +89,7 @@ export const ZzxStylesDefinitionProperty = observer(
 
             if (part) {
                 this.props.objects.forEach(object => {
-                    const parts = getClassInfoLvglParts(object);
+                    const parts = getEffectiveParts(object, getWidgetType(object));
                     if (part && parts.indexOf(part) == -1) {
                         part = undefined;
                     }
@@ -269,7 +282,7 @@ export const ZzxStylesDefinitionTree = observer(
 
             if (part) {
                 this.props.objects.forEach(object => {
-                    const parts = getClassInfoLvglParts(object);
+                    const parts = getEffectiveParts(object, getWidgetType(object));
                     if (part && parts.indexOf(part) == -1) {
                         part = undefined;
                     }
@@ -318,7 +331,7 @@ export const ZzxStylesDefinitionTree = observer(
             let parts: ZzxParts[] | undefined;
 
             this.props.objects.forEach(widget => {
-                const widgetParts = getClassInfoLvglParts(widget);
+                const widgetParts = getEffectiveParts(widget, getWidgetType(widget));
 
                 if (parts == undefined) {
                     parts = widgetParts;
@@ -546,7 +559,8 @@ export const ZzxStylesDefinitionGroupProperties = observer(
                                           lvglObj,
                                           part,
                                           state,
-                                          propertyInfo
+                                          propertyInfo,
+                                          getWidgetType(object)
                                       );
                             }
                         );

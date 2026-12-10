@@ -8,6 +8,7 @@ import {
     lvglPropertiesMap,
     ZzxPropertyInfo
 } from "project-editor/zzx/style-catalog";
+import { getWidgetStyleDefault } from "project-editor/zzx/widget-style-defaults";
 import type { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
 import { lvglStates, lvglStates_V9_5_0 } from "project-editor/zzx/lvgl-constants";
 import { getLvglParts } from "project-editor/zzx/lvgl-versions";
@@ -135,8 +136,20 @@ export function getStylePropDefaultValue(
     lvglObj: number | undefined,
     part: ZzxParts,
     state: string,
-    propertyInfo: ZzxPropertyInfo
+    propertyInfo: ZzxPropertyInfo,
+    widgetType?: string
 ) {
+    // 控件自己的默认值优先（面板与画布共用同一张表）
+    if (part == "MAIN" && state == "DEFAULT") {
+        const widgetDefault = getWidgetStyleDefault(
+            widgetType,
+            propertyInfo.name
+        );
+        if (widgetDefault !== undefined) {
+            return widgetDefault;
+        }
+    }
+
     const defaultValue = propertyInfo.lvglStyleProp.defaultValue;
 
     if (propertyInfo.type == PropertyType.ThemedColor) {

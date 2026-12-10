@@ -68,7 +68,8 @@ import {
     isGeometryControlledByParent,
     hideSelfDrawnProxy
 } from "project-editor/zzx/widget-common";
-import { isSelfDrawnWidgetType } from "project-editor/zzx/sgl-render/widget-types";
+import { isSelfDrawnWidget } from "project-editor/zzx/sgl-render/widget-types";
+import { getListParent, listItemRect } from "project-editor/zzx/list-layout";
 import {
     getZzxEvents,
     ZzxEventHandler
@@ -1383,6 +1384,17 @@ export class ZzxWidget extends Widget {
     }
 
     get rect(): Rect {
+        const list = getListParent(this);
+        if (list) {
+            const item = listItemRect(list, list.children.indexOf(this), list.width);
+            return {
+                left: item.left,
+                top: item.top,
+                width: item.width,
+                height: item.height
+            };
+        }
+
         return {
             left: this.relativePosition.left,
             top: this.relativePosition.top,
@@ -1393,9 +1405,9 @@ export class ZzxWidget extends Widget {
 
     override get relativePosition() {
         if (
-            isSelfDrawnWidgetType(this.type) &&
-            this.leftUnit == "px" &&
-            this.topUnit == "px"
+            isSelfDrawnWidget(this) &&
+            this.leftUnit != "%" &&
+            this.topUnit != "%"
         ) {
             return { left: this.left, top: this.top };
         }
@@ -1445,7 +1457,7 @@ export class ZzxWidget extends Widget {
     }
 
     override get componentWidth() {
-        if (isSelfDrawnWidgetType(this.type) && this.widthUnit == "px") {
+        if (isSelfDrawnWidget(this) && this.widthUnit != "%") {
             return this.width ?? 0;
         }
         if (this._lvglObj) {
@@ -1458,7 +1470,7 @@ export class ZzxWidget extends Widget {
     }
 
     override get componentHeight() {
-        if (isSelfDrawnWidgetType(this.type) && this.heightUnit == "px") {
+        if (isSelfDrawnWidget(this) && this.heightUnit != "%") {
             return this.height ?? 0;
         }
         if (this._lvglObj) {
@@ -1592,7 +1604,7 @@ export class ZzxWidget extends Widget {
         this.toLVGLCodeCommon(code);
 
         // 画布自绘的控件：占位对象透明，免得和自绘重影
-        if (isSelfDrawnWidgetType(this.type)) {
+        if (isSelfDrawnWidget(this)) {
             hideSelfDrawnProxy(code);
         }
 
@@ -1620,6 +1632,12 @@ export class ZzxWidget extends Widget {
     }
 
     getLvglCreateRect() {
+        const list = getListParent(this);
+        if (list) {
+            const item = listItemRect(list, list.children.indexOf(this), list.width);
+            return { left: item.left, top: item.top, width: item.width, height: item.height };
+        }
+
         if (this instanceof ZzxScreenWidget) {
             const page = ProjectEditor.getPage(this);
             return page.rect;

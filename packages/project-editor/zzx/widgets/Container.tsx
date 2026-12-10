@@ -15,6 +15,8 @@ import { findLvglStyle, ProjectType } from "project-editor/project/project";
 import { ZzxTabviewWidget, ZzxTabWidget, ZzxWidget } from "./internal";
 import { getDropdown, getTabview } from "../widget-common";
 import { getProjectStore, Message } from "project-editor/store";
+import type { ProjectStore } from "project-editor/store";
+import { zzxModelById } from "project-editor/zzx/model-catalog";
 import { getLvglParts, getLvglStylePropName } from "../lvgl-versions";
 import { Rect } from "eez-studio-shared/geometry";
 import { AutoSize } from "project-editor/flow/component";
@@ -76,6 +78,19 @@ export class ZzxContainerWidget extends ZzxWidget {
             width: 300,
             height: 200,
             clickableFlag: true
+        },
+
+        // 新建时按型号分辨率给尺寸：屏幕宽高的一半
+        componentDefaultValue: (projectStore: ProjectStore) => {
+            const model = zzxModelById(
+                projectStore.project.settings.general.zzxModel
+            );
+            return model
+                ? {
+                      width: Math.round(model.width / 2),
+                      height: Math.round(model.visibleHeight / 2)
+                  }
+                : {};
         },
 
         check: (widget: ZzxTabviewWidget, messages: IMessage[]) => {

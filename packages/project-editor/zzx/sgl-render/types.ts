@@ -21,7 +21,7 @@ export interface ZzxStyle {
     borderWidth: number;
     radius: number;
     textColor: string;
-    textAlign: "LEFT" | "CENTER" | "RIGHT";
+    textAlign: string;
     /** SGL 的 obj->focus 为 1 时边框被 mask 掉 */
     borderMasked: boolean;
 }

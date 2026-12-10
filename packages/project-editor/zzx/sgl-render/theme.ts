@@ -34,8 +34,8 @@ export type ZzxStyleDefaults = {
 export const STYLE_DEFAULTS: { [widgetType: string]: ZzxStyleDefaults } = {
     ZzxCircleWidget: {
         bgColor: "accent",
-        borderColor: "border",
-        borderWidth: 1
+        borderColor: "line",
+        borderWidth: 0
     },
     ZzxRingWidget: {
         bgColor: "accent"

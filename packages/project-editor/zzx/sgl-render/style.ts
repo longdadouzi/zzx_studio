@@ -1,4 +1,5 @@
 import { lvglPropertiesMap } from "project-editor/zzx/style-catalog";
+import { getWidgetStyleDefault } from "project-editor/zzx/widget-style-defaults";
 import type { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
 import type { ZzxWidget } from "project-editor/zzx/widgets";
 import { STYLE_DEFAULTS, ZzxStyleDefaults } from "./theme";
@@ -8,7 +9,7 @@ import { ZzxStyle, ZzxTheme } from "./types";
 // 样式解析：用户在 Style 面板设的值优先，没设的走 SGL 主题默认值
 ////////////////////////////////////////////////////////////////////////////////
 
-function readLocal(widget: ZzxWidget, name: string): any {
+export function readLocalStyle(widget: ZzxWidget, name: string): any {
     const propertyInfo = lvglPropertiesMap.get(name);
     if (!propertyInfo) {
         return undefined;
@@ -52,12 +53,33 @@ function pickColor(
     localKey: string,
     defaultKey: "bgColor" | "borderColor" | "textColor"
 ): string {
-    const local = readLocal(widget, localKey);
+    const local = readLocalStyle(widget, localKey);
     if (typeof local == "string" && local.length > 0) {
         return resolveColor(runtime, local);
     }
+    // 控件自己的默认值（与属性面板同一张表）
+    const widgetDefault = getWidgetStyleDefault(widget.type, localKey);
+    if (typeof widgetDefault == "string" && widgetDefault.length > 0) {
+        return resolveColor(runtime, widgetDefault);
+    }
     const fallback = defaults[defaultKey];
     return fallback ? themeColor(theme, fallback) : theme.text;
+}
+
+function pickNumber(
+    widget: ZzxWidget,
+    localKey: string,
+    themeDefault: number | undefined
+): number {
+    const local = readLocalStyle(widget, localKey);
+    if (typeof local == "number") {
+        return local;
+    }
+    const widgetDefault = getWidgetStyleDefault(widget.type, localKey);
+    if (typeof widgetDefault == "number") {
+        return widgetDefault;
+    }
+    return themeDefault ?? 0;
 }
 
 export function resolveStyle(
@@ -67,27 +89,24 @@ export function resolveStyle(
 ): ZzxStyle {
     const defaults = STYLE_DEFAULTS[widget.type] || {};
 
-    const bgOpaValue = readLocal(widget, "bg_opa");
-    const bgOpa =
-        typeof bgOpaValue == "number" ? Math.max(0, Math.min(255, bgOpaValue)) : 255;
+    const bgOpa = Math.max(
+        0,
+        Math.min(255, pickNumber(widget, "bg_opa", 255))
+    );
 
-    const borderWidthValue = readLocal(widget, "border_width");
-    const borderWidth =
-        typeof borderWidthValue == "number"
-            ? borderWidthValue
-            : defaults.borderWidth ?? 0;
+    const borderWidth = pickNumber(
+        widget,
+        "border_width",
+        defaults.borderWidth
+    );
 
-    const radiusValue = readLocal(widget, "radius");
-    const radius =
-        typeof radiusValue == "number" ? radiusValue : defaults.radius ?? 0;
+    const radius = pickNumber(widget, "radius", defaults.radius);
 
-    const alignValue = readLocal(widget, "text_align");
-    const textAlign: ZzxStyle["textAlign"] =
-        alignValue == "CENTER"
-            ? "CENTER"
-            : alignValue == "RIGHT"
-              ? "RIGHT"
-              : "LEFT";
+    const alignValue = readLocalStyle(widget, "text_align");
+    const textAlign =
+        typeof alignValue == "string" && alignValue.length > 0
+            ? alignValue
+            : "AUTO";
 
     return {
         bgColor: pickColor(runtime, theme, widget, defaults, "bg_color", "bgColor"),
@@ -116,7 +135,7 @@ export function resolveStyle(
 }
 /** 控件用的字体：用户在 Style 面板设的优先，否则用运行时默认的 consolas14 */
 export function resolveFont(widget: ZzxWidget, theme: ZzxTheme): string {
-    const local = readLocal(widget, "text_font");
+    const local = readLocalStyle(widget, "text_font");
     if (typeof local == "string" && local.length > 0) {
         const sizeMatch = local.match(/(\d+)\s*$/);
         const size = sizeMatch ? parseInt(sizeMatch[1]) : 14;

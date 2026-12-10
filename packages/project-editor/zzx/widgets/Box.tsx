@@ -9,6 +9,8 @@ import { ProjectType } from "project-editor/project/project";
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { ProjectStore } from "project-editor/store";
+import { zzxModelById } from "project-editor/zzx/model-catalog";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -23,12 +25,56 @@ export class ZzxBoxWidget extends ZzxWidget {
         properties: [
             {
                 name: "scrollbarColor",
+                displayName: _("zzx.box.scrollbarColor", "Scrollbar color"),
                 type: PropertyType.ThemedColor,
                 propertyGridGroup: specificGroup
             },
             {
                 name: "showScrollbar",
+                displayName: _("zzx.box.showScrollbar", "Show scrollbar"),
                 type: PropertyType.Boolean,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "contentHeight",
+                displayName: _("zzx.box.contentHeight", "Content height"),
+                type: PropertyType.Number,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "contentWidth",
+                displayName: _("zzx.box.contentWidth", "Content width"),
+                type: PropertyType.Number,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "scrollDirection",
+                displayName: _("zzx.box.scrollDirection", "Scroll direction"),
+                type: PropertyType.Enum,
+                enumItems: [
+                    {
+                        id: "vertical",
+                        label: _(
+                            "zzx.box.scrollDirection.vertical",
+                            "Vertical"
+                        )
+                    },
+                    {
+                        id: "horizontal",
+                        label: _(
+                            "zzx.box.scrollDirection.horizontal",
+                            "Horizontal"
+                        )
+                    },
+                    {
+                        id: "both",
+                        label: _(
+                            "zzx.box.scrollDirection.both",
+                            "Both"
+                        )
+                    }
+                ],
+                enumDisallowUndefined: false,
                 propertyGridGroup: specificGroup
             }
         ],
@@ -40,7 +86,25 @@ export class ZzxBoxWidget extends ZzxWidget {
             height: 150,
             clickableFlag: true,
             scrollbarColor: "#616161",
-            showScrollbar: true
+            showScrollbar: true,
+            contentHeight: 0,
+            contentWidth: 0,
+            scrollDirection: "vertical"
+        },
+
+        // 新建时按型号分辨率给尺寸：控件 = 屏幕宽高的一半，内容 = 刚好一屏
+        componentDefaultValue: (projectStore: ProjectStore) => {
+            const model = zzxModelById(
+                projectStore.project.settings.general.zzxModel
+            );
+            return model
+                ? {
+                      width: Math.round(model.width / 2),
+                      height: Math.round(model.visibleHeight / 2),
+                      contentWidth: model.width,
+                      contentHeight: model.visibleHeight
+                  }
+                : {};
         },
 
         icon: (
@@ -65,18 +129,29 @@ export class ZzxBoxWidget extends ZzxWidget {
 
     scrollbarColor: string;
     showScrollbar: boolean;
+    contentHeight: number;
+    contentWidth: number;
+    scrollDirection: string;
 
     override makeEditable() {
         super.makeEditable();
 
         makeObservable(this, {
             scrollbarColor: observable,
-            showScrollbar: observable
+            showScrollbar: observable,
+            contentHeight: observable,
+            contentWidth: observable,
+            scrollDirection: observable
         });
     }
 
     override toLVGLCode(code: ZzxCode) {
         code.createObject("lv_obj_create");
+
+        // 容器默认不画底、不描边：工程没写样式时不要露出 LVGL 主题那一套
+        code.callObjectFunction("lv_obj_set_style_bg_opa", 0, code.constant("LV_PART_MAIN"));
+        code.callObjectFunction("lv_obj_set_style_border_width", 0, code.constant("LV_PART_MAIN"));
+        code.callObjectFunction("lv_obj_set_style_radius", 0, code.constant("LV_PART_MAIN"));
 
         code.callObjectFunction(
             "lv_obj_set_scrollbar_mode",
@@ -89,7 +164,13 @@ export class ZzxBoxWidget extends ZzxWidget {
 
         code.callObjectFunction(
             "lv_obj_set_scroll_dir",
-            code.constant("LV_DIR_VER")
+            code.constant(
+                this.scrollDirection == "horizontal"
+                    ? "LV_DIR_HOR"
+                    : this.scrollDirection == "both"
+                      ? "LV_DIR_ALL"
+                      : "LV_DIR_VER"
+            )
         );
     }
 }

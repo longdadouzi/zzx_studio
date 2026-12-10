@@ -1,5 +1,6 @@
 import { filterFloat } from "eez-studio-shared/validation-filters";
-import { resolveFont } from "../style";
+import { findBitmap } from "project-editor/project/assets";
+import { readLocalStyle, resolveFont } from "../style";
 import { drawText, fillCircle, fillRing, measureText } from "../draw";
 import { ZzxPainter } from "../types";
 
@@ -7,7 +8,18 @@ import { ZzxPainter } from "../types";
 // 圆形 / 圆环 / 多边形
 ////////////////////////////////////////////////////////////////////////////////
 
-export const paintCircle: ZzxPainter = (ctx, widget, rect, style) => {
+// 背景位图：样式里存的是资源名，位图还没加载好时返回 undefined
+export function bgImageElement(widget: any, runtime: any): HTMLImageElement | undefined {
+    const name = readLocalStyle(widget, "bg_img_src");
+    if (typeof name != "string" || name.length == 0) {
+        return undefined;
+    }
+    const bitmap = findBitmap(runtime.project, name);
+    const image = bitmap ? bitmap.imageElement : undefined;
+    return image instanceof HTMLImageElement ? image : undefined;
+}
+
+export const paintCircle: ZzxPainter = (ctx, widget, rect, style, theme, runtime) => {
     const cx = rect.x + rect.w / 2;
     const cy = rect.y + rect.h / 2;
     const radius = Math.floor(rect.w / 2);
@@ -17,14 +29,28 @@ export const paintCircle: ZzxPainter = (ctx, widget, rect, style) => {
     }
 
     const border = Math.min(style.borderWidth, radius);
-    fillCircle(ctx, cx, cy, radius - border, style.bgColor, style.bgOpa);
+    const inner = radius - border;
+
+    // 设了位图就画位图（铺满内切正方形，按圆裁剪），否则填背景色
+    const image = inner > 0 ? bgImageElement(widget, runtime) : undefined;
+    if (image) {
+        ctx.save();
+        ctx.globalAlpha = style.bgOpa / 255;
+        ctx.beginPath();
+        ctx.arc(cx, cy, inner, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(image, cx - inner, cy - inner, inner * 2, inner * 2);
+        ctx.restore();
+    } else {
+        fillCircle(ctx, cx, cy, inner, style.bgColor, style.bgOpa);
+    }
 
     if (border > 0) {
         fillRing(
             ctx,
             cx,
             cy,
-            radius - border,
+            inner,
             radius,
             style.borderColor,
             255

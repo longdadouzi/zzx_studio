@@ -7,14 +7,27 @@ import { makeDerivedClassInfo } from "project-editor/core/object";
 import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
+import type { ProjectStore } from "project-editor/store";
+import { zzxModelById } from "project-editor/zzx/model-catalog";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
 export class ZzxMenuWidget extends ZzxWidget {
     static classInfo = makeDerivedClassInfo(ZzxWidget.classInfo, {
-        enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType === ProjectType.ZZX,
+        enabledInComponentPalette: (
+            projectType: ProjectType,
+            projectStore?: ProjectStore
+        ) => {
+            if (projectType !== ProjectType.ZZX) {
+                return false;
+            }
+            const model = projectStore
+                ? zzxModelById(projectStore.project.settings.general.zzxModel)
+                : undefined;
+            // 超值型不提供这个控件
+            return model?.tier !== "value";
+        },
 
         componentPaletteGroupName: "!1Basic",
         componentPaletteLabel: _("lvgl.widget.menu"),

@@ -1,4 +1,5 @@
 import type { ZzxWidget } from "project-editor/zzx/widgets";
+import { getListParent, listItemRect } from "../list-layout";
 import { ZzxRect } from "./types";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -42,7 +43,19 @@ export function intersectRect(a: ZzxRect, b: ZzxRect): ZzxRect | undefined {
 }
 
 function isHidden(widget: ZzxWidget): boolean {
-    return widget.hiddenFlag === true;
+    // 眼睛隐藏（hiddenInEditor）和运行时隐藏都算隐藏，子控件跟着不画
+    return widget.hiddenFlag === true || widget.hiddenInEditor === true;
+}
+
+/** 列表的子项：位置和行高由列表给，和 SGL 的 viewlist 一致 */
+function listChildRect(list: any, widget: ZzxWidget, listRect: ZzxRect): ZzxRect {
+    const item = listItemRect(list, list.children.indexOf(widget), listRect.w);
+    return {
+        x: listRect.x + item.left,
+        y: listRect.y + item.top,
+        w: item.width,
+        h: item.height
+    };
 }
 
 /** 从页面根控件往下走，逐个回调；clip 是父级留给子级的可见区 */
@@ -64,7 +77,10 @@ export function walkWidgets(
             return;
         }
 
-        const rect = widgetRect(widget, parentRect);
+        const list = getListParent(widget);
+        const rect = list
+            ? listChildRect(list, widget, parentRect)
+            : widgetRect(widget, parentRect);
         const clip = intersectRect(rect, clipRect);
         if (!clip) {
             return;
