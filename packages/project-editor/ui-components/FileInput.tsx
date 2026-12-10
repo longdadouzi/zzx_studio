@@ -271,3 +271,65 @@ export class AbsoluteFileSaveInput extends FieldComponent {
         );
     }
 }
+
+////////////////////////////////////////////////////////////////////////////////
+
+export class AbsoluteFolderInput extends FieldComponent {
+    static contextType = ProjectContext;
+    declare context: React.ContextType<typeof ProjectContext>;
+
+    onClear = () => {
+        this.props.onChange(undefined);
+    };
+
+    onSelect = async () => {
+        const result = await dialog.showOpenDialog(getCurrentWindow(), {
+            properties: ["openDirectory"],
+            defaultPath: this.context.uiStateStore.openDialogDefaultPath || this.context.filePath
+        });
+
+        if (result.filePaths && result.filePaths[0]) {
+            this.context.uiStateStore.openDialogDefaultPath = result.filePaths[0];
+            this.props.onChange(result.filePaths[0]);
+        }
+    };
+
+    render() {
+        let clearButton: JSX.Element | undefined;
+
+        if (this.props.values[this.props.fieldProperties.name]) {
+            clearButton = (
+                <button
+                    className="btn btn-default"
+                    type="button"
+                    onClick={this.onClear}
+                >
+                    <Icon icon="material:close" size={17} />
+                </button>
+            );
+        }
+
+        return (
+            <div className="input-group">
+                <input
+                    type="text"
+                    className="form-control"
+                    value={
+                        this.props.values[this.props.fieldProperties.name] || ""
+                    }
+                    readOnly
+                />
+                <>
+                    {clearButton}
+                    <button
+                        className="btn btn-secondary"
+                        type="button"
+                        onClick={this.onSelect}
+                    >
+                        &hellip;
+                    </button>
+                </>
+            </div>
+        );
+    }
+}

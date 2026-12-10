@@ -15,6 +15,8 @@ import {
 } from "project-editor/core/object";
 
 import { findFont, ProjectType } from "project-editor/project/project";
+import type { ProjectStore } from "project-editor/store";
+import { zzxModelById } from "project-editor/zzx/model-catalog";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
@@ -403,8 +405,19 @@ export class ZzxSpanWidget extends ZzxWidget {
     spans: ZzxSpan[];
 
     static classInfo = makeDerivedClassInfo(ZzxWidget.classInfo, {
-        enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType === ProjectType.ZZX,
+        enabledInComponentPalette: (
+            projectType: ProjectType,
+            projectStore?: ProjectStore
+        ) => {
+            if (projectType !== ProjectType.ZZX) {
+                return false;
+            }
+            const model = projectStore
+                ? zzxModelById(projectStore.project.settings.general.zzxModel)
+                : undefined;
+            // 超值型不提供这个控件
+            return model?.tier !== "value";
+        },
 
         label: (widget: ZzxSpanWidget) => _("lvgl.widget.spangroup"),
         componentPaletteLabel: _("lvgl.widget.spangroup"),

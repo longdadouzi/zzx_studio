@@ -180,6 +180,13 @@ export class ZzxAnimationImageWidget extends ZzxWidget {
             {
                 name: "duration",
                 type: PropertyType.Number,
+                propertyGridGroup: specificGroup,
+                hideInPropertyGrid: () => true
+            },
+            {
+                name: "interval",
+                displayName: "Frame interval (ms)",
+                type: PropertyType.Number,
                 propertyGridGroup: specificGroup
             },
             {
@@ -204,6 +211,7 @@ export class ZzxAnimationImageWidget extends ZzxWidget {
             width: 180,
             height: 100,
             duration: 1000,
+            interval: 100,
             repeatInfinite: true,
             repeat: 1
         },
@@ -226,6 +234,7 @@ export class ZzxAnimationImageWidget extends ZzxWidget {
 
     images: ZzxAnimationImage[];
     duration: number;
+    interval: number;
     repeatInfinite: boolean;
     repeat: number;
 
@@ -238,6 +247,7 @@ export class ZzxAnimationImageWidget extends ZzxWidget {
         makeObservable(this, {
             images: observable,
             duration: observable,
+            interval: observable,
             repeatInfinite: observable,
             repeat: observable
         });
@@ -246,8 +256,23 @@ export class ZzxAnimationImageWidget extends ZzxWidget {
     override toLVGLCode(code: ZzxCode) {
         code.createObject("lv_animimg_create");
 
-        const images = this.images
-            .map(animationImage => code.image(animationImage.image))
+        const project = ProjectEditor.getProject(this);
+
+        const bitmaps: Bitmap[] = [];
+        for (const animationImage of this.images) {
+            const bitmap = findBitmap(project, animationImage.image);
+            if (!bitmap) {
+                continue;
+            }
+            if (bitmap.images && bitmap.images.length > 0) {
+                bitmaps.push(...bitmap.images);
+            } else {
+                bitmaps.push(bitmap);
+            }
+        }
+
+        const images = bitmaps
+            .map(bitmap => code.imageObject(bitmap))
             .filter(image => image);
 
         if (images.length > 0) {
@@ -302,7 +327,18 @@ export class ZzxAnimationImageWidget extends ZzxWidget {
                 this._bitmapPtrBufferWasm = runtime.wasm;
             }
 
-            code.callObjectFunction("lv_animimg_set_duration", this.duration);
+            const interval =
+                this.interval != undefined && this.interval > 0
+                    ? this.interval
+                    : Math.max(
+                          1,
+                          Math.round((this.duration || 1000) / images.length)
+                      );
+
+            code.callObjectFunction(
+                "lv_animimg_set_duration",
+                interval * images.length
+            );
 
             code.callObjectFunction(
                 "lv_animimg_set_repeat_count",

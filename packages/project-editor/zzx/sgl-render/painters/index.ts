@@ -3,7 +3,10 @@ import { paintAnalogClock, paintBattery } from "./gauges";
 import { paintNumberKbd } from "./panels";
 import { paintList } from "./list";
 import { paintMessageBox } from "./msgbox";
+import { paintStepper } from "./stepper";
 import { paintCircle, paintPolygon, paintRing } from "./shapes";
+import { paintColorwheel } from "./colorwheel";
+import { paintAnimImage } from "./animgif";
 import {
     paintLabel,
     paintStatusBar,
@@ -30,7 +33,10 @@ export const PAINTERS: { [widgetType: string]: ZzxPainter } = {
     ZzxNumberKbdWidget: paintNumberKbd,
     ZzxTextListWidget: paintTextList,
     ZzxListWidget: paintList,
-    ZzxMessageBoxWidget: paintMessageBox
+    ZzxMessageBoxWidget: paintMessageBox,
+    ZzxSpinboxWidget: paintStepper,
+    ZzxColorwheelWidget: paintColorwheel,
+    ZzxAnimationImageWidget: paintAnimImage
 };
 
 export { paintCircle, paintRing, paintPolygon };
@@ -38,3 +44,6 @@ export { paintBattery, paintAnalogClock };
 export { paintLabel, paintStatusBar, paintTextBox, paintTextEdit, paintTextList };
 export { paintNumberKbd };
 export { paintMessageBox };
+export { paintStepper };
+export { paintColorwheel };
+export { paintAnimImage };

@@ -23,16 +23,19 @@ export class ZzxRingWidget extends ZzxWidget {
         properties: [
             {
                 name: "ringWidth",
+                displayName: _("zzx.ring.ringWidth", "Ring width"),
                 type: PropertyType.Number,
                 propertyGridGroup: specificGroup
             },
             {
                 name: "radiusInner",
+                displayName: _("zzx.ring.radiusInner", "Inner radius"),
                 type: PropertyType.Number,
                 propertyGridGroup: specificGroup
             },
             {
                 name: "radiusOuter",
+                displayName: _("zzx.ring.radiusOuter", "Outer radius"),
                 type: PropertyType.Number,
                 propertyGridGroup: specificGroup
             }

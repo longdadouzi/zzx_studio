@@ -5,6 +5,8 @@ import { makeObservable, observable } from "mobx";
 import { makeDerivedClassInfo, PropertyType } from "project-editor/core/object";
 
 import { ProjectType } from "project-editor/project/project";
+import type { ProjectStore } from "project-editor/store";
+import { zzxModelById } from "project-editor/zzx/model-catalog";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
@@ -14,8 +16,19 @@ import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 export class ZzxNumberKbdWidget extends ZzxWidget {
     static classInfo = makeDerivedClassInfo(ZzxWidget.classInfo, {
-        enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType === ProjectType.ZZX,
+        enabledInComponentPalette: (
+            projectType: ProjectType,
+            projectStore?: ProjectStore
+        ) => {
+            if (projectType !== ProjectType.ZZX) {
+                return false;
+            }
+            const model = projectStore
+                ? zzxModelById(projectStore.project.settings.general.zzxModel)
+                : undefined;
+            // 超值型不提供这个控件
+            return model?.tier !== "value";
+        },
 
         componentPaletteGroupName: "!1Basic",
         componentPaletteLabel: _("zzx.widget.numberKbd", "Number Keyboard"),

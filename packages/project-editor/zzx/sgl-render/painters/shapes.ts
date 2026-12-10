@@ -64,10 +64,19 @@ export const paintRing: ZzxPainter = (ctx, widget, rect, style) => {
     const cx = rect.x + rect.w / 2;
     const cy = rect.y + rect.h / 2;
 
-    const outer = w.radiusOuter > 0 ? w.radiusOuter : Math.floor(Math.min(rect.w, rect.h) / 2);
-    const width =
-        w.ringWidth > 0 ? w.ringWidth : Math.max(0, w.radiusOuter - w.radiusInner);
-    const inner = w.radiusInner > 0 ? w.radiusInner : Math.max(0, outer - width);
+    // 环带宽度按「建图时的外半径 − 内半径」算，绘制时的外半径是控件宽度的一半
+    const outerFixed = w.radiusOuter > 0;
+    const outerAtBuild = outerFixed
+        ? w.radiusOuter
+        : Math.floor(Math.min(rect.w, rect.h) / 2);
+    const innerAtBuild =
+        w.radiusInner > 0
+            ? w.radiusInner
+            : Math.max(0, outerAtBuild - (w.ringWidth > 0 ? w.ringWidth : 0));
+    const band = Math.max(0, outerAtBuild - innerAtBuild);
+
+    const outer = outerFixed ? w.radiusOuter : Math.floor(rect.w / 2);
+    const inner = Math.max(0, outer - band);
 
     if (outer <= 0) {
         return;
@@ -75,6 +84,14 @@ export const paintRing: ZzxPainter = (ctx, widget, rect, style) => {
 
     fillRing(ctx, cx, cy, inner, outer, style.bgColor, style.bgOpa);
 };
+
+// SGL 的多边形只认前 16 个顶点
+const SGL_POLYGON_VERTEX_MAX = 16;
+
+// SGL 的填充 / 边框都要求颜色非全 0（纯黑等于不画）
+function isBlankColor(color: string): boolean {
+    return color == "rgb(0,0,0)";
+}
 
 function polygonPoints(widget: any): number[] {
     if (!widget.points) {
@@ -87,7 +104,7 @@ function polygonPoints(widget: any): number[] {
     if (values.length % 2 != 0 || values.some((v: number) => isNaN(v))) {
         return [];
     }
-    return values;
+    return values.slice(0, SGL_POLYGON_VERTEX_MAX * 2);
 }
 
 export const paintPolygon: ZzxPainter = (ctx, widget, rect, style, theme) => {
@@ -106,20 +123,24 @@ export const paintPolygon: ZzxPainter = (ctx, widget, rect, style, theme) => {
         });
     }
 
-    ctx.save();
-    ctx.globalAlpha = style.bgOpa / 255;
-    ctx.fillStyle = style.bgColor;
-    ctx.beginPath();
-    ctx.moveTo(points[0].x, points[0].y);
-    for (let i = 1; i < count; i++) {
-        ctx.lineTo(points[i].x, points[i].y);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-
-    if (style.borderWidth > 0) {
+    if (style.bgOpa > 0 && !isBlankColor(style.bgColor)) {
         ctx.save();
+        ctx.globalAlpha = style.bgOpa / 255;
+        ctx.fillStyle = style.bgColor;
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < count; i++) {
+            ctx.lineTo(points[i].x, points[i].y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+    }
+
+    // SGL 的边框和填充共用同一个 alpha
+    if (style.borderWidth > 0 && !isBlankColor(style.borderColor)) {
+        ctx.save();
+        ctx.globalAlpha = style.bgOpa / 255;
         ctx.strokeStyle = style.borderColor;
         ctx.lineWidth = style.borderWidth;
         ctx.lineJoin = "round";

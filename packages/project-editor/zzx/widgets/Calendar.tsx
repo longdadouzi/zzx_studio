@@ -9,6 +9,8 @@ import {
 } from "project-editor/core/object";
 
 import { ProjectType } from "project-editor/project/project";
+import type { ProjectStore } from "project-editor/store";
+import { zzxModelById } from "project-editor/zzx/model-catalog";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
@@ -34,8 +36,19 @@ export class ZzxCalendarWidget extends ZzxWidget {
     chineseMode: boolean;
 
     static classInfo = makeDerivedClassInfo(ZzxWidget.classInfo, {
-        enabledInComponentPalette: (projectType: ProjectType, projectStore) =>
-            projectType === ProjectType.ZZX,
+        enabledInComponentPalette: (
+            projectType: ProjectType,
+            projectStore?: ProjectStore
+        ) => {
+            if (projectType !== ProjectType.ZZX) {
+                return false;
+            }
+            const model = projectStore
+                ? zzxModelById(projectStore.project.settings.general.zzxModel)
+                : undefined;
+            // 超值型不提供这个控件
+            return model?.tier !== "value";
+        },
 
         componentPaletteGroupName: "!1Input",
         componentPaletteLabel: _("lvgl.widget.calendar"),

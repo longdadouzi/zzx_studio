@@ -22,10 +22,8 @@ export class ZzxColorwheelWidget extends ZzxWidget {
     fixedMode: boolean;
 
     static classInfo = makeDerivedClassInfo(ZzxWidget.classInfo, {
-        enabledInComponentPalette: (projectType: ProjectType, projectStore) =>
-            projectType === ProjectType.ZZX &&
-            (!projectStore ||
-                projectStore.project.settings.general.lvglVersion.startsWith("8.")),
+        enabledInComponentPalette: (projectType: ProjectType) =>
+            projectType === ProjectType.ZZX,
 
         componentPaletteGroupName: "!1Input",
         componentPaletteLabel: _("lvgl.widget.colorwheel"),
@@ -33,6 +31,7 @@ export class ZzxColorwheelWidget extends ZzxWidget {
         properties: [
             {
                 name: "mode",
+                displayName: _("zzx.colorwheel.mode", "Color mode"),
                 type: PropertyType.Enum,
                 enumItems: Object.keys(COLORWHEEL_MODES).map(id => ({
                     id,
@@ -43,12 +42,14 @@ export class ZzxColorwheelWidget extends ZzxWidget {
             },
             {
                 name: "fixedMode",
+                displayName: _("zzx.colorwheel.fixedMode", "Fixed mode"),
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true,
                 propertyGridGroup: specificGroup
             },
             {
                 name: "knobRecolor",
+                displayName: _("zzx.colorwheel.knobRecolor", "Knob recolor"),
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true,
                 propertyGridGroup: specificGroup

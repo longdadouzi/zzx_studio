@@ -32,8 +32,25 @@ import { _ } from "eez-studio-shared/i18n";
 
 ////////////////////////////////////////////////////////////////////////////////
 
+// 文件夹位图：images[] 里有成员才算
+function getFolderBitmap(widget: ZzxImageWidget) {
+    if (!widget.image) {
+        return undefined;
+    }
+
+    const bitmap = findBitmap(
+        ProjectEditor.getProject(widget),
+        widget.image
+    );
+
+    return bitmap && bitmap.images && bitmap.images.length > 0
+        ? bitmap
+        : undefined;
+}
+
 export class ZzxImageWidget extends ZzxWidget {
     image: string;
+    index: number;
     setPivot: boolean;
     pivotX: number;
     pivotY: number;
@@ -72,6 +89,14 @@ export class ZzxImageWidget extends ZzxWidget {
                 type: PropertyType.ObjectReference,
                 referencedObjectCollectionPath: "bitmaps",
                 propertyGridGroup: specificGroup
+            },
+            {
+                name: "index",
+                displayName: "Image index",
+                type: PropertyType.Number,
+                propertyGridGroup: specificGroup,
+                hideInPropertyGrid: (widget: ZzxImageWidget) =>
+                    !getFolderBitmap(widget)
             },
             {
                 name: "setPivot",
@@ -167,6 +192,7 @@ export class ZzxImageWidget extends ZzxWidget {
             height: 100,
             widthUnit: "content",
             heightUnit: "content",
+            index: 0,
             setPivot: false,
             pivotX: 0,
             pivotY: 0,
@@ -261,6 +287,7 @@ export class ZzxImageWidget extends ZzxWidget {
 
         makeObservable(this, {
             image: observable,
+            index: observable,
             setPivot: observable,
             pivotX: observable,
             pivotY: observable,
@@ -297,7 +324,17 @@ export class ZzxImageWidget extends ZzxWidget {
             );
         }
 
-        const image = code.image(this.image);
+        const folderBitmap = getFolderBitmap(this);
+        const image = folderBitmap
+            ? code.imageObject(
+                  folderBitmap.images![
+                      Math.min(
+                          Math.max(this.index ?? 0, 0),
+                          folderBitmap.images!.length - 1
+                      )
+                  ]
+              )
+            : code.image(this.image);
         if (image) {
             code.callObjectFunction(
                 code.isV9 ? "lv_image_set_src" : "lv_img_set_src",

@@ -1,6 +1,7 @@
 import type { IEezObject } from "project-editor/core/object";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import { findBitmap, Project } from "project-editor/project/project";
+import type { Bitmap } from "project-editor/features/bitmap/bitmap";
 import type { ICustomWidgetCreateParams } from "project-editor/features/page/page";
 
 import type { LVGLWidget } from "project-editor/lvgl/widgets";
@@ -45,6 +46,7 @@ export interface LVGLCode {
     ): any;
     color(color: string | number): any;
     image(image: string): any;
+    imageObject(bitmap: Bitmap): any;
 
     //
     or(...args: any): any;
@@ -326,6 +328,13 @@ export class SimulatorLVGLCode implements LVGLCode {
 
     image(image: string) {
         const bitmap = findBitmap(ProjectEditor.getProject(this.widget), image);
+        if (!bitmap || !bitmap.image) {
+            return 0;
+        }
+        return this.runtime.getBitmapPtr(bitmap);
+    }
+
+    imageObject(bitmap: Bitmap) {
         if (!bitmap || !bitmap.image) {
             return 0;
         }
@@ -946,6 +955,13 @@ export class BuildLVGLCode implements LVGLCode {
         return bitmap && bitmap.image
             ? `${this.build.getImageAccessor(bitmap)}`
             : 0;
+    }
+
+    imageObject(bitmap: Bitmap) {
+        if (!bitmap || !bitmap.image) {
+            return 0;
+        }
+        return this.build.getImageAccessor(bitmap);
     }
 
     or(...args: any) {

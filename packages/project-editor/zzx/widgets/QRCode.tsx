@@ -1,7 +1,11 @@
 import { makeObservable, observable } from "mobx";
 import { _ } from "eez-studio-shared/i18n";
 
-import { makeDerivedClassInfo, PropertyType } from "project-editor/core/object";
+import {
+    IEezObject,
+    makeDerivedClassInfo,
+    PropertyType
+} from "project-editor/core/object";
 
 import { ProjectType } from "project-editor/project/project";
 
@@ -71,8 +75,31 @@ export class ZzxQRCodeWidget extends ZzxWidget {
             lightColor: "#E2F5FE",
             ecc: 1,
             version: 3,
-            scale: 4,
+            scale: 0,
             zone: 1
+        },
+
+        // 老工程：尺寸归一成正方形
+        beforeLoadHook: (widget: IEezObject, jsWidget: any) => {
+            const size = Math.min(jsWidget.width ?? 160, jsWidget.height ?? 160);
+            jsWidget.width = size;
+            jsWidget.height = size;
+        },
+
+        // 宽高联动：改一个另一个跟着变
+        updateObjectValueHook: (widget: IEezObject, values: any) => {
+            if (values.width === undefined && values.height === undefined) {
+                return;
+            }
+            if (values.width !== undefined && values.height !== undefined) {
+                const size = Math.min(values.width, values.height);
+                values.width = size;
+                values.height = size;
+            } else if (values.width !== undefined) {
+                values.height = values.width;
+            } else {
+                values.width = values.height;
+            }
         },
 
         icon: QR_CODE_ICON,
