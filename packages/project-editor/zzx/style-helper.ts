@@ -143,7 +143,8 @@ export function getStylePropDefaultValue(
     if (part == "MAIN" && state == "DEFAULT") {
         const widgetDefault = getWidgetStyleDefault(
             widgetType,
-            propertyInfo.name
+            propertyInfo.name,
+            !!project.settings.general.darkTheme
         );
         if (widgetDefault !== undefined) {
             return widgetDefault;

@@ -102,5 +102,12 @@ export const STYLE_DEFAULTS: { [widgetType: string]: ZzxStyleDefaults } = {
         bgColor: "bg",
         borderColor: "border",
         borderWidth: 1
+    },
+    ZzxMessageBoxWidget: {
+        bgColor: "card",
+        borderColor: "grey",
+        borderWidth: 1,
+        radius: 6,
+        textColor: "text"
     }
 };

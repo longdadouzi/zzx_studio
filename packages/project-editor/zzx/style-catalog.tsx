@@ -298,7 +298,8 @@ const TEXT_FONT_WIDGETS = [
     "ZzxTextBoxWidget",
     "ZzxTextEditWidget",
     "ZzxTextListWidget",
-    "ZzxWindowWidget"
+    "ZzxWindowWidget",
+    "ZzxMessageBoxWidget"
 ];
 
 // 文字对齐
@@ -915,6 +916,51 @@ export const text_font_property_info: ZzxPropertyInfo = {
     }
 };
 
+const title_color_property_info: ZzxPropertyInfo = {
+    name: "title_color",
+    displayName: _("style.msgboxTitleColor", "Title Color"),
+    type: PropertyType.ThemedColor,
+    widgetTypes: ["ZzxMessageBoxWidget"],
+    lvglStyleProp: {
+        code: LVGL_STYLE_PROP_CODES.LV_STYLE_TEXT_COLOR,
+        description: "Sets the color of the message box title.",
+        defaultValue: "0x2196F3",
+        inherited: true,
+        layout: false,
+        extDraw: false
+    }
+};
+
+export const title_font_property_info: ZzxPropertyInfo = {
+    name: "title_font",
+    displayName: _("style.msgboxTitleFont", "Title Font"),
+    type: PropertyType.Enum,
+    widgetTypes: ["ZzxMessageBoxWidget"],
+    referencedObjectCollectionPath: "fonts",
+    enumItems: (propertyValueHolder: PropertyValueHolder) => {
+        let project = propertyValueHolder.projectStore?.project;
+        if (!project) {
+            project = ProjectEditor.getProject(propertyValueHolder);
+        }
+        return [
+            ...project.fonts.map(font => ({
+                id: font.name,
+                label: font.name
+            })),
+            ...BUILT_IN_FONTS.map(id => ({ id, label: id }))
+        ];
+    },
+    lvglStyleProp: {
+        code: LVGL_STYLE_PROP_CODES.LV_STYLE_TEXT_FONT,
+        description: "Set the font of the message box title.",
+        defaultValue: "LV_FONT_DEFAULT",
+        inherited: true,
+        layout: true,
+        extDraw: false
+    }
+};
+
+
 const text_align_property_info = makeEnumPropertyInfo(
     "text_align",
     _("style.textAlign", "Text Align"),
@@ -1075,6 +1121,8 @@ export const lvglProperties: ZzxPropertiesGroup[] = [
             text_color_property_info,
             text_opa_property_info,
             text_font_property_info,
+            title_color_property_info,
+            title_font_property_info,
             text_align_property_info
         ]
     }

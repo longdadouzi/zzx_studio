@@ -16,7 +16,8 @@ export const SELF_DRAWN_WIDGET_TYPES = [
     "ZzxTextBoxWidget",
     "ZzxTextEditWidget",
     "ZzxNumberKbdWidget",
-    "ZzxTextListWidget"
+    "ZzxTextListWidget",
+    "ZzxMessageBoxWidget"
 ];
 
 export function isSelfDrawnWidgetType(type: string): boolean {

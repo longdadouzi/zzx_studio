@@ -58,7 +58,11 @@ function pickColor(
         return resolveColor(runtime, local);
     }
     // 控件自己的默认值（与属性面板同一张表）
-    const widgetDefault = getWidgetStyleDefault(widget.type, localKey);
+    const widgetDefault = getWidgetStyleDefault(
+        widget.type,
+        localKey,
+        theme.dark
+    );
     if (typeof widgetDefault == "string" && widgetDefault.length > 0) {
         return resolveColor(runtime, widgetDefault);
     }
@@ -69,13 +73,14 @@ function pickColor(
 function pickNumber(
     widget: ZzxWidget,
     localKey: string,
-    themeDefault: number | undefined
+    themeDefault: number | undefined,
+    dark: boolean
 ): number {
     const local = readLocalStyle(widget, localKey);
     if (typeof local == "number") {
         return local;
     }
-    const widgetDefault = getWidgetStyleDefault(widget.type, localKey);
+    const widgetDefault = getWidgetStyleDefault(widget.type, localKey, dark);
     if (typeof widgetDefault == "number") {
         return widgetDefault;
     }
@@ -91,16 +96,22 @@ export function resolveStyle(
 
     const bgOpa = Math.max(
         0,
-        Math.min(255, pickNumber(widget, "bg_opa", 255))
+        Math.min(255, pickNumber(widget, "bg_opa", 255, theme.dark))
     );
 
     const borderWidth = pickNumber(
         widget,
         "border_width",
-        defaults.borderWidth
+        defaults.borderWidth,
+        theme.dark
     );
 
-    const radius = pickNumber(widget, "radius", defaults.radius);
+    const radius = pickNumber(
+        widget,
+        "radius",
+        defaults.radius,
+        theme.dark
+    );
 
     const alignValue = readLocalStyle(widget, "text_align");
     const textAlign =
@@ -145,4 +156,19 @@ export function resolveFont(widget: ZzxWidget, theme: ZzxTheme): string {
         return `${size}px ${family}, sans-serif`;
     }
     return theme.font;
+}
+
+
+/** 消息框标题的字体：样式「文本」组里没设就跟正文用同一套 */
+export function resolveTitleFont(widget: ZzxWidget, theme: ZzxTheme): string {
+    const local = readLocalStyle(widget, "title_font");
+    if (typeof local == "string" && local.length > 0) {
+        const sizeMatch = local.match(/(\d+)\s*$/);
+        const size = sizeMatch ? parseInt(sizeMatch[1]) : 14;
+        const family = local.startsWith("MONTSERRAT")
+            ? "Montserrat"
+            : "Consolas";
+        return `${size}px ${family}, sans-serif`;
+    }
+    return resolveFont(widget, theme);
 }

@@ -3,8 +3,13 @@
 // 两边读同一份值，面板上显示的默认值就是画布上画出来的颜色
 ////////////////////////////////////////////////////////////////////////////////
 
+export type ZzxWidgetStyleDefaultValue =
+    | string
+    | number
+    | { dark: string | number; light: string | number };
+
 export type ZzxWidgetStyleDefaults = {
-    [propertyName: string]: string | number;
+    [propertyName: string]: ZzxWidgetStyleDefaultValue;
 };
 
 export const WIDGET_STYLE_DEFAULTS: {
@@ -22,16 +27,34 @@ export const WIDGET_STYLE_DEFAULTS: {
         border_color: "#E0E0E0",
         border_width: 0,
         radius: 0
+    },
+    ZzxMessageBoxWidget: {
+        bg_color: { dark: "#282B30", light: "#FFFFFF" },
+        bg_opa: 255,
+        border_color: { dark: "#2F3237", light: "#E0E0E0" },
+        border_opa: 255,
+        border_width: 1,
+        radius: 6,
+        text_color: { dark: "#FAFAFA", light: "#212121" },
+        title_color: "#2196F3"
     }
 };
 
 export function getWidgetStyleDefault(
     widgetType: string | undefined,
-    propertyName: string
+    propertyName: string,
+    dark: boolean = true
 ): string | number | undefined {
     if (!widgetType) {
         return undefined;
     }
     const defaults = WIDGET_STYLE_DEFAULTS[widgetType];
-    return defaults ? defaults[propertyName] : undefined;
+    const value = defaults ? defaults[propertyName] : undefined;
+    if (value == undefined) {
+        return undefined;
+    }
+    if (typeof value == "object") {
+        return dark ? value.dark : value.light;
+    }
+    return value;
 }
