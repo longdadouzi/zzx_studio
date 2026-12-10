@@ -12,6 +12,21 @@ import { ChildProcess, spawn } from "child_process";
 const ZZXHMI_EXE =
     "F:\\串口屏\\ZZXHMI\\src\\ZZXHMI\\bin\\Release\\net8.0-windows\\ZzxHmi.exe";
 
+/** 记下 Studio 自己起的 ZZXHMI 进程，Studio 退出时按 PID 收掉 */
+function trackZzxHmiProcess(child: ChildProcess) {
+    try {
+        const { ipcRenderer } = require("electron");
+        if (!child.pid) {
+            return;
+        }
+        const pid = child.pid;
+        ipcRenderer.send("zzx-hmi-process", pid);
+        child.on("exit", () => ipcRenderer.send("zzx-hmi-process-exit", pid));
+    } catch (err) {
+        // 没有 IPC 的环境不记，不影响启动
+    }
+}
+
 export interface ZzxRequest {
     projectJson: string;
     baseName: string;
@@ -65,6 +80,7 @@ export function queryZzxOperator(): Promise<ZzxOperatorInfo> {
         const child = spawn(ZZXHMI_EXE, ["--op", "whoami"], {
             windowsHide: true
         });
+        trackZzxHmiProcess(child);
         let out = "";
         child.stdout?.on("data", d => (out += String(d)));
         child.on("error", () =>
@@ -106,6 +122,7 @@ export async function ensureZzxOperator(
         const child = spawn(ZZXHMI_EXE, ["--op", "login"], {
             windowsHide: false
         });
+        trackZzxHmiProcess(child);
         child.on("error", () => resolve(-1));
         child.on("close", c => resolve(c ?? -1));
     });
@@ -211,6 +228,7 @@ export function listZzxPorts(): Promise<ZzxPortInfo[]> {
         }
 
         const child = spawn(ZZXHMI_EXE, ["--list-ports"], { windowsHide: true });
+        trackZzxHmiProcess(child);
 
         let stdout = "";
         child.stdout?.on("data", (chunk: Buffer) => {
@@ -636,6 +654,7 @@ function runZzxHmi(
         const child: ChildProcess = spawn(ZZXHMI_EXE, args, {
             windowsHide: true
         });
+        trackZzxHmiProcess(child);
 
         onSpawn?.(child);
 
@@ -740,6 +759,7 @@ function startZzxHmiWindow(args: string[]): Promise<void> {
             detached: true,
             stdio: "ignore"
         });
+        trackZzxHmiProcess(child);
         child.on("error", reject);
         child.on("spawn", () => {
             child.unref();

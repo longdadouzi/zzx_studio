@@ -55,6 +55,7 @@ electron-stderr.log
 electron-stdout.log
 npm-start.log.prev
 scripts-tmp/
+tools-tmp/
 stderr.log
 stdout.log
 wizard-debug.log

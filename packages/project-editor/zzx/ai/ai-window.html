@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh">
+    <head>
+        <meta charset="utf-8" />
+
+        <title>ZZX AI 助手</title>
+
+        <link
+            rel="stylesheet"
+            type="text/css"
+            href="../../../../node_modules/bootstrap/dist/css/bootstrap.min.css"
+        />
+        <link
+            rel="stylesheet"
+            type="text/css"
+            href="../../../eez-studio-ui/_stylesheets/material-icons.css"
+        />
+        <link
+            id="main-css"
+            rel="stylesheet"
+            type="text/css"
+            href="../../../eez-studio-ui/_stylesheets/main.css"
+        />
+    </head>
+
+    <body spellcheck="false">
+        <div id="EezStudio_ZzxAiWindowRoot"></div>
+
+        <script>
+            const path = require("path");
+            require("app-module-path").addPath(path.join(__dirname, "..", "..", ".."));
+            require("./ai-window-view.js");
+        </script>
+    </body>
+</html>

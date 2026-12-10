@@ -45,6 +45,7 @@ import { ExtensionDefinitionsTab } from "project-editor/features/extension-defin
 import { ChangesTab } from "project-editor/features/changes/navigation";
 import { SearchPanel } from "project-editor/project/ui/SearchPanel";
 import { ReferencesPanel } from "project-editor/project/ui/ReferencesPanel";
+import { ZzxMemoryStatusBar } from "project-editor/zzx/memory-status-bar";
 import {
     downloadAndInstallExtension,
     extensionsManagerStore
@@ -589,21 +590,26 @@ const Content = observer(
                     <div
                         style={{
                             position: "relative",
-                            flexGrow: 1
+                            flexGrow: 1,
+                            display: "flex",
+                            flexDirection: "column"
                         }}
                     >
-                        <FlexLayoutContainer
-                            model={this.context.layoutModels.root}
-                            factory={this.factory}
-                            onRenderTab={this.onRenderTab}
-                            iconFactory={LayoutModels.iconFactory}
-                            onAuxMouseClick={this.onAuxMouseClick}
-                            onContextMenu={this.onContextMenu}
-                            onModelChange={this.onModelChange}
-                            font={{
-                                size: "small"
-                            }}
-                        />
+                        <div style={{ position: "relative", flexGrow: 1 }}>
+                            <FlexLayoutContainer
+                                model={this.context.layoutModels.root}
+                                factory={this.factory}
+                                onRenderTab={this.onRenderTab}
+                                iconFactory={LayoutModels.iconFactory}
+                                onAuxMouseClick={this.onAuxMouseClick}
+                                onContextMenu={this.onContextMenu}
+                                onModelChange={this.onModelChange}
+                                font={{
+                                    size: "small"
+                                }}
+                            />
+                        </div>
+                        <ZzxMemoryStatusBar />
                     </div>
                 </div>
             );

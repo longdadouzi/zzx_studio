@@ -4344,3 +4344,229 @@
 .EezStudio_ArrayElementProperty_Body_Property>.editGlyphs>div>div:first-child {
     display: none;
 }
+
+.EezStudio_ZzxAiLogo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin-left: 6px;
+    perspective: 80px;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+
+    &:active {
+        cursor: grabbing;
+    }
+}
+
+.EezStudio_ZzxAiLogo_Cube {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    transform-style: preserve-3d;
+    transform: rotateX(-22deg) rotateY(28deg);
+}
+
+.EezStudio_ZzxAiLogo_Face {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 22px;
+    height: 22px;
+    backface-visibility: visible;
+
+    svg {
+        display: block;
+    }
+}
+
+.EezStudio_ZzxAiWindow {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    background-color: @backgroundColor;
+    color: @textColor;
+}
+
+.EezStudio_ZzxAiWindow_TitleBar {
+    display: flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 6px 0 10px;
+    background-color: @panelHeaderColor;
+    border-bottom: 1px solid @panelBorderColor;
+    -webkit-app-region: drag;
+}
+
+.EezStudio_ZzxAiWindow_Title {
+    flex-grow: 1;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.EezStudio_ZzxAiWindow_Close {
+    border: none;
+    background: none;
+    color: @textColor;
+    opacity: 0.6;
+    padding: 2px;
+    -webkit-app-region: no-drag;
+
+    &:hover {
+        opacity: 1;
+    }
+}
+
+.EezStudio_ZzxAiWindow_Body {
+    flex-grow: 1;
+    min-height: 0;
+    display: flex;
+}
+
+.EezStudio_ZzxAiAssistant {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 0;
+    height: 100%;
+    font-size: 12px;
+
+    .EezStudio_ZzxAiAssistant_Header {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 8px;
+        background-color: @panelHeaderColor;
+        border-bottom: 1px solid @panelBorderColor;
+        font-weight: 600;
+    }
+
+    .EezStudio_ZzxAiAssistant_HeaderActions {
+        margin-left: auto;
+        display: flex;
+        gap: 2px;
+    }
+
+    .EezStudio_ZzxAiAssistant_IconButton {
+        border: none;
+        background: none;
+        color: @textColor;
+        opacity: 0.6;
+        padding: 2px 4px;
+
+        &:hover {
+            opacity: 1;
+        }
+    }
+
+    .EezStudio_ZzxAiAssistant_Warning {
+        padding: 6px 8px;
+        background-color: rgba(255, 193, 7, 0.15);
+        color: @textColor;
+        font-size: 11px;
+        line-height: 1.5;
+        border-bottom: 1px solid @panelBorderColor;
+    }
+
+    .EezStudio_ZzxAiAssistant_Messages {
+        flex-grow: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 8px;
+        user-select: text;
+        cursor: text;
+
+        * {
+            user-select: text;
+        }
+    }
+
+    .EezStudio_ZzxAiAssistant_Empty {
+        opacity: 0.6;
+        line-height: 1.7;
+        white-space: pre-wrap;
+    }
+
+    .EezStudio_ZzxAiAssistant_Message {
+        margin-bottom: 8px;
+        padding: 6px 8px;
+        border-radius: 4px;
+        word-break: break-word;
+        white-space: pre-wrap;
+        line-height: 1.6;
+        background-color: @sectionBackgroundColor;
+    }
+
+    .EezStudio_ZzxAiAssistant_Message_user {
+        background-color: var(--bs-primary-bg-subtle, #cfe2ff);
+    }
+
+    .EezStudio_ZzxAiAssistant_Message_tool {
+        background-color: transparent;
+        border: 1px dashed @panelBorderColor;
+        font-family: monospace;
+        font-size: 11px;
+        opacity: 0.85;
+    }
+
+    .EezStudio_ZzxAiAssistant_Message_Error {
+        border-color: @errorColor;
+        color: @errorColor;
+    }
+
+    .EezStudio_ZzxAiAssistant_ToolName {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-weight: 600;
+        margin-bottom: 2px;
+        opacity: 0.9;
+    }
+
+    .EezStudio_ZzxAiAssistant_MessageText {
+        white-space: pre-wrap;
+    }
+
+    .EezStudio_ZzxAiAssistant_Busy {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 0;
+        opacity: 0.75;
+    }
+
+    .EezStudio_ZzxAiAssistant_Error {
+        padding: 6px 8px;
+        color: @errorColor;
+        border-top: 1px solid @panelBorderColor;
+        word-break: break-word;
+        line-height: 1.5;
+    }
+
+    .EezStudio_ZzxAiAssistant_InputRow {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        padding: 8px;
+        border-top: 1px solid @panelBorderColor;
+    }
+
+    .EezStudio_ZzxAiAssistant_Input {
+        flex-grow: 1;
+        min-width: 0;
+        resize: none;
+        height: 56px;
+        font-size: 12px;
+        padding: 5px 7px;
+        font-family: inherit;
+    }
+}

@@ -45,8 +45,12 @@ import {
     refreshZzxPorts,
     zzxPorts
 } from "project-editor/zzx/serial-config";
+import { ZzxAiLogo } from "project-editor/zzx/ai/AiLogo3D";
 
 ////////////////////////////////////////////////////////////////////////////////
+
+// AI 入口默认不在工具栏上，用 Ctrl+Shift+A 开浮动窗口；想放回来改成 true
+const AI_LOGO_ENABLED = false;
 
 export const Toolbar = observer(
     class Toolbar extends React.Component {
@@ -526,6 +530,10 @@ const EditorButtons = observer(
 
                     {this.pageTabState && (
                         <PageZoomButton pageTabState={this.pageTabState} />
+                    )}
+
+                    {AI_LOGO_ENABLED && this.context.projectTypeTraits.isZZX && (
+                        <ZzxAiLogo projectStore={this.context} />
                     )}
                 </div>
             );
