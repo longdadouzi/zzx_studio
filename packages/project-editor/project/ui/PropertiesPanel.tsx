@@ -182,9 +182,10 @@ class ErrorBoundary extends React.Component<
         return {
             hasError: true,
             errorMessage:
-                error?.message ||
-                String(error) ||
-                "Unknown error"
+                (error?.message ||
+                    String(error) ||
+                    "Unknown error") +
+                (error?.stack ? "\n" + error.stack : "")
         };
     }
 

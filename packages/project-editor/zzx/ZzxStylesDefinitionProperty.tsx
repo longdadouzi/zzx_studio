@@ -548,7 +548,7 @@ export const ZzxStylesDefinitionGroupProperties = observer(
                                     object instanceof
                                     ProjectEditor.ZzxStyleClass
                                 ) {
-                                    lvglObj = runtime.getLvglObj(object);
+                                    lvglObj = runtime?.getLvglObj(object);
                                 }
 
                                 return definedValue !== undefined
