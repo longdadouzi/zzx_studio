@@ -769,7 +769,10 @@ export const LVGLStylesNavigation = observer(
             if (component === "styles") {
                 // ZZX has its own styles panel - skip LVGL factory for ZZX projects
                 console.log("[LVGLStylesNavigation] factory called, isZZX:", this.context.projectTypeTraits.isZZX);
-                if (this.context.projectTypeTraits.isZZX) {
+                if (
+                    this.context.projectTypeTraits.isZZX &&
+                    !this.context.projectTypeTraits.isZZXV3
+                ) {
                     return null;
                 }
                 return (

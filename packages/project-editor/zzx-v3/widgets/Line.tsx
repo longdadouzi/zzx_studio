@@ -15,13 +15,13 @@ import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups"
 
 import { ZzxV3Widget, ZzxV3ScaleWidget } from "./internal";
 import {
-    ZzxPropertyType,
+    LVGLPropertyType,
     makeLvglExpressionProperty
-} from "project-editor/zzx/expression-property";
-import { checkWidgetTypeLvglVersion } from "project-editor/zzx/widget-common";
+} from "project-editor/lvgl/expression-property";
+import { checkWidgetTypeLvglVersion } from "project-editor/lvgl/widget-common";
 import { filterFloat } from "eez-studio-shared/validation-filters";
 import { getChildOfObject, Message } from "project-editor/store";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { _ } from "eez-studio-shared/i18n";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -182,7 +182,7 @@ export class ZzxV3LineWidget extends ZzxV3Widget {
     invertY: boolean;
     needleLength: number;
     value: number | string;
-    valueType: ZzxPropertyType;
+    valueType: LVGLPropertyType;
     previewValue: string;
 
     override makeEditable() {
@@ -208,7 +208,7 @@ export class ZzxV3LineWidget extends ZzxV3Widget {
         return this.points.trim().split(/\s+|,/);
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         if (this.isScaleNeedle && !code.isV9) {
             // Scale widget doesn't exist in LVGL version 8.x
             code.createObject("lv_obj_create");

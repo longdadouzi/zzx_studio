@@ -8,29 +8,29 @@ import { Project, ProjectType } from "project-editor/project/project";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
-import { SLIDER_MODES } from "project-editor/zzx/lvgl-constants";
+import { SLIDER_MODES } from "project-editor/lvgl/lvgl-constants";
 
 import { ZzxV3Widget } from "./internal";
 import {
-    ZzxPropertyType,
+    LVGLPropertyType,
     makeLvglExpressionProperty
-} from "project-editor/zzx/expression-property";
+} from "project-editor/lvgl/expression-property";
 
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
 export class ZzxV3SliderWidget extends ZzxV3Widget {
     min: number | string;
-    minType: ZzxPropertyType;
+    minType: LVGLPropertyType;
     max: number | string;
-    maxType: ZzxPropertyType;
+    maxType: LVGLPropertyType;
     mode: keyof typeof SLIDER_MODES;
     value: number | string;
-    valueType: ZzxPropertyType;
+    valueType: LVGLPropertyType;
     previewValue: string;
     valueLeft: number | string;
-    valueLeftType: ZzxPropertyType;
+    valueLeftType: LVGLPropertyType;
     previewValueLeft: string;
     enableAnimation: boolean;
 
@@ -205,7 +205,7 @@ export class ZzxV3SliderWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         const PREFIX = code.isV9 || code.lvglBuild ? "" : "v8_";
 
         code.createObject(`lv_slider_create`);

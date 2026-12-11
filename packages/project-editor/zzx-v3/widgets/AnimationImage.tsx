@@ -21,7 +21,7 @@ import {
     propertyNotFoundMessage,
     propertyNotSetMessage
 } from "project-editor/store";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { showGenericDialog } from "eez-studio-ui/generic-dialog";
 import { Bitmap } from "project-editor/features/bitmap/bitmap";
 import { _ } from "eez-studio-shared/i18n";
@@ -243,7 +243,7 @@ export class ZzxV3AnimationImageWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject("lv_animimg_create");
 
         const images = this.images

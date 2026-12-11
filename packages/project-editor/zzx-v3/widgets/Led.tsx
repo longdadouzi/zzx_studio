@@ -8,14 +8,14 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxV3Widget } from "./internal";
 import {
-    ZzxPropertyType,
+    LVGLPropertyType,
     makeLvglExpressionProperty
-} from "project-editor/zzx/expression-property";
+} from "project-editor/lvgl/expression-property";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import { ColorFormat } from "project-editor/features/style/color-format";
 import { getChildOfObject, Message } from "project-editor/store";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -97,9 +97,9 @@ export class ZzxV3LedWidget extends ZzxV3Widget {
     });
 
     color: string;
-    colorType: ZzxPropertyType;
+    colorType: LVGLPropertyType;
     brightness: number | string;
-    brightnessType: ZzxPropertyType;
+    brightnessType: LVGLPropertyType;
 
     override makeEditable() {
         super.makeEditable();
@@ -126,7 +126,7 @@ export class ZzxV3LedWidget extends ZzxV3Widget {
         return this.brightness;
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject("lv_led_create");
 
         // color

@@ -9,15 +9,13 @@ import {
 } from "project-editor/core/object";
 
 import { ProjectType } from "project-editor/project/project";
-import type { ProjectStore } from "project-editor/store";
-import { zzxModelById } from "project-editor/zzx/model-catalog";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
 import { ZzxV3Widget } from "./internal";
 import { getChildOfObject, Message } from "project-editor/store";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { _ } from "eez-studio-shared/i18n";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -36,19 +34,8 @@ export class ZzxV3CalendarWidget extends ZzxV3Widget {
     chineseMode: boolean;
 
     static classInfo = makeDerivedClassInfo(ZzxV3Widget.classInfo, {
-        enabledInComponentPalette: (
-            projectType: ProjectType,
-            projectStore?: ProjectStore
-        ) => {
-            if (projectType !== ProjectType.ZZX_V3) {
-                return false;
-            }
-            const model = projectStore
-                ? zzxModelById(projectStore.project.settings.general.zzxModel)
-                : undefined;
-            // 超值型不提供这个控件
-            return model?.tier !== "value";
-        },
+        enabledInComponentPalette: (projectType: ProjectType, projectStore) =>
+            projectType === ProjectType.ZZX_V3,
 
         componentPaletteGroupName: "!1Input",
         componentPaletteLabel: _("lvgl.widget.calendar"),
@@ -203,7 +190,7 @@ export class ZzxV3CalendarWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject("lv_calendar_create");
 
         if (this.header === "Arrow") {

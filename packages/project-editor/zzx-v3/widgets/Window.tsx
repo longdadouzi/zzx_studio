@@ -1,79 +1,32 @@
 import React from "react";
 import { _ } from "eez-studio-shared/i18n";
-import { makeObservable, observable } from "mobx";
+import { makeObservable } from "mobx";
 
-import { makeDerivedClassInfo, PropertyType } from "project-editor/core/object";
+import { makeDerivedClassInfo } from "project-editor/core/object";
 
 import { ProjectType } from "project-editor/project/project";
-import type { ProjectStore } from "project-editor/store";
-import { zzxModelById } from "project-editor/zzx/model-catalog";
 
 import { ZzxV3Widget } from "./internal";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
-import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
-import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
 export class ZzxV3WindowWidget extends ZzxV3Widget {
     static classInfo = makeDerivedClassInfo(ZzxV3Widget.classInfo, {
-        enabledInComponentPalette: (
-            projectType: ProjectType,
-            projectStore?: ProjectStore
-        ) => {
-            if (projectType !== ProjectType.ZZX_V3) {
-                return false;
-            }
-            const model = projectStore
-                ? zzxModelById(projectStore.project.settings.general.zzxModel)
-                : undefined;
-            // 超值型不提供这个控件
-            return model?.tier !== "value";
-        },
+        enabledInComponentPalette: (projectType: ProjectType) =>
+            projectType === ProjectType.ZZX_V3,
 
         componentPaletteGroupName: "!1Basic",
-        componentPaletteLabel: _("zzx.widget.window", "Window"),
+        componentPaletteLabel: _("lvgl.widget.window"),
 
-        properties: [
-            makeZzxTextLangsProperty("titleText"),
-            {
-                name: "titleText",
-                type: PropertyType.String,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "titleTextColor",
-                type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "titleBgColor",
-                type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "titleHeight",
-                type: PropertyType.Number,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "closeBtnColor",
-                type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
-            }
-        ],
+        properties: [],
 
         defaultValue: {
             left: 0,
             top: 0,
             width: 180,
             height: 100,
-            clickableFlag: true,
-            titleText: "",
-            titleTextColor: "#FFFFFF",
-            titleBgColor: "#1976D2",
-            titleHeight: 24,
-            closeBtnColor: "#FFFFFF"
+            clickableFlag: true
         },
 
         icon: (
@@ -92,25 +45,13 @@ export class ZzxV3WindowWidget extends ZzxV3Widget {
         }
     });
 
-    titleText: string;
-    titleTextColor: string;
-    titleBgColor: string;
-    titleHeight: number;
-    closeBtnColor: string;
-
     override makeEditable() {
         super.makeEditable();
 
-        makeObservable(this, {
-            titleText: observable,
-            titleTextColor: observable,
-            titleBgColor: observable,
-            titleHeight: observable,
-            closeBtnColor: observable
-        });
+        makeObservable(this, {});
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         if (code.isV9) {
             code.createObject("lv_win_create");
         } else {

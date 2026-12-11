@@ -6,32 +6,30 @@ import {
     IMessage,
     MessageType,
     makeDerivedClassInfo,
-    ZzxParts,
+    LVGLParts,
     PropertyType
 } from "project-editor/core/object";
 
 import { findLvglStyle, ProjectType } from "project-editor/project/project";
 
 import { ZzxV3TabviewWidget, ZzxV3TabWidget, ZzxV3Widget } from "./internal";
-import { getDropdown, getTabview } from "project-editor/zzx/widget-common";
+import { getDropdown, getTabview } from "project-editor/lvgl/widget-common";
 import { getProjectStore, Message } from "project-editor/store";
-import type { ProjectStore } from "project-editor/store";
-import { zzxModelById } from "project-editor/zzx/model-catalog";
-import { getLvglParts, getLvglStylePropName } from "project-editor/zzx/lvgl-versions";
+import { getLvglParts, getLvglStylePropName } from "project-editor/lvgl/lvgl-versions";
 import { Rect } from "eez-studio-shared/geometry";
 import { AutoSize } from "project-editor/flow/component";
 import { IResizeHandler } from "project-editor/flow/flow-interfaces";
 import {
     bg_opa_property_info,
     border_width_property_info,
-    ZzxPropertyInfo,
+    LVGLPropertyInfo,
     pad_bottom_property_info,
     pad_left_property_info,
     pad_right_property_info,
     pad_top_property_info,
     radius_property_info
-} from "project-editor/zzx/style-catalog";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+} from "project-editor/lvgl/style-catalog";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -80,19 +78,6 @@ export class ZzxV3ContainerWidget extends ZzxV3Widget {
             clickableFlag: true
         },
 
-        // 新建时按型号分辨率给尺寸：屏幕宽高的一半
-        componentDefaultValue: (projectStore: ProjectStore) => {
-            const model = zzxModelById(
-                projectStore.project.settings.general.zzxModel
-            );
-            return model
-                ? {
-                      width: Math.round(model.width / 2),
-                      height: Math.round(model.visibleHeight / 2)
-                  }
-                : {};
-        },
-
         check: (widget: ZzxV3TabviewWidget, messages: IMessage[]) => {
             const tabview = getTabview(widget);
             if (tabview) {
@@ -129,7 +114,7 @@ export class ZzxV3ContainerWidget extends ZzxV3Widget {
 
         lvgl: {
             parts: (widget: ZzxV3Widget) =>
-                Object.keys(getLvglParts(widget)) as ZzxParts[],
+                Object.keys(getLvglParts(widget)) as LVGLParts[],
             defaultFlags:
                 "CLICKABLE|CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE",
 
@@ -242,7 +227,7 @@ export class ZzxV3ContainerWidget extends ZzxV3Widget {
         return super.getResizeHandlers();
     }
 
-    isStyleOverriden(propertyInfo: ZzxPropertyInfo) {
+    isStyleOverriden(propertyInfo: LVGLPropertyInfo) {
         if (this.localStyles.hasModifications) {
             return true;
         }
@@ -263,7 +248,7 @@ export class ZzxV3ContainerWidget extends ZzxV3Widget {
         return false;
     }
 
-    buildStyleIfNotOverriden(code: ZzxCode, propertyInfo: ZzxPropertyInfo) {
+    buildStyleIfNotOverriden(code: LVGLCode, propertyInfo: LVGLPropertyInfo) {
         if (!this.isStyleOverriden(propertyInfo)) {
             const stylePropName = getLvglStylePropName(code.project, propertyInfo.name);
 
@@ -275,7 +260,7 @@ export class ZzxV3ContainerWidget extends ZzxV3Widget {
         }
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         const tabview = getTabview(this);
         if (tabview) {
             if (tabview.children.indexOf(this) == 0) {

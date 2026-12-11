@@ -49,7 +49,7 @@ import {
     pad_left_property_info,
     pad_right_property_info,
     pad_top_property_info
-} from "project-editor/zzx/style-catalog";
+} from "project-editor/lvgl/style-catalog";
 import { Assets, DataBuffer } from "project-editor/build/assets";
 import {
     userPropertyValuesProperty,
@@ -57,9 +57,9 @@ import {
     UserPropertyValues
 } from "project-editor/flow/user-property";
 import type {
-    ZzxCode,
+    LVGLCode,
     SimulatorLVGLCode
-} from "project-editor/zzx/to-lvgl-code";
+} from "project-editor/lvgl/to-lvgl-code";
 import { _ } from "eez-studio-shared/i18n";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -265,7 +265,7 @@ export class ZzxV3UserWidgetWidget extends ZzxV3Widget {
             visited.add(page);
 
             for (const widget of visitObjects(page)) {
-                if (widget instanceof ZzxV3UserWidgetWidget) {
+                if (widget instanceof ProjectEditor.ZzxV3UserWidgetWidgetClass) {
                     if (widget.userWidgetPageName) {
                         const userWidgetPage = findPage(
                             project,
@@ -380,7 +380,7 @@ export class ZzxV3UserWidgetWidget extends ZzxV3Widget {
         return [...endComponents, ...outputComponents, ...super.getOutputs()];
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         if (code.lvglBuild) {
             code.createObject("lv_obj_create");
 

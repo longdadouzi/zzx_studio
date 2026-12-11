@@ -7,15 +7,14 @@ import { PropertyType, makeDerivedClassInfo } from "project-editor/core/object";
 import { ProjectType } from "project-editor/project/project";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
-import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 
-import { LONG_MODE_CODES } from "project-editor/zzx/lvgl-constants";
+import { LONG_MODE_CODES } from "project-editor/lvgl/lvgl-constants";
 
 import {
-    ZzxPropertyType,
+    LVGLPropertyType,
     makeLvglExpressionProperty
-} from "project-editor/zzx/expression-property";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+} from "project-editor/lvgl/expression-property";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { getComponentName } from "project-editor/flow/components/components-registry";
 
 import { ZzxV3Widget } from "./internal";
@@ -25,7 +24,7 @@ import { ZzxV3Widget } from "./internal";
 export class ZzxV3LabelWidget extends ZzxV3Widget {
     text: string;
     previewValue: string;
-    textType: ZzxPropertyType;
+    textType: LVGLPropertyType;
     longMode: keyof typeof LONG_MODE_CODES;
     recolor: boolean;
 
@@ -51,7 +50,6 @@ export class ZzxV3LabelWidget extends ZzxV3Widget {
         },
 
         properties: [
-            makeZzxTextLangsProperty("text"),
             ...makeLvglExpressionProperty(
                 "text",
                 "string",
@@ -152,7 +150,7 @@ export class ZzxV3LabelWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject("lv_label_create");
 
         // longMode

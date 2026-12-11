@@ -7,16 +7,15 @@ import { PropertyType, makeDerivedClassInfo } from "project-editor/core/object";
 import { ProjectType } from "project-editor/project/project";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
-import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 
-import { lvglStates, lvglStates_V9_5_0, ROLLER_MODES } from "project-editor/zzx/lvgl-constants";
+import { lvglStates, lvglStates_V9_5_0, ROLLER_MODES } from "project-editor/lvgl/lvgl-constants";
 
 import { ZzxV3Widget } from "./internal";
 import {
-    ZzxPropertyType,
+    LVGLPropertyType,
     makeLvglExpressionProperty
-} from "project-editor/zzx/expression-property";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+} from "project-editor/lvgl/expression-property";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -55,10 +54,10 @@ const COMPARE_ROLLER_OPTIONS_FUNCTION = `int compareRollerOptions(lv_roller_t *r
 
 export class ZzxV3RollerWidget extends ZzxV3Widget {
     options: string;
-    optionsType: ZzxPropertyType;
+    optionsType: LVGLPropertyType;
 
     selected: number | string;
-    selectedType: ZzxPropertyType;
+    selectedType: LVGLPropertyType;
 
     mode: keyof typeof ROLLER_MODES;
 
@@ -70,7 +69,6 @@ export class ZzxV3RollerWidget extends ZzxV3Widget {
         componentPaletteLabel: _("lvgl.widget.roller"),
 
         properties: [
-            makeZzxTextLangsProperty("options"),
             ...makeLvglExpressionProperty(
                 "options",
                 "array:string",
@@ -169,7 +167,7 @@ export class ZzxV3RollerWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject(`lv_roller_create`);
 
         // options

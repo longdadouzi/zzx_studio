@@ -285,12 +285,13 @@ class ZZXProjectTypeTraits extends LVGLProjectTypeTraits {
     }
 }
 
-// zZX V3: 设备端渲染后端是 LVGL，工程化能力跟 zZX 一样
-// Studio 侧仍然走 ZZX 那套：控件类是 ZzxV3*，画布走 ZzxPage，
-// 所以 isLVGL 跟 V1 一样是 false
+// V3 uses the LVGL widget set and the LVGL page runtime
 class ZZXV3ProjectTypeTraits extends ZZXProjectTypeTraits {
     override get id() {
         return 10;
+    }
+    override get isLVGL() {
+        return true;
     }
     override get isZZXV3() {
         return true;

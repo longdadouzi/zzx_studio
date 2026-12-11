@@ -15,20 +15,18 @@ import {
 } from "project-editor/core/object";
 
 import { findFont, ProjectType } from "project-editor/project/project";
-import type { ProjectStore } from "project-editor/store";
-import { zzxModelById } from "project-editor/zzx/model-catalog";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
 import {
-    ZzxPropertyType,
+    LVGLPropertyType,
     makeLvglExpressionProperty
-} from "project-editor/zzx/expression-property";
+} from "project-editor/lvgl/expression-property";
 import {
     BUILT_IN_FONTS,
     text_font_property_info
-} from "project-editor/zzx/style-catalog";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+} from "project-editor/lvgl/style-catalog";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { isFlowProperty } from "project-editor/flow/component";
 import { checkExpression } from "project-editor/flow/expression";
 import {
@@ -72,7 +70,7 @@ const TEXT_DECOR_CODES: { [key: string]: number } = {
 
 export class ZzxV3Span extends EezObject {
     text: string;
-    textType: ZzxPropertyType;
+    textType: LVGLPropertyType;
     textColor: string;
     textFont: string;
     textDecor: keyof typeof TEXT_DECOR_CODES;
@@ -202,7 +200,7 @@ export class ZzxV3Span extends EezObject {
         });
     }
 
-    toLVGLCode(code: ZzxCode, spanIndex: number) {
+    toLVGLCode(code: LVGLCode, spanIndex: number) {
         const widget = getAncestorOfType<ZzxV3Widget>(
             this,
             ZzxV3Widget.classInfo
@@ -405,19 +403,8 @@ export class ZzxV3SpanWidget extends ZzxV3Widget {
     spans: ZzxV3Span[];
 
     static classInfo = makeDerivedClassInfo(ZzxV3Widget.classInfo, {
-        enabledInComponentPalette: (
-            projectType: ProjectType,
-            projectStore?: ProjectStore
-        ) => {
-            if (projectType !== ProjectType.ZZX_V3) {
-                return false;
-            }
-            const model = projectStore
-                ? zzxModelById(projectStore.project.settings.general.zzxModel)
-                : undefined;
-            // 超值型不提供这个控件
-            return model?.tier !== "value";
-        },
+        enabledInComponentPalette: (projectType: ProjectType) =>
+            projectType === ProjectType.ZZX_V3,
 
         label: (widget: ZzxV3SpanWidget) => _("lvgl.widget.spangroup"),
         componentPaletteLabel: _("lvgl.widget.spangroup"),
@@ -584,7 +571,7 @@ export class ZzxV3SpanWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject("lv_spangroup_create");
 
         // mode

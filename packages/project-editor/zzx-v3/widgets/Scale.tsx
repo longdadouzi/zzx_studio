@@ -16,16 +16,16 @@ import {
 } from "project-editor/core/object";
 
 import { NamingConvention, ProjectType, findFont, findLvglStyle, getName } from "project-editor/project/project";
-import { BUILT_IN_FONTS, text_font_property_info } from "project-editor/zzx/style-catalog";
+import { BUILT_IN_FONTS, text_font_property_info } from "project-editor/lvgl/style-catalog";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
-import { SCALE_MODES } from "project-editor/zzx/lvgl-constants";
+import { SCALE_MODES } from "project-editor/lvgl/lvgl-constants";
 
 import { ZzxV3Widget } from "./internal";
-import { ZzxPropertyType, makeLvglExpressionProperty } from "project-editor/zzx/expression-property";
-import { checkWidgetTypeLvglVersion, escapeCString } from "project-editor/zzx/widget-common";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import { LVGLPropertyType, makeLvglExpressionProperty } from "project-editor/lvgl/expression-property";
+import { checkWidgetTypeLvglVersion, escapeCString } from "project-editor/lvgl/widget-common";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import {
     getAncestorOfType,
@@ -35,7 +35,7 @@ import {
     propertyNotFoundMessage
 } from "project-editor/store";
 import { checkExpression } from "project-editor/flow/expression";
-import { ZzxStyle } from "project-editor/zzx/style";
+import { LVGLStyle } from "project-editor/lvgl/style";
 import { _ } from "eez-studio-shared/i18n";
 
 //////////////////////////////////////////////////////////////////////////////
@@ -69,9 +69,9 @@ export class ZzxV3ScaleSection extends EezObject {
     identifier: string;
 
     minValue: number | string;
-    minValueType: ZzxPropertyType;
+    minValueType: LVGLPropertyType;
     maxValue: number | string;
-    maxValueType: ZzxPropertyType;
+    maxValueType: LVGLPropertyType;
 
     useStyle: string;
 
@@ -121,7 +121,7 @@ export class ZzxV3ScaleSection extends EezObject {
                 name: "useStyle",
                 type: PropertyType.ObjectReference,
                 referencedObjectCollectionPath: "allLvglStyles",
-                filterReferencedObjectCollection: (_objects: ZzxV3ScaleSection[], lvglStyle: ZzxStyle) =>
+                filterReferencedObjectCollection: (_objects: ZzxV3ScaleSection[], lvglStyle: LVGLStyle) =>
                     lvglStyle.forWidgetType == "ZzxV3ScaleWidget"
             },
 
@@ -395,12 +395,12 @@ registerClass("ZzxV3ScaleSection", ZzxV3ScaleSection);
 export class ZzxV3ScaleWidget extends ZzxV3Widget {
     scaleMode: keyof typeof SCALE_MODES;
     minValue: number | string;
-    minValueType: ZzxPropertyType;
+    minValueType: LVGLPropertyType;
     maxValue: number | string;
-    maxValueType: ZzxPropertyType;
+    maxValueType: LVGLPropertyType;
     angleRange: number;
     rotation: number | string;
-    rotationType: ZzxPropertyType;
+    rotationType: LVGLPropertyType;
     totalTickCount: number;
     majorTickEvery: number;
     postDraw: boolean;
@@ -957,7 +957,7 @@ export class ZzxV3ScaleWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         if (!code.isV9) {
             // Scale widget doesn't exist in LVGL version 8.x
             code.createObject("lv_obj_create");

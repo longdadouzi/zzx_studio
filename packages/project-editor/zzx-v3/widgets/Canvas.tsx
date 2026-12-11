@@ -5,29 +5,16 @@ import { makeObservable } from "mobx";
 import { makeDerivedClassInfo } from "project-editor/core/object";
 
 import { ProjectType } from "project-editor/project/project";
-import type { ProjectStore } from "project-editor/store";
-import { zzxModelById } from "project-editor/zzx/model-catalog";
 
 import { ZzxV3Widget } from "./internal";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
 export class ZzxV3CanvasWidget extends ZzxV3Widget {
     static classInfo = makeDerivedClassInfo(ZzxV3Widget.classInfo, {
-        enabledInComponentPalette: (
-            projectType: ProjectType,
-            projectStore?: ProjectStore
-        ) => {
-            if (projectType !== ProjectType.ZZX_V3) {
-                return false;
-            }
-            const model = projectStore
-                ? zzxModelById(projectStore.project.settings.general.zzxModel)
-                : undefined;
-            // 超值型不提供这个控件
-            return model?.tier !== "value";
-        },
+        enabledInComponentPalette: (projectType: ProjectType) =>
+            projectType === ProjectType.ZZX_V3,
 
         componentPaletteGroupName: "!1Visualiser",
         componentPaletteLabel: _("lvgl.widget.canvas"),
@@ -63,7 +50,7 @@ export class ZzxV3CanvasWidget extends ZzxV3Widget {
         makeObservable(this, {});
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject("lv_canvas_create");
     }
 }

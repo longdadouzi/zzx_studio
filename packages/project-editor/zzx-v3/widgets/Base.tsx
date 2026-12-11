@@ -59,36 +59,29 @@ import { ComponentsContainerEnclosure } from "project-editor/flow/editor/render"
 import { geometryGroup } from "project-editor/ui-components/PropertyGrid/groups";
 import { Property } from "project-editor/ui-components/PropertyGrid/Property";
 
-import { ZzxStylesDefinition } from "project-editor/zzx/style-definition";
-import { ZzxStylesDefinitionProperty } from "project-editor/zzx/ZzxStylesDefinitionProperty";
-import { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
-import type { ZzxBuild } from "project-editor/zzx/build";
+import { LVGLStylesDefinition } from "project-editor/lvgl/style-definition";
+import { LVGLStylesDefinitionProperty } from "project-editor/lvgl/LVGLStylesDefinitionProperty";
+import { LVGLPageRuntime } from "project-editor/lvgl/page-runtime";
+import type { LVGLBuild } from "project-editor/lvgl/build";
 import {
     getCode,
-    isGeometryControlledByParent,
-    hideSelfDrawnProxy
-} from "project-editor/zzx/widget-common";
-import { isSelfDrawnWidget } from "project-editor/zzx/sgl-render/widget-types";
-import { getListParent, listItemRect } from "project-editor/zzx/list-layout";
-import {
-    getZzxEvents,
-    ZzxEventHandler
-} from "project-editor/zzx/event-handler";
+    isGeometryControlledByParent
+} from "project-editor/lvgl/widget-common";
 
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 import {
-    ZzxPropertyType,
+    LVGLPropertyType,
     makeLvglExpressionProperty
-} from "project-editor/zzx/expression-property";
-import { ZzxStyle } from "project-editor/zzx/style";
+} from "project-editor/lvgl/expression-property";
+import { LVGLStyle } from "project-editor/lvgl/style";
 import { showGenericDialog } from "eez-studio-ui/generic-dialog";
 import { validators } from "eez-studio-shared/validation";
 import {
     getLvglCoord,
     getLvglEvents,
     getLvglFlagCodes
-} from "project-editor/zzx/lvgl-versions";
+} from "project-editor/lvgl/lvgl-versions";
 import {
     LVGL_FLAG_CODES,
     LVGL_REACTIVE_FLAGS,
@@ -96,10 +89,10 @@ import {
     LVGL_STATE_CODES_V9_5_0,
     LVGL_REACTIVE_STATES,
     LVGL_STATES_PROPERTY_PANEL
-} from "project-editor/zzx/lvgl-constants";
-import { ZzxPropertyInfo } from "project-editor/zzx/style-catalog";
+} from "project-editor/lvgl/lvgl-constants";
+import { LVGLPropertyInfo } from "project-editor/lvgl/style-catalog";
 
-import { ZzxV3ScreenWidget, ZzxV3TabWidget } from "./internal";
+import { ZzxV3ScreenWidget } from "./internal";
 import { FIT_HEIGHT_TO_CONTENT_ICON, FIT_WIDTH_TO_CONTENT_ICON, PERCENT_ICON, PX_ICON } from "project-editor/ui-components/icons";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -125,12 +118,6 @@ const styleGroup: IPropertyGridGroupDefinition = {
 export const statesGroup: IPropertyGridGroupDefinition = {
     id: "lvgl-states",
     title: _("lvgl.states"),
-    position: 4
-};
-
-const eventsGroup: IPropertyGridGroupDefinition = {
-    id: "widget-event-handlers",
-    title: _("lvgl.groups.events"),
     position: 4
 };
 
@@ -599,9 +586,9 @@ export class ZzxV3Widget extends Widget {
     children: ZzxV3Widget[];
 
     hiddenFlag: string | boolean;
-    hiddenFlagType: ZzxPropertyType;
+    hiddenFlagType: LVGLPropertyType;
     clickableFlag: string | boolean;
-    clickableFlagType: ZzxPropertyType;
+    clickableFlagType: LVGLPropertyType;
     widgetFlags: string;
     flagScrollbarMode: string;
     flagScrollDirection: string;
@@ -609,14 +596,14 @@ export class ZzxV3Widget extends Widget {
     scrollSnapY: string;
 
     checkedState: string | boolean;
-    checkedStateType: ZzxPropertyType;
+    checkedStateType: LVGLPropertyType;
     disabledState: string | boolean;
-    disabledStateType: ZzxPropertyType;
+    disabledStateType: LVGLPropertyType;
     states: string;
 
     useStyle: string;
     _useStyleForStylePreview: string | undefined;
-    localStyles: ZzxStylesDefinition;
+    localStyles: LVGLStylesDefinition;
 
     group: string;
     groupIndex: number;
@@ -659,13 +646,6 @@ export class ZzxV3Widget extends Widget {
         },
 
         properties: [
-            {
-                // 控件的事件：加上去，控件右边就多一个输出点，从那儿往动作组件拉线
-                name: "eventHandlers",
-                type: PropertyType.Array,
-                typeClass: ZzxEventHandler,
-                propertyGridGroup: eventsGroup
-            },
             {
                 name: "identifier",
                 displayName: _("lvgl.widget.name", "Name"),
@@ -944,7 +924,7 @@ export class ZzxV3Widget extends Widget {
                 name: "useStyle",
                 type: PropertyType.ObjectReference,
                 referencedObjectCollectionPath: "allLvglStyles",
-                filterReferencedObjectCollection: (objects: IEezObject[], lvglStyle: ZzxStyle) =>
+                filterReferencedObjectCollection: (objects: IEezObject[], lvglStyle: LVGLStyle) =>
                     objects.length == 1 &&
                     objects[0] instanceof ZzxV3Widget &&
                     lvglStyle.forWidgetType == objects[0].type &&
@@ -1010,20 +990,20 @@ export class ZzxV3Widget extends Widget {
 
                                         projectStore.addObject(
                                             styleParent,
-                                            createObject<ZzxStyle>(
+                                            createObject<LVGLStyle>(
                                                 projectStore,
                                                 {
                                                     name: result.values.name,
                                                     forWidgetType: widget.type,
-                                                    definition: createObject<ZzxStylesDefinition>(
+                                                    definition: createObject<LVGLStylesDefinition>(
                                                         projectStore,
                                                         {
                                                             definition: toJS(widget.localStyles.definition)
                                                         },
-                                                        ZzxStylesDefinition
+                                                        LVGLStylesDefinition
                                                     )
                                                 },
-                                                ZzxStyle
+                                                LVGLStyle
                                             )
                                         );
 
@@ -1053,7 +1033,7 @@ export class ZzxV3Widget extends Widget {
                                                 projectStore.undoManager.setCombineCommands(true);
 
                                                 projectStore.updateObject(lvglStyle.definition, {
-                                                    definition: ZzxStylesDefinition.combineDefinitions(
+                                                    definition: LVGLStylesDefinition.combineDefinitions(
                                                         lvglStyle.definition.definition,
                                                         widget.localStyles.definition
                                                     )
@@ -1078,10 +1058,10 @@ export class ZzxV3Widget extends Widget {
             {
                 name: "localStyles",
                 type: PropertyType.Object,
-                typeClass: ZzxStylesDefinition,
+                typeClass: LVGLStylesDefinition,
                 propertyGridGroup: styleGroup,
                 propertyGridCollapsable: true,
-                propertyGridRowComponent: ZzxStylesDefinitionProperty,
+                propertyGridRowComponent: LVGLStylesDefinitionProperty,
                 enumerable: false
             },
             {
@@ -1301,9 +1281,9 @@ export class ZzxV3Widget extends Widget {
             const projectStore = getProjectStore(widget);
 
             if (widget.identifier) {
-                const zzxIdentifier = projectStore.zzxIdentifiers.getIdentifier(widget);
+                const lvglIdentifier = projectStore.lvglIdentifiers.getIdentifier(widget);
 
-                if (zzxIdentifier && zzxIdentifier.widgets.length > 1) {
+                if (lvglIdentifier && lvglIdentifier.widgets.length > 1) {
                     messages.push(
                         new Message(MessageType.ERROR, `Duplicate identifier`, getChildOfObject(widget, "identifier"))
                     );
@@ -1334,7 +1314,7 @@ export class ZzxV3Widget extends Widget {
 
         showTreeCollapseIcon: "has-children",
 
-        widgetEvents: (widget: ZzxV3Widget) => getZzxEvents(widget)
+        widgetEvents: (widget: ZzxV3Widget) => getLvglEvents(widget)
     });
 
     constructor() {
@@ -1384,17 +1364,6 @@ export class ZzxV3Widget extends Widget {
     }
 
     get rect(): Rect {
-        const list = getListParent(this);
-        if (list) {
-            const item = listItemRect(list, list.children.indexOf(this), list.width);
-            return {
-                left: item.left,
-                top: item.top,
-                width: item.width,
-                height: item.height
-            };
-        }
-
         return {
             left: this.relativePosition.left,
             top: this.relativePosition.top,
@@ -1404,14 +1373,6 @@ export class ZzxV3Widget extends Widget {
     }
 
     override get relativePosition() {
-        if (
-            isSelfDrawnWidget(this) &&
-            this.leftUnit != "%" &&
-            this.topUnit != "%"
-        ) {
-            return { left: this.left, top: this.top };
-        }
-
         this._refreshRelativePosition;
 
         if (this._lvglObj) {
@@ -1457,9 +1418,6 @@ export class ZzxV3Widget extends Widget {
     }
 
     override get componentWidth() {
-        if (isSelfDrawnWidget(this) && this.widthUnit != "%") {
-            return this.width ?? 0;
-        }
         if (this._lvglObj) {
             const page = ProjectEditor.getPage(this);
             if (page._lvglRuntime && page._lvglRuntime.isMounted) {
@@ -1470,9 +1428,6 @@ export class ZzxV3Widget extends Widget {
     }
 
     override get componentHeight() {
-        if (isSelfDrawnWidget(this) && this.heightUnit != "%") {
-            return this.height ?? 0;
-        }
         if (this._lvglObj) {
             const page = ProjectEditor.getPage(this);
             if (page._lvglRuntime && page._lvglRuntime.isMounted) {
@@ -1586,7 +1541,7 @@ export class ZzxV3Widget extends Widget {
     ////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////////
 
-    override lvglCreate(runtime: ZzxPageRuntime, parentObj: number, customWidget?: ICustomWidgetCreateParams) {
+    override lvglCreate(runtime: LVGLPageRuntime, parentObj: number, customWidget?: ICustomWidgetCreateParams) {
         const code = runtime.toLVGLCode;
         code.startWidget(this, parentObj, customWidget);
         this.toLVGLCode(code);
@@ -1602,11 +1557,6 @@ export class ZzxV3Widget extends Widget {
         }
 
         this.toLVGLCodeCommon(code);
-
-        // 画布自绘的控件：占位对象透明，免得和自绘重影
-        if (isSelfDrawnWidget(this)) {
-            hideSelfDrawnProxy(code);
-        }
 
         // groups
         if (this.group) {
@@ -1632,12 +1582,6 @@ export class ZzxV3Widget extends Widget {
     }
 
     getLvglCreateRect() {
-        const list = getListParent(this);
-        if (list) {
-            const item = listItemRect(list, list.children.indexOf(this), list.width);
-            return { left: item.left, top: item.top, width: item.width, height: item.height };
-        }
-
         if (this instanceof ZzxV3ScreenWidget) {
             const page = ProjectEditor.getPage(this);
             return page.rect;
@@ -1657,7 +1601,7 @@ export class ZzxV3Widget extends Widget {
     ////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////////
 
-    lvglBuild(build: ZzxBuild): void {
+    lvglBuild(build: LVGLBuild): void {
         if (this.identifier) {
             build.line(`// ${this.identifier}`);
         }
@@ -1691,7 +1635,7 @@ export class ZzxV3Widget extends Widget {
         return { left, top, width, height };
     }
 
-    buildStyleIfNotDefined(build: ZzxBuild, propertyInfo: ZzxPropertyInfo) {
+    buildStyleIfNotDefined(build: LVGLBuild, propertyInfo: LVGLPropertyInfo) {
         if (this.localStyles.getPropertyValue(propertyInfo, "MAIN", "DEFAULT") == undefined) {
             build.line(
                 `lv_obj_set_style_${build.getStylePropName(
@@ -1705,11 +1649,11 @@ export class ZzxV3Widget extends Widget {
     ////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////////
 
-    toLVGLCode(code: ZzxCode) {
+    toLVGLCode(code: LVGLCode) {
         console.error("UNEXPECTED!");
     }
 
-    toLVGLCodeCommon(code: ZzxCode) {
+    toLVGLCodeCommon(code: LVGLCode) {
         // event handlers
         this.eventHandlersToLVGLCode(code);
         // add/clear flags
@@ -1722,7 +1666,7 @@ export class ZzxV3Widget extends Widget {
         code.endWidget();
     }
 
-    eventHandlersToLVGLCode(code: ZzxCode) {
+    eventHandlersToLVGLCode(code: LVGLCode) {
         let addEventAllCallback = code.lvglBuild ? code.lvglBuild.eventHandlers.get(this) : false;
 
         if (this.checkedStateType == "expression") {
@@ -1751,11 +1695,6 @@ export class ZzxV3Widget extends Widget {
         this.eventHandlers.forEach(eventHandler => {
             const checkedOrUncheckedEvent =
                 eventHandler.eventName == "CHECKED" || eventHandler.eventName == "UNCHECKED";
-
-            // ZZX 自己的事件（clicked / pressed / …）在 SGL 侧跑，LVGL 不认这些名字
-            if (!getLvglEvents(ProjectEditor.getProject(this))[eventHandler.eventName]) {
-                return;
-            }
 
             if (code.hasFlowSupport || checkedOrUncheckedEvent) {
                 code.addEventHandler(eventHandler.eventName, (event, tick_value_change_obj) => {
@@ -1894,7 +1833,7 @@ export class ZzxV3Widget extends Widget {
         }
     }
 
-    flagsToCode(code: ZzxCode) {
+    flagsToCode(code: LVGLCode) {
         const lvglClassInfoProperties = getClassInfoLvglProperties(this);
 
         const { added, cleared } = changes(
@@ -2008,7 +1947,7 @@ export class ZzxV3Widget extends Widget {
         }
     }
 
-    statesToCode(code: ZzxCode) {
+    statesToCode(code: LVGLCode) {
         const added =
             this.allStates.trim() != "" ? (this.allStates.split("|") as (keyof typeof LVGL_STATE_CODES)[]) : [];
 
@@ -2085,7 +2024,7 @@ export class ZzxV3Widget extends Widget {
         }        
     }
 
-    stylesToCode(code: ZzxCode) {
+    stylesToCode(code: LVGLCode) {
         const useStyle = this.styleTemplate;
         if (useStyle) {
             const lvglStyle = findLvglStyle(ProjectEditor.getProject(this), useStyle);
@@ -2114,7 +2053,7 @@ export class ZzxV3Widget extends Widget {
     get childrenToRender() {
         // do not render Tab's that are not visible
         return this.children.filter(child => {
-            if (child instanceof ZzxV3TabWidget) {
+            if (child instanceof ProjectEditor.ZzxV3TabWidgetClass) {
                 if (child.tabview && child.tabIndex != child.tabview.selectedTabIndex) {
                     return false;
                 }

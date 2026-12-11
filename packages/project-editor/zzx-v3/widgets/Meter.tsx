@@ -19,14 +19,14 @@ import { findBitmap, getName, NamingConvention, ProjectType } from "project-edit
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
-import { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
+import { LVGLPageRuntime } from "project-editor/lvgl/page-runtime";
 
 import { ZzxV3Widget } from "./internal";
 import {
-    ZzxPropertyType,
+    LVGLPropertyType,
     makeLvglExpressionProperty
-} from "project-editor/zzx/expression-property";
-import { checkWidgetTypeLvglVersion, getExpressionPropertyData, getFlowStateAddressIndex } from "project-editor/zzx/widget-common";
+} from "project-editor/lvgl/expression-property";
+import { checkWidgetTypeLvglVersion, getExpressionPropertyData, getFlowStateAddressIndex } from "project-editor/lvgl/widget-common";
 import {
     createObject,
     getAncestorOfType,
@@ -45,7 +45,7 @@ import {
     isFlowProperty,
     makeExpressionProperty
 } from "project-editor/flow/component";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { _ } from "eez-studio-shared/i18n";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -206,7 +206,7 @@ export class ZzxV3MeterIndicator extends EezObject {
     }
 
     lvglCreateObj(
-        runtime: ZzxPageRuntime,
+        runtime: LVGLPageRuntime,
         obj: number,
         scale: number,
         scaleIndex: number,
@@ -214,7 +214,7 @@ export class ZzxV3MeterIndicator extends EezObject {
     ) {}
 
     addToTick(
-        code: ZzxCode,
+        code: LVGLCode,
         indicatorObj: any,
         propName: string,
         propFullName: string,
@@ -274,7 +274,7 @@ export class ZzxV3MeterIndicator extends EezObject {
     }
 
     toLVGLCode(
-        code: ZzxCode,
+        code: LVGLCode,
         scaleObj: any,
         scaleIndex: number,
         indicatorIndex: number
@@ -288,7 +288,7 @@ export class ZzxV3MeterIndicatorNeedleImg extends ZzxV3MeterIndicator {
     pivotX: number;
     pivotY: number;
     value: number | string;
-    valueType: ZzxPropertyType;
+    valueType: LVGLPropertyType;
 
     override makeEditable() {
         super.makeEditable();
@@ -376,7 +376,7 @@ export class ZzxV3MeterIndicatorNeedleImg extends ZzxV3MeterIndicator {
     });
 
     override toLVGLCode(
-        code: ZzxCode,
+        code: LVGLCode,
         scaleObj: any,
         scaleIndex: number,
         indicatorIndex: number
@@ -420,7 +420,7 @@ export class ZzxV3MeterIndicatorNeedleLine extends ZzxV3MeterIndicator {
     color: string;
     radiusModifier: number;
     value: number | string;
-    valueType: ZzxPropertyType;
+    valueType: LVGLPropertyType;
 
     override makeEditable() {
         super.makeEditable();
@@ -507,7 +507,7 @@ export class ZzxV3MeterIndicatorNeedleLine extends ZzxV3MeterIndicator {
     });
 
     override toLVGLCode(
-        code: ZzxCode,
+        code: LVGLCode,
         scaleObj: any,
         scaleIndex: number,
         indicatorIndex: number
@@ -587,10 +587,10 @@ export class ZzxV3MeterIndicatorScaleLines extends ZzxV3MeterIndicator {
     widthModifier: number;
 
     startValue: number | string;
-    startValueType: ZzxPropertyType;
+    startValueType: LVGLPropertyType;
 
     endValue: number | string;
-    endValueType: ZzxPropertyType;
+    endValueType: LVGLPropertyType;
 
     override makeEditable() {
         super.makeEditable();
@@ -725,7 +725,7 @@ export class ZzxV3MeterIndicatorScaleLines extends ZzxV3MeterIndicator {
     });
 
     override toLVGLCode(
-        code: ZzxCode,
+        code: LVGLCode,
         scaleObj: any,
         scaleIndex: number,
         indicatorIndex: number
@@ -839,10 +839,10 @@ export class ZzxV3MeterIndicatorArc extends ZzxV3MeterIndicator {
     radiusModifier: number;
 
     startValue: number | string;
-    startValueType: ZzxPropertyType;
+    startValueType: LVGLPropertyType;
 
     endValue: number | string;
-    endValueType: ZzxPropertyType;
+    endValueType: LVGLPropertyType;
 
     override makeEditable() {
         super.makeEditable();
@@ -954,7 +954,7 @@ export class ZzxV3MeterIndicatorArc extends ZzxV3MeterIndicator {
     });
 
     override toLVGLCode(
-        code: ZzxCode,
+        code: LVGLCode,
         scaleObj: any,
         scaleIndex: number,
         indicatorIndex: number
@@ -1378,7 +1378,7 @@ export class ZzxV3MeterWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         if (code.isV9) {
             // Meter widget doesn't exist in LVGL version 9.x
             code.createObject("lv_obj_create");

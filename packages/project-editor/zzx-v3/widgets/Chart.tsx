@@ -7,7 +7,7 @@ import { makeDerivedClassInfo } from "project-editor/core/object";
 import { ProjectType } from "project-editor/project/project";
 
 import { ZzxV3Widget } from "./internal";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -63,7 +63,7 @@ export class ZzxV3ChartWidget extends ZzxV3Widget {
         makeObservable(this, {});
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject("lv_chart_create");
     }
 }

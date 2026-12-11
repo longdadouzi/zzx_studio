@@ -1,15 +1,13 @@
 import React from "react";
 import { _ } from "eez-studio-shared/i18n";
-import { makeObservable, observable } from "mobx";
+import { makeObservable } from "mobx";
 
-import { makeDerivedClassInfo, PropertyType } from "project-editor/core/object";
+import { makeDerivedClassInfo } from "project-editor/core/object";
 
 import { ProjectType } from "project-editor/project/project";
 
 import { ZzxV3Widget } from "./internal";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
-import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
-import type { ProjectStore } from "project-editor/store";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -19,76 +17,9 @@ export class ZzxV3MessageBoxWidget extends ZzxV3Widget {
             projectType === ProjectType.ZZX_V3,
 
         componentPaletteGroupName: "!1Basic",
-        componentPaletteLabel: _("zzx.widget.messagebox", "Message box"),
+        componentPaletteLabel: _("lvgl.widget.messagebox"),
 
-        properties: [
-            {
-                name: "titleText",
-                displayName: _("zzx.msgbox.titleText", "Title"),
-                type: PropertyType.String,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "msgText",
-                displayName: _("zzx.msgbox.msgText", "Content"),
-                type: PropertyType.String,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "showButtons",
-                displayName: _("zzx.msgbox.showButtons", "Show buttons"),
-                type: PropertyType.Boolean,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "leftBtnText",
-                displayName: _("zzx.msgbox.leftBtnText", "Left button text"),
-                type: PropertyType.String,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "rightBtnText",
-                displayName: _("zzx.msgbox.rightBtnText", "Right button text"),
-                type: PropertyType.String,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "leftBtnColor",
-                displayName: _("zzx.msgbox.leftBtnColor", "Left button color"),
-                type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "rightBtnColor",
-                displayName: _("zzx.msgbox.rightBtnColor", "Right button color"),
-                type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "leftBtnTextColor",
-                displayName: _(
-                    "zzx.msgbox.leftBtnTextColor",
-                    "Left button text color"
-                ),
-                type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "rightBtnTextColor",
-                displayName: _(
-                    "zzx.msgbox.rightBtnTextColor",
-                    "Right button text color"
-                ),
-                type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "titleHeight",
-                displayName: _("zzx.msgbox.titleHeight", "Title height"),
-                type: PropertyType.Number,
-                propertyGridGroup: specificGroup
-            }
-        ],
+        properties: [],
 
         defaultValue: {
             left: 0,
@@ -96,16 +27,6 @@ export class ZzxV3MessageBoxWidget extends ZzxV3Widget {
             width: 180,
             height: 100,
             clickableFlag: true,
-            titleText: "Message",
-            msgText: "Message",
-            showButtons: true,
-            leftBtnText: "YES",
-            rightBtnText: "NO",
-            leftBtnColor: "#2F3237",
-            rightBtnColor: "#2196F3",
-            leftBtnTextColor: "#FAFAFA",
-            rightBtnTextColor: "#FFFFFF",
-            titleHeight: 0,
             localStyles: {
                 definition: {
                     MAIN: {
@@ -135,17 +56,6 @@ export class ZzxV3MessageBoxWidget extends ZzxV3Widget {
             }
         },
 
-        // 新建时按工程主题给按键配色（和运行时 SGL_DEFAULT_DIALOG_* 同一套）
-        componentDefaultValue: (projectStore: ProjectStore) => {
-            const dark = !!projectStore.project.settings.general.darkTheme;
-            return {
-                leftBtnColor: dark ? "#2F3237" : "#E0E0E0",
-                rightBtnColor: "#2196F3",
-                leftBtnTextColor: dark ? "#FAFAFA" : "#212121",
-                rightBtnTextColor: "#FFFFFF"
-            };
-        },
-
         icon: (
             <svg viewBox="-2 -2.5 24 24" preserveAspectRatio="xMinYMin">
                 <path
@@ -162,35 +72,13 @@ export class ZzxV3MessageBoxWidget extends ZzxV3Widget {
         }
     });
 
-    titleText: string;
-    msgText: string;
-    showButtons: boolean;
-    leftBtnText: string;
-    rightBtnText: string;
-    leftBtnColor: string;
-    rightBtnColor: string;
-    leftBtnTextColor: string;
-    rightBtnTextColor: string;
-    titleHeight: number;
-
     override makeEditable() {
         super.makeEditable();
 
-        makeObservable(this, {
-            titleText: observable,
-            msgText: observable,
-            showButtons: observable,
-            leftBtnText: observable,
-            rightBtnText: observable,
-            leftBtnColor: observable,
-            rightBtnColor: observable,
-            leftBtnTextColor: observable,
-            rightBtnTextColor: observable,
-            titleHeight: observable
-        });
+        makeObservable(this, {});
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         if (code.isV9) {
             code.createObject("lv_msgbox_create");
         } else {

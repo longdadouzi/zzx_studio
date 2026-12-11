@@ -9,30 +9,30 @@ import { ProjectType } from "project-editor/project/project";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
-import { BAR_MODES } from "project-editor/zzx/lvgl-constants";
+import { BAR_MODES } from "project-editor/lvgl/lvgl-constants";
 
 import { ZzxV3Widget } from "./internal";
 import {
-    ZzxPropertyType,
+    LVGLPropertyType,
     makeLvglExpressionProperty
-} from "project-editor/zzx/expression-property";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+} from "project-editor/lvgl/expression-property";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
 export class ZzxV3BarWidget extends ZzxV3Widget {
     min: number | string;
-    minType: ZzxPropertyType;
+    minType: LVGLPropertyType;
 
     max: number | string;
-    maxType: ZzxPropertyType;
+    maxType: LVGLPropertyType;
 
     mode: keyof typeof BAR_MODES;
     value: number | string;
-    valueType: ZzxPropertyType;
+    valueType: LVGLPropertyType;
     previewValue: string;
     valueStart: number | string;
-    valueStartType: ZzxPropertyType;
+    valueStartType: LVGLPropertyType;
     previewValueStart: string;
     enableAnimation: boolean;
 
@@ -220,7 +220,7 @@ export class ZzxV3BarWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject("lv_bar_create");
 
         if (this.minType == "literal" && this.maxType == "literal") {

@@ -190,7 +190,10 @@ const Content = observer(
                     isZZX: this.context.projectTypeTraits.isZZX,
                     isLVGL: this.context.projectTypeTraits.isLVGL
                 });
-                if (this.context.projectTypeTraits.isZZX) {
+                if (
+                    this.context.projectTypeTraits.isZZX &&
+                    !this.context.projectTypeTraits.isZZXV3
+                ) {
                     return <ZzxStylesNavigation />;
                 }
                 if (this.context.projectTypeTraits.isLVGL) {

@@ -7,7 +7,6 @@ import { makeDerivedClassInfo, PropertyType } from "project-editor/core/object";
 import { ProjectType } from "project-editor/project/project";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
-import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 
 import {
     LV_DIR_TOP,
@@ -16,15 +15,15 @@ import {
     LV_DIR_RIGHT,
     lvglStates,
     lvglStates_V9_5_0
-} from "project-editor/zzx/lvgl-constants";
+} from "project-editor/lvgl/lvgl-constants";
 
 import { ZzxV3Widget } from "./internal";
 import {
-    ZzxPropertyType,
+    LVGLPropertyType,
     makeLvglExpressionProperty
-} from "project-editor/zzx/expression-property";
+} from "project-editor/lvgl/expression-property";
 
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -37,10 +36,10 @@ export const LVGL_DROPDOWN_DIRECTION: { [key: string]: number } = {
 
 export class ZzxV3DropdownWidget extends ZzxV3Widget {
     options: string;
-    optionsType: ZzxPropertyType;
+    optionsType: LVGLPropertyType;
 
     selected: number | string;
-    selectedType: ZzxPropertyType;
+    selectedType: LVGLPropertyType;
 
     direction: string;
 
@@ -52,7 +51,6 @@ export class ZzxV3DropdownWidget extends ZzxV3Widget {
         componentPaletteLabel: _("lvgl.widget.dropdown"),
 
         properties: [
-            makeZzxTextLangsProperty("options"),
             ...makeLvglExpressionProperty(
                 "options",
                 "array:string",
@@ -158,7 +156,7 @@ export class ZzxV3DropdownWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject(`lv_dropdown_create`);
 
         // options

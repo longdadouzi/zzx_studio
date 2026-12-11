@@ -19,14 +19,14 @@ import {
     LV_DIR_LEFT,
     LV_DIR_RIGHT,
     LV_DIR_TOP
-} from "project-editor/zzx/lvgl-constants";
+} from "project-editor/lvgl/lvgl-constants";
 
 import { ZzxV3Widget, ZzxV3TabWidget, ZzxV3ContainerWidget } from "./internal";
 import {
-    ZzxPropertyType,
+    LVGLPropertyType,
     makeLvglExpressionProperty
-} from "project-editor/zzx/expression-property";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+} from "project-editor/lvgl/expression-property";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { _ } from "eez-studio-shared/i18n";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -198,7 +198,7 @@ export class ZzxV3TabviewWidget extends ZzxV3Widget {
     tabviewPosition: keyof typeof TABVIEW_POSITION;
     tabviewSize: number;
     selectedTab: number | string;
-    selectedTabType: ZzxPropertyType;
+    selectedTabType: LVGLPropertyType;
 
     _selectedTabIndex: number = 0;
 
@@ -239,7 +239,7 @@ export class ZzxV3TabviewWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         const position = this.tabviewPosition ?? "TOP";
         const size = this.tabviewSize ?? 32;
 

@@ -9,11 +9,11 @@ import { type Project, ProjectType } from "project-editor/project/project";
 import { ZzxV3Widget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 import {
-    ZzxPropertyType,
+    LVGLPropertyType,
     makeLvglExpressionProperty
-} from "project-editor/zzx/expression-property";
+} from "project-editor/lvgl/expression-property";
 
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -151,9 +151,9 @@ export class ZzxV3SpinboxWidget extends ZzxV3Widget {
     max: number;
     rollover: boolean;
     step: number | string;
-    stepType: ZzxPropertyType;
+    stepType: LVGLPropertyType;
     value: number | string;
-    valueType: ZzxPropertyType;
+    valueType: LVGLPropertyType;
 
     override makeEditable() {
         super.makeEditable();
@@ -171,7 +171,7 @@ export class ZzxV3SpinboxWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject(`lv_spinbox_create`);
 
         // digitCount and separatorPosition

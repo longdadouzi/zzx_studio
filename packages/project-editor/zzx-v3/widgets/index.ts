@@ -2,19 +2,15 @@ import { ProjectType, registerClass } from "project-editor/core/object";
 import { _ } from "eez-studio-shared/i18n";
 
 import {
-    ZzxV3AnalogClockWidget,
     ZzxV3AnimationImageWidget,
     ZzxV3ArcWidget,
     ZzxV3BarWidget,
-    ZzxV3BatteryWidget,
-    ZzxV3BoxWidget,
     ZzxV3ButtonMatrixWidget,
     ZzxV3ButtonWidget,
     ZzxV3CalendarWidget,
     ZzxV3CanvasWidget,
     ZzxV3ChartWidget,
     ZzxV3CheckboxWidget,
-    ZzxV3CircleWidget,
     ZzxV3ColorwheelWidget,
     ZzxV3ContainerWidget,
     ZzxV3DropdownWidget,
@@ -29,28 +25,20 @@ import {
     ZzxV3MenuWidget,
     ZzxV3MessageBoxWidget,
     ZzxV3MeterWidget,
-    ZzxV3NumberKbdWidget,
     ZzxV3PanelWidget,
-    ZzxV3PolygonWidget,
     ZzxV3QRCodeWidget,
-    ZzxV3RingWidget,
     ZzxV3RollerWidget,
     ZzxV3ScaleWidget,
     ZzxV3ScreenWidget,
-    ZzxV3ScrollViewWidget,
     ZzxV3SliderWidget,
     ZzxV3SpanWidget,
     ZzxV3SpinboxWidget,
     ZzxV3SpinnerWidget,
-    ZzxV3StatusBarWidget,
     ZzxV3SwitchWidget,
     ZzxV3TableWidget,
     ZzxV3TabviewWidget,
     ZzxV3TabWidget,
     ZzxV3TextareaWidget,
-    ZzxV3TextBoxWidget,
-    ZzxV3TextEditWidget,
-    ZzxV3TextListWidget,
     ZzxV3TileViewWidget,
     ZzxV3UserWidgetWidget,
     ZzxV3WindowWidget
@@ -58,6 +46,26 @@ import {
 
 import { registerSystemEnum } from "project-editor/features/variable/value-type";
 import {
+    LV_DIR_ALL,
+    LV_DIR_BOTTOM,
+    LV_DIR_HOR,
+    LV_DIR_LEFT,
+    LV_DIR_NONE,
+    LV_DIR_RIGHT,
+    LV_DIR_TOP,
+    LV_DIR_VER,
+    LV_KEY_BACKSPACE,
+    LV_KEY_DEL,
+    LV_KEY_DOWN,
+    LV_KEY_END,
+    LV_KEY_ENTER,
+    LV_KEY_ESC,
+    LV_KEY_HOME,
+    LV_KEY_LEFT,
+    LV_KEY_NEXT,
+    LV_KEY_PREV,
+    LV_KEY_RIGHT,
+    LV_KEY_UP,
     LV_SCR_LOAD_ANIM_FADE_IN,
     LV_SCR_LOAD_ANIM_FADE_OUT,
     LV_SCR_LOAD_ANIM_MOVE_BOTTOM,
@@ -73,8 +81,10 @@ import {
     LV_SCR_LOAD_ANIM_OVER_LEFT,
     LV_SCR_LOAD_ANIM_OVER_RIGHT,
     LV_SCR_LOAD_ANIM_OVER_TOP,
+    LVGL_DIR_ENUM_NAME,
     LVGL_FLAG_CODES,
     LVGL_FLAG_CODES_90,
+    LVGL_KEY_ENUM_NAME,
     LV_OBJ_FLAG_ENUM_NAME,
     LV_SCR_LOAD_ANIM_ENUM_NAME,
     LV_STATE_ENUM_NAME,
@@ -87,60 +97,43 @@ import {
     LVGL_STATE_CODES_MORE,
     LVGL_STATE_CODES_V9_5_0,
     LVGL_STATE_CODES_MORE_V9_5_0,
-} from "project-editor/zzx/lvgl-constants";
-import type { ZzxVersion } from "project-editor/project/project";
+} from "project-editor/lvgl/lvgl-constants";
+import type { LVGLVersion } from "project-editor/project/project";
 
 ////////////////////////////////////////////////////////////////////////////////
 
 export {
-    ZzxV3AnalogClockWidget,
     ZzxV3ArcWidget,
     ZzxV3BarWidget,
-    ZzxV3BatteryWidget,
-    ZzxV3BoxWidget,
     ZzxV3ButtonMatrixWidget,
-    ZzxV3CircleWidget,
     ZzxV3ContainerWidget,
     ZzxV3DropdownWidget,
     ZzxV3ImageWidget,
     ZzxV3LabelWidget,
     ZzxV3LedWidget,
     ZzxV3KeyboardWidget,
-    ZzxV3NumberKbdWidget,
     ZzxV3PanelWidget,
-    ZzxV3PolygonWidget,
-    ZzxV3RingWidget,
     ZzxV3RollerWidget,
-    ZzxV3ScaleWidget,
     ZzxV3ScreenWidget,
-    ZzxV3ScrollViewWidget,
     ZzxV3SliderWidget,
-    ZzxV3StatusBarWidget,
     ZzxV3TabviewWidget,
     ZzxV3TabWidget,
     ZzxV3TextareaWidget,
-    ZzxV3TextBoxWidget,
-    ZzxV3TextEditWidget,
-    ZzxV3TextListWidget,
     ZzxV3UserWidgetWidget,
     ZzxV3Widget
 } from "./internal";
 
 ////////////////////////////////////////////////////////////////////////////////
 
-registerClass("ZzxV3AnalogClockWidget", ZzxV3AnalogClockWidget);
 registerClass("ZzxV3AnimationImageWidget", ZzxV3AnimationImageWidget);
 registerClass("ZzxV3ArcWidget", ZzxV3ArcWidget);
 registerClass("ZzxV3BarWidget", ZzxV3BarWidget);
-registerClass("ZzxV3BatteryWidget", ZzxV3BatteryWidget);
-registerClass("ZzxV3BoxWidget", ZzxV3BoxWidget);
 registerClass("ZzxV3ButtonWidget", ZzxV3ButtonWidget);
 registerClass("ZzxV3ButtonMatrixWidget", ZzxV3ButtonMatrixWidget);
 registerClass("ZzxV3CalendarWidget", ZzxV3CalendarWidget);
 registerClass("ZzxV3ChartWidget", ZzxV3ChartWidget);
 registerClass("ZzxV3CheckboxWidget", ZzxV3CheckboxWidget);
 registerClass("ZzxV3CanvasWidget", ZzxV3CanvasWidget);
-registerClass("ZzxV3CircleWidget", ZzxV3CircleWidget);
 registerClass("ZzxV3ColorwheelWidget", ZzxV3ColorwheelWidget);
 registerClass("ZzxV3ContainerWidget", ZzxV3ContainerWidget);
 registerClass("ZzxV3DropdownWidget", ZzxV3DropdownWidget);
@@ -155,28 +148,20 @@ registerClass("ZzxV3KeyboardWidget", ZzxV3KeyboardWidget);
 registerClass("ZzxV3MenuWidget", ZzxV3MenuWidget);
 registerClass("ZzxV3MessageBoxWidget", ZzxV3MessageBoxWidget);
 registerClass("ZzxV3MeterWidget", ZzxV3MeterWidget);
-registerClass("ZzxV3NumberKbdWidget", ZzxV3NumberKbdWidget);
-registerClass("ZzxV3PanelWidget", ZzxV3PanelWidget);
-registerClass("ZzxV3PolygonWidget", ZzxV3PolygonWidget);
 registerClass("ZzxV3QRCodeWidget", ZzxV3QRCodeWidget);
-registerClass("ZzxV3RingWidget", ZzxV3RingWidget);
+registerClass("ZzxV3PanelWidget", ZzxV3PanelWidget);
 registerClass("ZzxV3RollerWidget", ZzxV3RollerWidget);
 registerClass("ZzxV3ScaleWidget", ZzxV3ScaleWidget);
 registerClass("ZzxV3ScreenWidget", ZzxV3ScreenWidget);
-registerClass("ZzxV3ScrollViewWidget", ZzxV3ScrollViewWidget);
-registerClass("ZzxV3SliderWidget", ZzxV3SliderWidget);
 registerClass("ZzxV3SpanWidget", ZzxV3SpanWidget);
 registerClass("ZzxV3SpinboxWidget", ZzxV3SpinboxWidget);
+registerClass("ZzxV3SliderWidget", ZzxV3SliderWidget);
 registerClass("ZzxV3SpinnerWidget", ZzxV3SpinnerWidget);
-registerClass("ZzxV3StatusBarWidget", ZzxV3StatusBarWidget);
 registerClass("ZzxV3SwitchWidget", ZzxV3SwitchWidget);
 registerClass("ZzxV3TableWidget", ZzxV3TableWidget);
 registerClass("ZzxV3TabviewWidget", ZzxV3TabviewWidget);
 registerClass("ZzxV3TabWidget", ZzxV3TabWidget);
 registerClass("ZzxV3TextareaWidget", ZzxV3TextareaWidget);
-registerClass("ZzxV3TextBoxWidget", ZzxV3TextBoxWidget);
-registerClass("ZzxV3TextEditWidget", ZzxV3TextEditWidget);
-registerClass("ZzxV3TextListWidget", ZzxV3TextListWidget);
 registerClass("ZzxV3TileViewWidget", ZzxV3TileViewWidget);
 registerClass("ZzxV3UserWidgetWidget", ZzxV3UserWidgetWidget);
 registerClass("ZzxV3WindowWidget", ZzxV3WindowWidget);
@@ -192,7 +177,7 @@ function translateEnumLabel(enumName: string, key: string): string {
 export function registerLvglEnum(
     enumName: string,
     members: { [key: string]: number },
-    lvglVersions?: ZzxVersion[]
+    lvglVersions?: LVGLVersion[]
 ) {
     registerSystemEnum({
         name: enumName,
@@ -205,6 +190,32 @@ export function registerLvglEnum(
         lvglVersions
     });
 }
+
+registerLvglEnum(LVGL_DIR_ENUM_NAME, {
+    None: LV_DIR_NONE,
+    Left: LV_DIR_LEFT,
+    Right: LV_DIR_RIGHT,
+    Top: LV_DIR_TOP,
+    Bottom: LV_DIR_BOTTOM,
+    Hor: LV_DIR_HOR,
+    Ver: LV_DIR_VER,
+    All: LV_DIR_ALL
+});
+
+registerLvglEnum(LVGL_KEY_ENUM_NAME, {
+    Up: LV_KEY_UP,
+    Down: LV_KEY_DOWN,
+    Right: LV_KEY_RIGHT,
+    Left: LV_KEY_LEFT,
+    Esc: LV_KEY_ESC,
+    Del: LV_KEY_DEL,
+    Backspace: LV_KEY_BACKSPACE,
+    Enter: LV_KEY_ENTER,
+    Next: LV_KEY_NEXT,
+    Prev: LV_KEY_PREV,
+    Home: LV_KEY_HOME,
+    End: LV_KEY_END
+});
 
 registerLvglEnum(LV_SCR_LOAD_ANIM_ENUM_NAME, {
     NONE: LV_SCR_LOAD_ANIM_NONE,

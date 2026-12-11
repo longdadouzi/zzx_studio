@@ -12,16 +12,15 @@ import {
 import { ProjectType } from "project-editor/project/project";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
-import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 
 import { ZzxV3TabviewWidget, ZzxV3Widget } from "./internal";
 import {
-    ZzxPropertyType,
+    LVGLPropertyType,
     makeLvglExpressionProperty
-} from "project-editor/zzx/expression-property";
+} from "project-editor/lvgl/expression-property";
 import { AutoSize } from "project-editor/flow/component";
 import { Message } from "project-editor/store";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -42,7 +41,6 @@ export class ZzxV3TabWidget extends ZzxV3Widget {
         componentPaletteLabel: _("lvgl.widget.tab"),
 
         properties: [
-            makeZzxTextLangsProperty("tabName"),
             ...makeLvglExpressionProperty(
                 "tabName",
                 "string",
@@ -98,7 +96,7 @@ export class ZzxV3TabWidget extends ZzxV3Widget {
     });
 
     tabName: string;
-    tabNameType: ZzxPropertyType;
+    tabNameType: LVGLPropertyType;
 
     override makeEditable() {
         super.makeEditable();
@@ -153,7 +151,7 @@ export class ZzxV3TabWidget extends ZzxV3Widget {
         return relativePosition;
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         const tabview = this.tabview;
         const tabIndex = this.tabIndex;
         if (tabview && tabIndex != -1) {

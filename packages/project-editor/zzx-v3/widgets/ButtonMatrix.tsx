@@ -21,9 +21,9 @@ import {
     propertyNotSetMessage
 } from "project-editor/store";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
-import { escapeCString, unescapeCString } from "project-editor/zzx/widget-common";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
-import { LV_BUTTONMATRIX_CTRL } from "project-editor/zzx/lvgl-constants";
+import { escapeCString, unescapeCString } from "project-editor/lvgl/widget-common";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
+import { LV_BUTTONMATRIX_CTRL } from "project-editor/lvgl/lvgl-constants";
 import { _ } from "eez-studio-shared/i18n";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -293,7 +293,7 @@ export class ZzxV3ButtonMatrixWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         if (code.isV9) {
             code.createObject("lv_buttonmatrix_create");
         } else {

@@ -8,11 +8,11 @@ import { ProjectType } from "project-editor/project/project";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
-import { COLORWHEEL_MODES } from "project-editor/zzx/lvgl-constants";
+import { COLORWHEEL_MODES } from "project-editor/lvgl/lvgl-constants";
 
 import { ZzxV3Widget } from "./internal";
-import { checkWidgetTypeLvglVersion } from "project-editor/zzx/widget-common";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import { checkWidgetTypeLvglVersion } from "project-editor/lvgl/widget-common";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -22,8 +22,10 @@ export class ZzxV3ColorwheelWidget extends ZzxV3Widget {
     fixedMode: boolean;
 
     static classInfo = makeDerivedClassInfo(ZzxV3Widget.classInfo, {
-        enabledInComponentPalette: (projectType: ProjectType) =>
-            projectType === ProjectType.ZZX_V3,
+        enabledInComponentPalette: (projectType: ProjectType, projectStore) =>
+            projectType === ProjectType.ZZX_V3 &&
+            (!projectStore ||
+                projectStore.project.settings.general.lvglVersion.startsWith("8.")),
 
         componentPaletteGroupName: "!1Input",
         componentPaletteLabel: _("lvgl.widget.colorwheel"),
@@ -31,7 +33,6 @@ export class ZzxV3ColorwheelWidget extends ZzxV3Widget {
         properties: [
             {
                 name: "mode",
-                displayName: _("zzx.colorwheel.mode", "Color mode"),
                 type: PropertyType.Enum,
                 enumItems: Object.keys(COLORWHEEL_MODES).map(id => ({
                     id,
@@ -42,14 +43,12 @@ export class ZzxV3ColorwheelWidget extends ZzxV3Widget {
             },
             {
                 name: "fixedMode",
-                displayName: _("zzx.colorwheel.fixedMode", "Fixed mode"),
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true,
                 propertyGridGroup: specificGroup
             },
             {
                 name: "knobRecolor",
-                displayName: _("zzx.colorwheel.knobRecolor", "Knob recolor"),
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true,
                 propertyGridGroup: specificGroup
@@ -116,7 +115,7 @@ export class ZzxV3ColorwheelWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         if (code.isV9) {
             code.createObject("lv_obj_create");
             return;

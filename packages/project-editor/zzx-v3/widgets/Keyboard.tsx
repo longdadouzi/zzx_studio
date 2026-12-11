@@ -12,8 +12,8 @@ import { ProjectType } from "project-editor/project/project";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
-import { ZzxPageViewerRuntime } from "project-editor/zzx/page-runtime";
-import { KEYBOARD_MODES } from "project-editor/zzx/lvgl-constants";
+import { LVGLPageViewerRuntime } from "project-editor/lvgl/page-runtime";
+import { KEYBOARD_MODES } from "project-editor/lvgl/lvgl-constants";
 
 import { ZzxV3TextareaWidget, ZzxV3Widget } from "./internal";
 import {
@@ -21,8 +21,8 @@ import {
     Message,
     propertyNotFoundMessage
 } from "project-editor/store";
-import { getZzxWidgetTargets } from "project-editor/zzx/widget-common";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import { ProjectEditor } from "project-editor/project-editor-interface";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { _ } from "eez-studio-shared/i18n";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -43,9 +43,29 @@ export class ZzxV3KeyboardWidget extends ZzxV3Widget {
                 name: "textarea",
                 type: PropertyType.Enum,
                 enumItems: (widget: ZzxV3KeyboardWidget) => {
-                    return getZzxWidgetTargets(widget, "Textarea").map(target => ({
-                        id: target.id,
-                        label: target.label
+                    let lvglIdentifiers = ProjectEditor.getProjectStore(
+                        widget
+                    ).lvglIdentifiers.getIdentifiersVisibleFromFlow(
+                        ProjectEditor.getFlow(widget)
+                    );
+
+                    lvglIdentifiers = lvglIdentifiers.filter(lvglIdentifier => {
+                        if (lvglIdentifier.widgets.length > 1) {
+                            return false;
+                        }
+
+                        const widget = lvglIdentifier.widgets[0];
+
+                        return widget instanceof ZzxV3TextareaWidget;
+                    });
+
+                    lvglIdentifiers.sort((a, b) =>
+                        a.identifier.localeCompare(b.identifier)
+                    );
+
+                    return lvglIdentifiers.map(lvglIdentifier => ({
+                        id: lvglIdentifier.identifier,
+                        label: lvglIdentifier.identifier
                     }));
                 },
                 propertyGridGroup: specificGroup
@@ -134,12 +154,25 @@ export class ZzxV3KeyboardWidget extends ZzxV3Widget {
 
         check: (widget: ZzxV3KeyboardWidget, messages: IMessage[]) => {
             if (widget.textarea) {
-                const target = getZzxWidgetTargets(widget, "").find(
-                    target => target.id == widget.textarea
+                const lvglIdentifier = ProjectEditor.getProjectStore(
+                    widget
+                ).lvglIdentifiers.getIdentifierByName(
+                    ProjectEditor.getFlow(widget),
+                    widget.textarea
                 );
-                if (!target) {
+                if (!lvglIdentifier) {
                     messages.push(propertyNotFoundMessage(widget, "textarea"));
-                } else if (!(target.widget instanceof ZzxV3TextareaWidget)) {
+                } else if (lvglIdentifier.widgets.length > 1) {
+                    messages.push(
+                        new Message(
+                            MessageType.ERROR,
+                            _("lvgl.keyboard.multipleWidgetsWithSameName", "Multiple widgets with the same name"),
+                            getChildOfObject(widget, "textarea")
+                        )
+                    );
+                } else if (
+                    !(lvglIdentifier.widgets[0] instanceof ZzxV3TextareaWidget)
+                ) {
                     messages.push(
                         new Message(
                             MessageType.ERROR,
@@ -172,7 +205,7 @@ export class ZzxV3KeyboardWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject("lv_keyboard_create");
 
         if (this.mode != "TEXT_LOWER") {
@@ -185,16 +218,22 @@ export class ZzxV3KeyboardWidget extends ZzxV3Widget {
         if (!code.pageRuntime || !code.pageRuntime.isEditor) {
             const textarea = this.textarea;
             if (textarea) {
-                const target = getZzxWidgetTargets(this, "").find(
-                    target => target.id == textarea
+                const lvglIdentifier = ProjectEditor.getProjectStore(
+                    this
+                ).lvglIdentifiers.getIdentifierByName(
+                    ProjectEditor.getFlow(this),
+                    textarea
                 );
-                if (target != undefined) {
-                    const textareaWidget = target.widget;
+                if (
+                    lvglIdentifier != undefined &&
+                    lvglIdentifier.widgets.length == 1
+                ) {
+                    const textareaWidget = lvglIdentifier.widgets[0];
 
                     if (textareaWidget instanceof ZzxV3TextareaWidget) {
                         if (
                             code.pageRuntime &&
-                            !(code.pageRuntime instanceof ZzxPageViewerRuntime)
+                            !(code.pageRuntime instanceof LVGLPageViewerRuntime)
                         ) {
                             return;
                         }
@@ -234,7 +273,7 @@ export class ZzxV3KeyboardWidget extends ZzxV3Widget {
                                 }
                             } else {
                                 const runtime =
-                                    code.pageRuntime as ZzxPageViewerRuntime;
+                                    code.pageRuntime as LVGLPageViewerRuntime;
 
                                 keyboardAccessor = code.callFreeFunction(
                                     "getLvglObjectFromIndex",

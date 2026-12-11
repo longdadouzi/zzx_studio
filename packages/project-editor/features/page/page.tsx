@@ -1002,11 +1002,11 @@ export class Page extends Flow {
             );
         }
 
-        if (flowContext.projectStore.projectTypeTraits.isZZX) {
-            // ZZX Studio: ZZX 家族（V1 SGL 后端 / V3 LVGL 后端）一律走 ZzxPage ——
-            // 控件类是 ZZX 家族的，lvglCreate 要的是 ZzxPageEditorRuntime + ZZX 的
-            // SimulatorLVGLCode。LVGLPage 配的是 LVGL 那套代码生成器，两边对不上，
-            // 页面就画不出来。
+        if (
+            flowContext.projectStore.projectTypeTraits.isZZX &&
+            !flowContext.projectStore.projectTypeTraits.isZZXV3
+        ) {
+            // V1 uses the ZZX canvas; V3 is isLVGL and falls through to LVGLPage
             return (
                 <>
                     <ComponentEnclosure

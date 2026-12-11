@@ -8,9 +8,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxV3Widget } from "./internal";
 import { ProjectEditor } from "project-editor/project-editor-interface";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
-import { getCode } from "project-editor/zzx/widget-common";
-import { getLvglFlagCodes } from "project-editor/zzx/lvgl-versions";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -65,7 +63,7 @@ export class ZzxV3ScreenWidget extends ZzxV3Widget {
         makeObservable(this, {});
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         const page = ProjectEditor.getPage(this);
 
         if (code.lvglBuild) {
@@ -101,7 +99,7 @@ export class ZzxV3ScreenWidget extends ZzxV3Widget {
                             `lv_group_remove_all_objs(${groupVariableName});`
                         );
 
-                        const widgets = page.getZzxGroupWidgets(group.name);
+                        const widgets = page.getLvglGroupWidgets(group.name);
 
                         widgets.forEach(widgetPath => {
                             build.line(
@@ -114,20 +112,5 @@ export class ZzxV3ScreenWidget extends ZzxV3Widget {
                 });
             }
         }
-
-        // SGL 的页面不滚动：画布上也不滚，滚动条一律不画
-        code.postWidgetExecute(() => {
-            const flagCodes: any = getLvglFlagCodes(this);
-            code.callObjectFunction(
-                code.isV9 ? "lv_obj_remove_flag" : "lv_obj_clear_flag",
-                code.lvglBuild
-                    ? "LV_OBJ_FLAG_SCROLLABLE"
-                    : getCode(["SCROLLABLE"], flagCodes)
-            );
-            code.callObjectFunction(
-                "lv_obj_set_scrollbar_mode",
-                code.constant("LV_SCROLLBAR_MODE_OFF")
-            );
-        });
     }
 }

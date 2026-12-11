@@ -15,10 +15,10 @@ import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups"
 
 import { ZzxV3Widget, ZzxV3ScaleWidget } from "./internal";
 import {
-    ZzxPropertyType,
+    LVGLPropertyType,
     makeLvglExpressionProperty
-} from "project-editor/zzx/expression-property";
-import { checkWidgetTypeLvglVersion } from "project-editor/zzx/widget-common";
+} from "project-editor/lvgl/expression-property";
+import { checkWidgetTypeLvglVersion } from "project-editor/lvgl/widget-common";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import {
     getChildOfObject,
@@ -26,8 +26,8 @@ import {
     propertyNotFoundMessage
 } from "project-editor/store";
 import { getComponentName } from "project-editor/flow/components/components-registry";
-import { LV_IMAGE_ALIGN, LV_IMG_SIZE_MODE } from "project-editor/zzx/lvgl-constants";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import { LV_IMAGE_ALIGN, LV_IMG_SIZE_MODE } from "project-editor/lvgl/lvgl-constants";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { _ } from "eez-studio-shared/i18n";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -42,7 +42,7 @@ export class ZzxV3ImageWidget extends ZzxV3Widget {
     innerAlign: keyof typeof LV_IMAGE_ALIGN;
     sizeMode: keyof typeof LV_IMG_SIZE_MODE;
     value: number | string;
-    valueType: ZzxPropertyType;
+    valueType: LVGLPropertyType;
     previewValue: string;
 
     static classInfo = makeDerivedClassInfo(ZzxV3Widget.classInfo, {
@@ -280,7 +280,7 @@ export class ZzxV3ImageWidget extends ZzxV3Widget {
         return parentWidget instanceof ZzxV3ScaleWidget;
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         if (this.isScaleNeedle && !code.isV9) {
             // Scale widget doesn't exist in LVGL version 8.x
             code.createObject("lv_obj_create");

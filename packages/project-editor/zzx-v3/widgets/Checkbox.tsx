@@ -9,8 +9,8 @@ import { Project, ProjectType } from "project-editor/project/project";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
 import { ZzxV3Widget } from "./internal";
-import { makeLvglExpressionProperty } from "project-editor/zzx/expression-property";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import { makeLvglExpressionProperty } from "project-editor/lvgl/expression-property";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -91,7 +91,7 @@ export class ZzxV3CheckboxWidget extends ZzxV3Widget {
         makeObservable(this, { text: observable, textType: observable });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject("lv_checkbox_create");
 
         if (code.lvglBuild) {

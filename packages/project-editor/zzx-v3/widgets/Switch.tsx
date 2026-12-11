@@ -7,7 +7,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxV3Widget } from "./internal";
 import { SWITCH_WIDGET_ICON } from "project-editor/ui-components/icons";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -48,7 +48,7 @@ export class ZzxV3SwitchWidget extends ZzxV3Widget {
         makeObservable(this, {});
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject(`lv_switch_create`);
     }
 }

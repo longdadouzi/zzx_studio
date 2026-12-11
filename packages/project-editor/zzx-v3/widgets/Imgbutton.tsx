@@ -14,7 +14,7 @@ import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups"
 import { ZzxV3Widget } from "./internal";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import { propertyNotFoundMessage } from "project-editor/store";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { _ } from "eez-studio-shared/i18n";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -212,7 +212,7 @@ export class ZzxV3ImgbuttonWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject(
             code.isV9 ? "lv_imagebutton_create" : "lv_imgbtn_create"
         );

@@ -9,14 +9,14 @@ import { ProjectType } from "project-editor/project/project";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
-import { ARC_MODES } from "project-editor/zzx/lvgl-constants";
+import { ARC_MODES } from "project-editor/lvgl/lvgl-constants";
 
 import { ZzxV3Widget } from "./internal";
 import {
-    ZzxPropertyType,
+    LVGLPropertyType,
     makeLvglExpressionProperty
-} from "project-editor/zzx/expression-property";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+} from "project-editor/lvgl/expression-property";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { _ } from "eez-studio-shared/i18n";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -39,35 +39,35 @@ export class ZzxV3ArcWidget extends ZzxV3Widget {
     useAngle: boolean;
 
     rangeMin: number | string;
-    rangeMinType: ZzxPropertyType;
+    rangeMinType: LVGLPropertyType;
 
     rangeMax: number | string;
-    rangeMaxType: ZzxPropertyType;
+    rangeMaxType: LVGLPropertyType;
 
     value: number | string;
-    valueType: ZzxPropertyType;
+    valueType: LVGLPropertyType;
     previewValue: string;
 
     mode: keyof typeof ARC_MODES;
 
     startAngle: number | string;
-    startAngleType: ZzxPropertyType;
+    startAngleType: LVGLPropertyType;
     previewStartAngle: string;
 
     endAngle: number | string;
-    endAngleType: ZzxPropertyType;
+    endAngleType: LVGLPropertyType;
     previewEndAngle: string;
 
     bgStartAngle: number | string;
-    bgStartAngleType: ZzxPropertyType;
+    bgStartAngleType: LVGLPropertyType;
     previewBgStartAngle: string;
 
     bgEndAngle: number | string;
-    bgEndAngleType: ZzxPropertyType;
+    bgEndAngleType: LVGLPropertyType;
     previewBgEndAngle: string;
 
     rotation: number | string;
-    rotationType: ZzxPropertyType;
+    rotationType: LVGLPropertyType;
     previewRotation: string;
 
     static classInfo = makeDerivedClassInfo(ZzxV3Widget.classInfo, {
@@ -501,7 +501,7 @@ export class ZzxV3ArcWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject("lv_arc_create");
 
         if (!this.useAngle) {

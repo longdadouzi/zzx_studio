@@ -1,19 +1,14 @@
 import { makeObservable, observable } from "mobx";
 import { _ } from "eez-studio-shared/i18n";
 
-import {
-    IEezObject,
-    makeDerivedClassInfo,
-    PropertyType
-} from "project-editor/core/object";
+import { makeDerivedClassInfo, PropertyType } from "project-editor/core/object";
 
 import { ProjectType } from "project-editor/project/project";
 
 import { ZzxV3Widget } from "./internal";
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { QR_CODE_ICON } from "project-editor/ui-components/icons";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
-import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -23,10 +18,9 @@ export class ZzxV3QRCodeWidget extends ZzxV3Widget {
             projectType === ProjectType.ZZX_V3,
 
         componentPaletteGroupName: "!1Basic",
-        componentPaletteLabel: _("zzx.widget.qrcode", "QR Code"),
+        componentPaletteLabel: _("lvgl.widget.qrcode"),
 
         properties: [
-            makeZzxTextLangsProperty("text"),
             {
                 name: "text",
                 type: PropertyType.String,
@@ -41,26 +35,6 @@ export class ZzxV3QRCodeWidget extends ZzxV3Widget {
                 name: "lightColor",
                 type: PropertyType.ThemedColor,
                 propertyGridGroup: specificGroup
-            },
-            {
-                name: "ecc",
-                type: PropertyType.Number,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "version",
-                type: PropertyType.Number,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "scale",
-                type: PropertyType.Number,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "zone",
-                type: PropertyType.Number,
-                propertyGridGroup: specificGroup
             }
         ],
 
@@ -72,34 +46,7 @@ export class ZzxV3QRCodeWidget extends ZzxV3Widget {
             clickableFlag: true,
             text: "https://envox.eu/",
             darkColor: "#20429F",
-            lightColor: "#E2F5FE",
-            ecc: 1,
-            version: 3,
-            scale: 0,
-            zone: 1
-        },
-
-        // 老工程：尺寸归一成正方形
-        beforeLoadHook: (widget: IEezObject, jsWidget: any) => {
-            const size = Math.min(jsWidget.width ?? 160, jsWidget.height ?? 160);
-            jsWidget.width = size;
-            jsWidget.height = size;
-        },
-
-        // 宽高联动：改一个另一个跟着变
-        updateObjectValueHook: (widget: IEezObject, values: any) => {
-            if (values.width === undefined && values.height === undefined) {
-                return;
-            }
-            if (values.width !== undefined && values.height !== undefined) {
-                const size = Math.min(values.width, values.height);
-                values.width = size;
-                values.height = size;
-            } else if (values.width !== undefined) {
-                values.height = values.width;
-            } else {
-                values.width = values.height;
-            }
+            lightColor: "#E2F5FE"
         },
 
         icon: QR_CODE_ICON,
@@ -114,10 +61,6 @@ export class ZzxV3QRCodeWidget extends ZzxV3Widget {
     text: string;
     darkColor: string;
     lightColor: string;
-    ecc: number;
-    version: number;
-    scale: number;
-    zone: number;
 
     override makeEditable() {
         super.makeEditable();
@@ -125,15 +68,11 @@ export class ZzxV3QRCodeWidget extends ZzxV3Widget {
         makeObservable(this, {
             text: observable,
             darkColor: observable,
-            lightColor: observable,
-            ecc: observable,
-            version: observable,
-            scale: observable,
-            zone: observable
+            lightColor: observable
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         const size = Math.min(this.width, this.height);
         const text = this.text;
 

@@ -30,7 +30,10 @@ export const StylesTab = observer(
         }
 
         render() {
-            if (this.context.projectTypeTraits.isZZX) {
+            if (
+                this.context.projectTypeTraits.isZZX &&
+                !this.context.projectTypeTraits.isZZXV3
+            ) {
                 return <ZzxStylesNavigation />;
             }
             return this.context.projectTypeTraits.isLVGL ? (

@@ -5,24 +5,22 @@ import { observable, makeObservable } from "mobx";
 import { PropertyType, makeDerivedClassInfo } from "project-editor/core/object";
 
 import { Project, ProjectType } from "project-editor/project/project";
-import type { ProjectStore } from "project-editor/store";
-import { zzxModelById } from "project-editor/zzx/model-catalog";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
 import { ZzxV3Widget } from "./internal";
 import {
-    ZzxPropertyType,
+    LVGLPropertyType,
     makeLvglExpressionProperty
-} from "project-editor/zzx/expression-property";
+} from "project-editor/lvgl/expression-property";
 
-import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 
 export class ZzxV3TextareaWidget extends ZzxV3Widget {
     text: string;
-    textType: ZzxPropertyType;
+    textType: LVGLPropertyType;
     placeholder: string;
     oneLineMode: boolean;
     passwordMode: boolean;
@@ -30,19 +28,8 @@ export class ZzxV3TextareaWidget extends ZzxV3Widget {
     maxTextLength: number;
 
     static classInfo = makeDerivedClassInfo(ZzxV3Widget.classInfo, {
-        enabledInComponentPalette: (
-            projectType: ProjectType,
-            projectStore?: ProjectStore
-        ) => {
-            if (projectType !== ProjectType.ZZX_V3) {
-                return false;
-            }
-            const model = projectStore
-                ? zzxModelById(projectStore.project.settings.general.zzxModel)
-                : undefined;
-            // 超值型不提供这个控件
-            return model?.tier !== "value";
-        },
+        enabledInComponentPalette: (projectType: ProjectType) =>
+            projectType === ProjectType.ZZX_V3,
 
         componentPaletteGroupName: "!1Basic",
         componentPaletteLabel: _("lvgl.widget.textarea"),
@@ -147,7 +134,7 @@ export class ZzxV3TextareaWidget extends ZzxV3Widget {
         });
     }
 
-    override toLVGLCode(code: ZzxCode) {
+    override toLVGLCode(code: LVGLCode) {
         code.createObject(`lv_textarea_create`);
 
         // acceptedCharacters
