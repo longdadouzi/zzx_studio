@@ -636,7 +636,9 @@ export class Page extends Flow {
                 }
 
                 const screenWidgetType = project.projectTypeTraits.isZZX
-                    ? "ZzxScreenWidget"
+                    ? project.projectTypeTraits.isZZXV3
+                        ? "ZzxV3ScreenWidget"
+                        : "ZzxScreenWidget"
                     : "LVGLScreenWidget";
 
                 // is migration required?

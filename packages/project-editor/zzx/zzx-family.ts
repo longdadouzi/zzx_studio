@@ -59,6 +59,10 @@ export function findZzxWidgetClass(
 
 /** 画布渲染器用的控件名：ZzxV3LabelWidget 归一成 ZzxLabelWidget，好复用同一批 painter */
 export function zzxRenderTypeName(type: string) {
+    // 父对象可能是 Page（没有 type），原样返回让调用处的比较落空
+    if (typeof type != "string") {
+        return type;
+    }
     return type.startsWith("ZzxV3") ? "Zzx" + type.substring(5) : type;
 }
 
