@@ -79,16 +79,14 @@ import { showGenericDialog } from "eez-studio-ui/generic-dialog";
 import { validators } from "eez-studio-shared/validation";
 import {
     getLvglCoord,
-    getLvglEvents,
-    getLvglFlagCodes
+    getLvglEvents
 } from "project-editor/lvgl/lvgl-versions";
 import {
     LVGL_FLAG_CODES,
     LVGL_REACTIVE_FLAGS,
     LVGL_STATE_CODES,
-    LVGL_STATE_CODES_V9_5_0,
-    LVGL_REACTIVE_STATES,
-    LVGL_STATES_PROPERTY_PANEL
+    LVGL_STATE_CODES_MORE,
+    LVGL_REACTIVE_STATES
 } from "project-editor/lvgl/lvgl-constants";
 import { LVGLPropertyInfo } from "project-editor/lvgl/style-catalog";
 
@@ -120,6 +118,28 @@ export const statesGroup: IPropertyGridGroupDefinition = {
     title: _("lvgl.states"),
     position: 4
 };
+
+// V3 设备端是 LVGL 8.4，标志与状态按 8.4 全集给，不看工程的 lvglVersion
+const ZZX_V3_FLAG_NAMES = Object.keys(LVGL_FLAG_CODES) as (keyof typeof LVGL_FLAG_CODES)[];
+
+const ZZX_V3_STATE_NAMES = [
+    "FOCUSED",
+    "FOCUS_KEY",
+    "EDITED",
+    "HOVERED",
+    "PRESSED",
+    "SCROLLED",
+    "USER1",
+    "USER2",
+    "USER3",
+    "USER4"
+];
+
+const ZZX_V3_STATE_CODES: { [key: string]: number } = Object.assign(
+    {},
+    LVGL_STATE_CODES,
+    LVGL_STATE_CODES_MORE
+);
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -281,21 +301,9 @@ const ZzxV3WidgetFlagsProperty = observer(
                 return null;
             }
 
-            const flagNames: (keyof typeof LVGL_FLAG_CODES)[] = [];
-
-            this.props.objects.map((widget: ZzxV3Widget) => {
-                const flags = Object.keys(
-                    getLvglFlagCodes(widget)
-                ) as (keyof typeof LVGL_FLAG_CODES)[];
-                for (const flagName of flags) {
-                    if (
-                        flagNames.indexOf(flagName) == -1 &&
-                        LVGL_REACTIVE_FLAGS.indexOf(flagName) == -1
-                    ) {
-                        flagNames.push(flagName);
-                    }
-                }
-            });
+            const flagNames = ZZX_V3_FLAG_NAMES.filter(
+                flagName => LVGL_REACTIVE_FLAGS.indexOf(flagName) == -1
+            );
 
             return (
                 <div className="EezStudio_ProjectEditor_GroupCheckboxes">
@@ -337,9 +345,7 @@ const ZzxV3WidgetFlagsProperty = observer(
                                     if (value) {
                                         this.props.objects.forEach(
                                             (widget: ZzxV3Widget) => {
-                                                const flags = Object.keys(
-                                                    getLvglFlagCodes(widget)
-                                                ) as (keyof typeof LVGL_FLAG_CODES)[];
+                                                const flags = ZZX_V3_FLAG_NAMES;
 
                                                 if (
                                                     flags.indexOf(flagName) ==
@@ -376,9 +382,7 @@ const ZzxV3WidgetFlagsProperty = observer(
                                     } else {
                                         this.props.objects.forEach(
                                             (widget: ZzxV3Widget) => {
-                                                const flags = Object.keys(
-                                                    getLvglFlagCodes(widget)
-                                                ) as (keyof typeof LVGL_FLAG_CODES)[];
+                                                const flags = ZZX_V3_FLAG_NAMES;
 
                                                 if (
                                                     flags.indexOf(flagName) ==
@@ -434,21 +438,7 @@ const ZzxV3WidgetStatesProperty = observer(
                 return null;
             }
 
-            const stateNames: (keyof typeof LVGL_STATE_CODES)[] = [];
-
-            this.props.objects.map((widget: ZzxV3Widget) => {
-                for (const stateName of Object.keys(
-                    LVGL_STATE_CODES
-                ) as (keyof typeof LVGL_STATE_CODES)[]) {
-                    if (
-                        stateNames.indexOf(stateName) == -1 &&
-                        LVGL_REACTIVE_STATES.indexOf(stateName) == -1 &&
-                        LVGL_STATES_PROPERTY_PANEL.indexOf(stateName) != -1
-                    ) {
-                        stateNames.push(stateName);
-                    }
-                }
-            });
+            const stateNames = ZZX_V3_STATE_NAMES;
 
             return (
                 <div className="EezStudio_ProjectEditor_GroupCheckboxes EezStudio_ProjectEditor_GroupCheckboxes_States">
@@ -481,7 +471,7 @@ const ZzxV3WidgetStatesProperty = observer(
                             <Checkbox
                                 key={stateName}
                                 state={state}
-                                label={humanize(stateName)}
+                                label={_(`lvgl.state.${stateName}`, humanize(stateName))}
                                 onChange={(value: boolean) => {
                                     this.context.undoManager.setCombineCommands(
                                         true
@@ -562,15 +552,7 @@ function flagEnabledInWidget(
     if (!(component instanceof ZzxV3Widget)) {
         return false;
     }
-    try {
-        const flags = Object.keys(
-            getLvglFlagCodes(component)
-        ) as (keyof typeof LVGL_FLAG_CODES)[];
-        return flags.indexOf(flag) != -1;
-    } catch (e) {
-        // getLvglFlagCodes may fail for non-LVGL projects
-        return false;
-    }
+    return flag in LVGL_FLAG_CODES;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -777,7 +759,6 @@ export class ZzxV3Widget extends Widget {
             ...makeLvglExpressionProperty("clickableFlag", "boolean", "input", ["literal", "expression"], {
                 displayName: _("lvgl.widget.clickable", "Clickable"),
                 propertyGridGroup: flagsGroup,
-                hideInPropertyGrid: true,
                 disabled: (widget: ZzxV3Widget) => !flagEnabledInWidget(widget, "CLICKABLE")
             }),
             {
@@ -786,7 +767,6 @@ export class ZzxV3Widget extends Widget {
                 propertyGridGroup: flagsGroup,
                 propertyGridRowComponent: ZzxV3WidgetFlagsProperty,
                 enumerable: false,
-                hideInPropertyGrid: true,
                 hideInDocumentation: "all"
             },
             {
@@ -1848,7 +1828,7 @@ export class ZzxV3Widget extends Widget {
             if (code.lvglBuild) {
                 flags = added.map(flag => "LV_OBJ_FLAG_" + flag).join("|");
             } else {
-                flags = getCode(added, getLvglFlagCodes(this));
+                flags = getCode(added, LVGL_FLAG_CODES);
             }
             code.callObjectFunction("lv_obj_add_flag", flags);
         }
@@ -1857,7 +1837,7 @@ export class ZzxV3Widget extends Widget {
             if (code.lvglBuild) {
                 flags = cleared.map(flag => "LV_OBJ_FLAG_" + flag).join("|");
             } else {
-                flags = getCode(cleared, getLvglFlagCodes(this));
+                flags = getCode(cleared, LVGL_FLAG_CODES);
             }            
             code.callObjectFunction(code.isV9 ? "lv_obj_remove_flag" : "lv_obj_clear_flag", flags);
         }
@@ -1956,7 +1936,7 @@ export class ZzxV3Widget extends Widget {
             if (code.lvglBuild) {
                 states = added.map(state => "LV_STATE_" + state).join("|");
             } else {
-                states = getCode(added, code.isLVGLVersion(["9.5.0"]) ? LVGL_STATE_CODES_V9_5_0 : LVGL_STATE_CODES);
+                states = getCode(added as string[], ZZX_V3_STATE_CODES);
             }            
             code.callObjectFunction("lv_obj_add_state", states);
         }

@@ -45,6 +45,8 @@ import {
 } from "./internal";
 
 import { registerSystemEnum } from "project-editor/features/variable/value-type";
+import * as v3Widgets from "./internal";
+import { applyZzxV3Translations } from "./i18n";
 import {
     LV_DIR_ALL,
     LV_DIR_BOTTOM,
@@ -361,3 +363,13 @@ registerLvglEnum(LV_PART_ENUM_NAME, {
 
     ANY: LVGL_PARTS_9.ANY
 }, ["9.2.2", "9.3.0", "9.4.0", "9.5.0"]);
+
+////////////////////////////////////////////////////////////////////////////////
+
+// 给没有 displayName 的属性补中文标签
+for (const name of Object.keys(v3Widgets)) {
+    const widgetClass = (v3Widgets as any)[name];
+    if (typeof widgetClass === "function" && widgetClass.classInfo) {
+        applyZzxV3Translations(widgetClass);
+    }
+}
