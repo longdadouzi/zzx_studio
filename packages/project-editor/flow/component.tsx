@@ -287,6 +287,23 @@ export function migrateStyleProperty(jsObject: any, propertyName: string) {
     }
 }
 
+/** zZX V3 早期版本把控件类型名切错了一位（ZzxV3creenWidget），按已注册的类名补回来 */
+function repairZzxV3WidgetType(type: string) {
+    if (!type.startsWith("ZzxV3")) {
+        return undefined;
+    }
+
+    const suffix = type.substring(5);
+    for (const ch of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+        const candidate = "ZzxV3" + ch + suffix;
+        if (findClass(candidate)) {
+            return candidate;
+        }
+    }
+
+    return undefined;
+}
+
 function getClassFromType(projectStore: ProjectStore, type: string) {
     if (type.startsWith("Local.")) {
         return findClass("UserWidgetWidget");
@@ -386,6 +403,12 @@ export function getComponentClass(projectStore: ProjectStore, jsObject: any) {
     }
     if (jsObject.type == "SCPITerminalWidget") {
         jsObject.type = "InstrumentTerminalWidget";
+    }
+    if (typeof jsObject.type == "string") {
+        const repaired = repairZzxV3WidgetType(jsObject.type);
+        if (repaired) {
+            jsObject.type = repaired;
+        }
     }
     return getClassFromType(projectStore, jsObject.type);
 }

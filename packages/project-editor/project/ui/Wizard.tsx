@@ -176,7 +176,8 @@ function rewriteZzxV3WidgetTypes(node: any) {
             value.startsWith("Zzx") &&
             !value.startsWith("ZzxV3")
         ) {
-            node[key] = "ZzxV3" + value.substring(4);
+            // "Zzx" 是前缀：ZzxScreenWidget → ZzxV3ScreenWidget
+            node[key] = "ZzxV3" + value.substring(3);
         } else {
             rewriteZzxV3WidgetTypes(value);
         }
