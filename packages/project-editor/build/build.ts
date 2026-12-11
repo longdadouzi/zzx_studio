@@ -38,7 +38,7 @@ import { buildAssets } from "project-editor/build/assets";
 import { buildScpi } from "project-editor/build/scpi";
 import { generateSourceCodeForEezFramework } from "project-editor/lvgl/build";
 import { cleanupSourceFile } from "project-editor/build/cleanup-c-source-files";
-import { generateSourceCodeForEezGuiLite } from "project-editor/eez-gui-lite/build";
+
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -633,12 +633,6 @@ export async function build(
                 );
             }
 
-            if (project.projectTypeTraits.isEezGuiLite) {
-                await generateSourceCodeForEezGuiLite(
-                    project,
-                    destinationFolderPath || ""
-                );
-            }
 
 
             // Disable tracking after file generation

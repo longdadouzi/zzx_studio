@@ -7,7 +7,7 @@ import { DataContext } from "project-editor/features/variable/variable";
 import type { IProjectEditor } from "project-editor/project-editor-interface";
 import { RemoteRuntime } from "project-editor/flow/runtime/remote-runtime";
 import { WasmRuntime } from "project-editor/flow/runtime/wasm-runtime";
-import { EezGuiLiteWasmRuntime } from "./eez-gui-lite/wasm-runtime";
+
 import { DebugInfoRuntime } from "project-editor/flow/runtime/debug-info-runtime";
 import {
     build as buildProject,
@@ -78,12 +78,7 @@ import {
     SelectWidget
 } from "project-editor/flow/components/widgets";
 import "project-editor/flow/components/widgets/dashboard";
-import {
-    TextWidget,
-    MultilineTextWidget,
-    ButtonWidget,
-    BarGraphWidget
-} from "project-editor/flow/components/widgets/eez-gui";
+
 import {
     LVGLWidget,
     LVGLScreenWidget,
@@ -210,7 +205,7 @@ export async function createProjectEditor(
         },
         RemoteRuntimeClass: RemoteRuntime,
         WasmRuntimeClass: WasmRuntime,
-        EezGuiLiteWasmRuntimeClass: EezGuiLiteWasmRuntime,
+
         DebugInfoRuntimeClass: DebugInfoRuntime,
         build: {
             buildProject,
@@ -232,10 +227,7 @@ export async function createProjectEditor(
         SelectWidgetClass: SelectWidget,
         ContainerWidgetClass: ContainerWidget,
         ListWidgetClass: ListWidget,
-        TextWidgetClass: TextWidget,
-        MultilineTextWidgetClass: MultilineTextWidget,
-        ButtonWidgetClass: ButtonWidget,
-        BarGraphWidgetClass: BarGraphWidget,
+
         OutputActionComponentClass: OutputActionComponent,
         CallActionActionComponentClass: CallActionActionComponent,
         VariableClass: Variable,

@@ -70,8 +70,7 @@ import {
 } from "project-editor/store";
 import { ValueType } from "project-editor/features/variable/value-type";
 
-import { build as buildV1 } from "project-editor/build/v1";
-import { build as buildV2 } from "project-editor/build/v2";
+
 import {
     dumpData,
     getName,
@@ -91,7 +90,7 @@ import { ProjectEditor } from "project-editor/project-editor-interface";
 import type { AssetsMap } from "eez-studio-types";
 import { isDashboardProject } from "project-editor/project/project-type-traits";
 import type { LVGLStyle } from "project-editor/lvgl/style";
-import { BuildEezGuiLite } from "project-editor/eez-gui-lite/build";
+
 import { ColorFormat } from "project-editor/features/style/color-format";
 
 export { DummyDataBuffer, DataBuffer } from "project-editor/build/data-buffer";
@@ -1601,13 +1600,6 @@ export async function buildAssets(
     buildConfiguration: BuildConfiguration | undefined,
     option: "check" | "buildAssets" | "buildFiles"
 ): Promise<BuildResult> {
-    if (project.settings.general.projectVersion === "v1") {
-        return buildV1(project, sectionNames, buildConfiguration);
-    }
-
-    if (project.settings.general.projectVersion === "v2") {
-        return buildV2(project, sectionNames, buildConfiguration);
-    }
 
     const result: any = {};
 
@@ -1919,16 +1911,6 @@ export async function buildAssets(
 
     result.EEZ_FLOW_IS_USING_CRYPTO_SHA256 = assets.isUsingCrypyoSha256;
 
-    // build eez-gui-lite source code
-    if (sectionNames && (sectionNames.indexOf("EEZ_GUI_LITE_DECL") !== -1 || sectionNames.indexOf("EEZ_GUI_LITE_DEF") !== -1)) {
-        const buildEezGuiLite = new BuildEezGuiLite(assets); 
-        if (sectionNames!.indexOf("EEZ_GUI_LITE_DECL") !== -1) {
-            result.EEZ_GUI_LITE_DECL = buildEezGuiLite.buildDecl();
-        }
-        if (sectionNames!.indexOf("EEZ_GUI_LITE_DEF") !== -1) {
-            result.EEZ_GUI_LITE_DEF = buildEezGuiLite.BuildDef();
-        }
-    }
 
     return Object.assign(
         result,

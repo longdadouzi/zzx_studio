@@ -1,6 +1,4 @@
 import { visitObjects } from "project-editor/core/search";
-import { updateObject } from "project-editor/store";
-import { RectangleWidget } from "project-editor/flow/components/widgets/eez-gui";
 import {
     Project,
     ProjectType,
@@ -15,78 +13,7 @@ export function migrateProjectVersion(
     project: Project,
     newProjectVersion: ProjectVersion
 ) {
-    if (
-        newProjectVersion != "v1" &&
-        newProjectVersion != "v2" &&
-        (project.settings.general.projectVersion == "v1" ||
-            project.settings.general.projectVersion == "v2")
-    ) {
-        // from v1 or v2 to v3 or newer
-        migrateRectangleWidgetToV3(project);
-    } else if (
-        (newProjectVersion == "v1" || newProjectVersion == "v2") &&
-        project.settings.general.projectVersion != "v1" &&
-        project.settings.general.projectVersion != "v2"
-    ) {
-        // from v3 or newer to v1 or v2
-        migrateRectangleWidgetToV2(project);
-    }
-}
-
-function getRectangleWidgets(project: Project) {
-    const rectangleWidgets: RectangleWidget[] = [];
-    for (const object of visitObjects(project)) {
-        if (object instanceof RectangleWidget) {
-            rectangleWidgets.push(object);
-        }
-    }
-    return rectangleWidgets;
-}
-
-function migrateRectangleWidgetToV3(project: Project) {
-    getRectangleWidgets(project).forEach(rectangleWidget => {
-        if (
-            rectangleWidget.invertColors == undefined ||
-            rectangleWidget.invertColors == false
-        ) {
-            if (rectangleWidget.style) {
-                if (rectangleWidget.style.color != undefined) {
-                    updateObject(rectangleWidget.style, {
-                        backgroundColor: rectangleWidget.style.color
-                    });
-                    updateObject(rectangleWidget.style, {
-                        color: undefined
-                    });
-                } else if (rectangleWidget.style.useStyle == "default") {
-                    updateObject(rectangleWidget.style, {
-                        useStyle: "default_inverse"
-                    });
-                } else if (
-                    rectangleWidget.style.useStyle == "default_inverse"
-                ) {
-                    updateObject(rectangleWidget.style, {
-                        useStyle: "default"
-                    });
-                } else {
-                    console.log(
-                        "migrateRectangleWidgetToV3",
-                        rectangleWidget.style
-                    );
-                }
-            }
-            updateObject(rectangleWidget, {
-                invertColors: undefined
-            });
-        }
-    });
-}
-
-function migrateRectangleWidgetToV2(project: Project) {
-    getRectangleWidgets(project).forEach(rectangleWidget => {
-        updateObject(rectangleWidget, {
-            invertColors: true
-        });
-    });
+    // EEZ 原生控件已从产品里移除，v1/v2 的 Rectangle 迁移不再需要
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -194,24 +121,7 @@ function addFlowSupport(project: Project) {
 
     if (project.projectTypeTraits.isFirmware) {
         for (const object of visitObjects(project)) {
-            if (object instanceof ProjectEditor.TextWidgetClass || object instanceof ProjectEditor.MultilineTextWidgetClass || object instanceof ProjectEditor.ButtonWidgetClass) {
-                if (object.text && !object.data) {
-                    projectStore.updateObject(object, {
-                        data: escapeCString(object.text),
-                        text: undefined
-                    });
-                }
-            } else if (object instanceof ProjectEditor.BarGraphWidgetClass) {
-                if (object.min == undefined) {
-                    object.min = "0";
-                }
-                if (object.max == undefined) {
-                    object.max = "100";
-                }
-                if (object.refreshRate == undefined) {
-                    object.refreshRate = "250";
-                }
-            } else if (object instanceof ProjectEditor.VariableClass) {
+            if (object instanceof ProjectEditor.VariableClass) {
                 if (object.type == "string" && object.defaultValue != undefined) {
                     object.defaultValue = escapeCString(object.defaultValue);
                 } else if (object.type == "integer" || object.type == "float" || object.type.startsWith("enum:")) {

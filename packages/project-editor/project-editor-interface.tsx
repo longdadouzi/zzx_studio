@@ -4,7 +4,7 @@ import type { IDocumentSearch } from "project-editor/core/search";
 import type { DataContext } from "project-editor/features/variable/variable";
 import type { RemoteRuntime } from "project-editor/flow/runtime/remote-runtime";
 import type { WasmRuntime } from "project-editor/flow/runtime/wasm-runtime";
-import type { EezGuiLiteWasmRuntime } from "project-editor/eez-gui-lite/wasm-runtime";
+
 import type { DebugInfoRuntime } from "project-editor/flow/runtime/debug-info-runtime";
 import type {
     build,
@@ -78,12 +78,7 @@ import type {
     ListWidget,
     SelectWidget
 } from "project-editor/flow/components/widgets";
-import type {
-    TextWidget,
-    MultilineTextWidget,
-    ButtonWidget,
-    BarGraphWidget
-} from "project-editor/flow/components/widgets/eez-gui";
+
 import type { ArrayProperty } from "project-editor/ui-components/PropertyGrid/ArrayElementProperty";
 import type { EmbeddedPropertyGrid } from "project-editor/ui-components/PropertyGrid/EmbeddedPropertyGrid";
 import type {
@@ -159,7 +154,7 @@ export interface IProjectEditor {
     documentSearch: IDocumentSearch;
     RemoteRuntimeClass: typeof RemoteRuntime;
     WasmRuntimeClass: typeof WasmRuntime;
-    EezGuiLiteWasmRuntimeClass: typeof EezGuiLiteWasmRuntime
+
     DebugInfoRuntimeClass: typeof DebugInfoRuntime;
     build: {
         buildProject: typeof build;
@@ -181,10 +176,7 @@ export interface IProjectEditor {
     SelectWidgetClass: typeof SelectWidget;
     ContainerWidgetClass: typeof ContainerWidget;
     ListWidgetClass: typeof ListWidget;
-    TextWidgetClass: typeof TextWidget;
-    MultilineTextWidgetClass: typeof MultilineTextWidget;
-    ButtonWidgetClass: typeof ButtonWidget;
-    BarGraphWidgetClass: typeof BarGraphWidget;
+
     OutputActionComponentClass: typeof OutputActionComponent;
     CallActionActionComponentClass: typeof CallActionActionComponent;
     VariableClass: typeof Variable;

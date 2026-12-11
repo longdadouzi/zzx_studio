@@ -56,12 +56,7 @@ import {
 import { Icon } from "eez-studio-ui/icon";
 import { LVGLScreenWidget } from "project-editor/lvgl/widgets";
 import { flagsGroup, statesGroup } from "project-editor/lvgl/widgets/Base";
-import {
-    AppViewWidget,
-    CanvasWidget,
-    ListGraphWidget,
-    YTGraphWidget
-} from "project-editor/flow/components/widgets/eez-gui";
+
 import {
     LVGL_FLAG_CODES,
     LVGL_STATE_CODES
@@ -418,14 +413,7 @@ class Model {
                     ProjectEditor.UserWidgetWidgetClass.classInfo ||
                 componentClass.objectClass.classInfo ==
                     ProjectEditor.LVGLUserWidgetWidgetClass.classInfo ||
-                componentClass.objectClass.classInfo ==
-                    AppViewWidget.classInfo ||
-                componentClass.objectClass.classInfo ==
-                    YTGraphWidget.classInfo ||
-                componentClass.objectClass.classInfo ==
-                    CanvasWidget.classInfo ||
-                componentClass.objectClass.classInfo ==
-                    ListGraphWidget.classInfo ||
+
                 componentClass.objectClass.classInfo ==
                     LVGLScreenWidget.classInfo
             ) {

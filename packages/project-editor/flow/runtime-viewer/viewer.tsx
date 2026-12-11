@@ -511,16 +511,11 @@ export const Canvas = observer(
 
                 scale = 1;
             } else if (
-                ((this.props.flowContext.projectStore.projectTypeTraits.isLVGL ||
+                (this.props.flowContext.projectStore.projectTypeTraits.isLVGL ||
                     this.props.flowContext.projectStore.projectTypeTraits.isZZX) &&
-                    runMode &&
-                    this.props.flowContext.projectStore.runtime instanceof
-                        ProjectEditor.WasmRuntimeClass) ||
-                (this.props.flowContext.projectStore.projectTypeTraits
-                    .isEezGuiLite &&
-                    runMode &&
-                    this.props.flowContext.projectStore.runtime instanceof
-                        ProjectEditor.EezGuiLiteWasmRuntimeClass)
+                runMode &&
+                this.props.flowContext.projectStore.runtime instanceof
+                    ProjectEditor.WasmRuntimeClass
             ) {
                 xt = Math.round(
                     (transform.clientRect.width -
