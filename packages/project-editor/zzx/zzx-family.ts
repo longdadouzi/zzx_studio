@@ -9,6 +9,7 @@ import { ProjectEditor } from "project-editor/project-editor-interface";
 import type { ProjectStore } from "project-editor/store";
 
 import type { ZzxWidget } from "project-editor/zzx/widgets/Base";
+import type { LVGLWidget } from "project-editor/lvgl/widgets";
 import type { ZzxContainerWidget } from "project-editor/zzx/widgets/Container";
 import type { ZzxDropdownWidget } from "project-editor/zzx/widgets/Dropdown";
 import type { ZzxPanelWidget } from "project-editor/zzx/widgets/Panel";
@@ -23,6 +24,11 @@ import type { ZzxUserWidgetWidget } from "project-editor/zzx/widgets/UserWidget"
 /** V1 与 V3 都算 zZX 家族 */
 export function isZzxFamilyProjectType(projectType: ProjectType) {
     return projectType === ProjectType.ZZX || projectType === ProjectType.ZZX_V3;
+}
+
+/** V3 工程（LVGL 8 后端）：样式面板给完整的状态 / 属性集 */
+export function isZzxV3ProjectType(projectType: ProjectType) {
+    return projectType === ProjectType.ZZX_V3;
 }
 
 /** LVGL 家族 + zZX 家族：这几类工程用 LVGL 那套控件/动作，EEZ 原生那批要排除掉 */
@@ -84,6 +90,14 @@ export function getZzxWidgetClasses(
 
 // 两套控件类互不相干，instanceof 判断一律走这几个函数，V1/V3 都认
 // 类型谓词按 V1 类收窄：V3 类与 V1 类成员一致，收窄到 V1 后取成员照样成立
+
+/** LVGL 面板回读运行时默认值要认的控件：纯 LVGL 控件 + V3 控件 */
+export function isLvglRuntimeWidget(object: any): object is LVGLWidget {
+    return (
+        object instanceof ProjectEditor.LVGLWidgetClass ||
+        object instanceof ProjectEditor.ZzxV3WidgetClass
+    );
+}
 
 export function isZzxWidget(object: any): object is ZzxWidget {
     return (

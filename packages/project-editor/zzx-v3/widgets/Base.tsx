@@ -89,6 +89,10 @@ import {
     LVGL_REACTIVE_STATES
 } from "project-editor/lvgl/lvgl-constants";
 import { LVGLPropertyInfo } from "project-editor/lvgl/style-catalog";
+import {
+    getZzxV3Events,
+    ZzxV3EventHandler
+} from "project-editor/zzx-v3/event-handler";
 
 import { ZzxV3ScreenWidget } from "./internal";
 import { FIT_HEIGHT_TO_CONTENT_ICON, FIT_WIDTH_TO_CONTENT_ICON, PERCENT_ICON, PX_ICON } from "project-editor/ui-components/icons";
@@ -116,6 +120,12 @@ const styleGroup: IPropertyGridGroupDefinition = {
 export const statesGroup: IPropertyGridGroupDefinition = {
     id: "lvgl-states",
     title: _("lvgl.states"),
+    position: 4
+};
+
+const eventsGroup: IPropertyGridGroupDefinition = {
+    id: "widget-event-handlers",
+    title: _("lvgl.groups.events"),
     position: 4
 };
 
@@ -628,6 +638,13 @@ export class ZzxV3Widget extends Widget {
         },
 
         properties: [
+            {
+                // 控件的事件：加上去，控件右边就多一个输出点，从那儿往动作组件拉线
+                name: "eventHandlers",
+                type: PropertyType.Array,
+                typeClass: ZzxV3EventHandler,
+                propertyGridGroup: eventsGroup
+            },
             {
                 name: "identifier",
                 displayName: _("lvgl.widget.name", "Name"),
@@ -1294,7 +1311,7 @@ export class ZzxV3Widget extends Widget {
 
         showTreeCollapseIcon: "has-children",
 
-        widgetEvents: (widget: ZzxV3Widget) => getLvglEvents(widget)
+        widgetEvents: (widget: ZzxV3Widget) => getZzxV3Events(widget)
     });
 
     constructor() {
@@ -1675,6 +1692,11 @@ export class ZzxV3Widget extends Widget {
         this.eventHandlers.forEach(eventHandler => {
             const checkedOrUncheckedEvent =
                 eventHandler.eventName == "CHECKED" || eventHandler.eventName == "UNCHECKED";
+
+            // ZZX 自己的事件（clicked / pressed / …）在设备端跑，LVGL 预览不认这些名字
+            if (!getLvglEvents(ProjectEditor.getProject(this))[eventHandler.eventName]) {
+                return;
+            }
 
             if (code.hasFlowSupport || checkedOrUncheckedEvent) {
                 code.addEventHandler(eventHandler.eventName, (event, tick_value_change_obj) => {

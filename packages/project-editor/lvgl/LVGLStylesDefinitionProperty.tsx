@@ -20,11 +20,13 @@ import { LVGLStylesDefinition } from "project-editor/lvgl/style-definition";
 import {
     isLvglStylePropertySupported,
     getLvglPropertiesForPropertyPanel,
+    getLvglPropertiesForPropertyPanelAll,
     LVGLPropertiesGroup,
     LVGLPropertyInfo,
     PropertyValueHolder
 } from "project-editor/lvgl/style-catalog";
 import { getStylePropDefaultValue } from "project-editor/lvgl/style-helper";
+import { isLvglRuntimeWidget } from "project-editor/zzx/zzx-family";
 import { ProjectContext } from "project-editor/project/context";
 import { Icon } from "eez-studio-ui/icon";
 import {
@@ -33,7 +35,11 @@ import {
 } from "project-editor/lvgl/page-runtime";
 import { ITreeNode, Tree } from "eez-studio-ui/tree";
 import { Checkbox } from "project-editor/ui-components/PropertyGrid/Checkbox";
-import { getStyleStatesForPart } from "project-editor/lvgl/lvgl-constants";
+import {
+    getStyleStatesForPart,
+    getStyleStatesForPartAll
+} from "project-editor/lvgl/lvgl-constants";
+import { isZzxV3ProjectType } from "project-editor/zzx/zzx-family";
 
 type TreeNodeData =
     | {
@@ -108,6 +114,11 @@ export const LVGLStylesDefinitionProperty = observer(
                 this.props.objects[0]
             )._store;
 
+            // V3 工程给完整的状态 / 属性集，EEZ LVGL 与 V1 保持裁剪后的那份
+            const showAll = isZzxV3ProjectType(
+                projectStore.project.settings.general.projectType
+            );
+
             const stylesDefinitions = this.props.objects.map(
                 widget =>
                     (widget as any)[
@@ -118,7 +129,7 @@ export const LVGLStylesDefinitionProperty = observer(
             let runtime: LVGLPageRuntime | undefined;
             {
                 const object = this.props.objects[0];
-                if (object instanceof ProjectEditor.LVGLWidgetClass) {
+                if (isLvglRuntimeWidget(object)) {
                     const page = ProjectEditor.getPage(object);
                     runtime = page && page._lvglRuntime;
                 } else if (object instanceof ProjectEditor.LVGLStyleClass) {
@@ -134,11 +145,15 @@ export const LVGLStylesDefinitionProperty = observer(
                     <div>
                         <LVGLStylesDefinitionTree
                             stylesDefinitions={stylesDefinitions}
+                            showAll={showAll}
                             {...this.props}
                         />
                     </div>
                     <div>
-                        {getLvglPropertiesForPropertyPanel().map(propertiesGroup => {
+                        {(showAll
+                            ? getLvglPropertiesForPropertyPanelAll()
+                            : getLvglPropertiesForPropertyPanel()
+                        ).map(propertiesGroup => {
                             const expanded = this.isExpanded(propertiesGroup);
 
                             const numModifications =
@@ -147,7 +162,8 @@ export const LVGLStylesDefinitionProperty = observer(
                                     this.props.propertyInfo,
                                     part,
                                     state,
-                                    propertiesGroup
+                                    propertiesGroup,
+                                    showAll
                                 );
 
                             return (
@@ -203,6 +219,7 @@ export const LVGLStylesDefinitionProperty = observer(
                                             runtime={
                                                 runtime as LVGLStylesEditorRuntime
                                             }
+                                            showAll={showAll}
                                             readOnly={this.props.readOnly}
                                         />
                                     )}
@@ -218,7 +235,7 @@ export const LVGLStylesDefinitionProperty = observer(
 
 export const LVGLStylesDefinitionTree = observer(
     class LVGLStylesDefinitionTree extends React.Component<
-        { stylesDefinitions: LVGLStylesDefinition[] } & PropertyProps
+        { stylesDefinitions: LVGLStylesDefinition[]; showAll: boolean } & PropertyProps
     > {
         static contextType = ProjectContext;
         declare context: React.ContextType<typeof ProjectContext>;
@@ -255,14 +272,22 @@ export const LVGLStylesDefinitionTree = observer(
         getNumModificationsForPart(part: LVGLParts) {
             let result = 0;
 
-            for (const state of getStyleStatesForPart(part)) {
-                for (const propertiesGroup of getLvglPropertiesForPropertyPanel()) {
+            const states = this.props.showAll
+                ? getStyleStatesForPartAll(part)
+                : getStyleStatesForPart(part);
+            const propertiesGroups = this.props.showAll
+                ? getLvglPropertiesForPropertyPanelAll()
+                : getLvglPropertiesForPropertyPanel();
+
+            for (const state of states) {
+                for (const propertiesGroup of propertiesGroups) {
                     result += getNumModificationsForPropertiesGroup(
                         this.props.objects,
                         this.props.propertyInfo,
                         part,
                         state,
-                        propertiesGroup
+                        propertiesGroup,
+                        this.props.showAll
                     );
                 }
             }
@@ -271,13 +296,17 @@ export const LVGLStylesDefinitionTree = observer(
 
         getNumModificationsForPartAndState(part: LVGLParts, state: string) {
             let result = 0;
-            for (const propertiesGroup of getLvglPropertiesForPropertyPanel()) {
+            const propertiesGroups = this.props.showAll
+                ? getLvglPropertiesForPropertyPanelAll()
+                : getLvglPropertiesForPropertyPanel();
+            for (const propertiesGroup of propertiesGroups) {
                 result += getNumModificationsForPropertiesGroup(
                     this.props.objects,
                     this.props.propertyInfo,
                     part,
                     state,
-                    propertiesGroup
+                    propertiesGroup,
+                    this.props.showAll
                 );
             }
             return result;
@@ -350,7 +379,10 @@ export const LVGLStylesDefinitionTree = observer(
                                               : `${partLabel} (${numModifications})`}
                                       </span>
                                   ),
-                                  children: getStyleStatesForPart(part).map(state => {
+                                  children: (this.props.showAll
+                                      ? getStyleStatesForPartAll(part)
+                                      : getStyleStatesForPart(part)
+                                  ).map(state => {
                                       const numModifications =
                                           this.getNumModificationsForPartAndState(
                                               part,
@@ -442,6 +474,7 @@ export const LVGLStylesDefinitionGroupProperties = observer(
         part: LVGLParts;
         state: string;
         runtime: LVGLStylesEditorRuntime;
+        showAll: boolean;
         readOnly: boolean;
     }> {
         static contextType = ProjectContext;
@@ -454,6 +487,7 @@ export const LVGLStylesDefinitionGroupProperties = observer(
                 stylesDefinitions,
                 part,
                 state,
+                showAll,
                 readOnly,
                 runtime
             } = this.props;
@@ -463,7 +497,10 @@ export const LVGLStylesDefinitionGroupProperties = observer(
                     {propertiesGroup.properties
                         .filter(
                             propertyInfo =>
-                                !propertyInfo.hiddenInPropertyPanel &&
+                                !(
+                                    propertyInfo.hiddenInPropertyPanel &&
+                                    !showAll
+                                ) &&
                                 isLvglStylePropertySupported(
                                     this.context.project,
                                     propertyInfo
@@ -502,10 +539,7 @@ export const LVGLStylesDefinitionGroupProperties = observer(
 
                                     let lvglObj: number | undefined;
 
-                                    if (
-                                        object instanceof
-                                        ProjectEditor.LVGLWidgetClass
-                                    ) {
+                                    if (isLvglRuntimeWidget(object)) {
                                         lvglObj = object._lvglObj;
                                     } else if (
                                         object instanceof
@@ -731,7 +765,8 @@ function getNumModificationsForPropertiesGroup(
     propertyInfo: PropertyInfo,
     part: LVGLParts,
     state: string,
-    propertiesGroup: LVGLPropertiesGroup
+    propertiesGroup: LVGLPropertiesGroup,
+    showAll: boolean
 ) {
     let result = 0;
 
@@ -741,7 +776,7 @@ function getNumModificationsForPropertiesGroup(
 
     for (const propertyInfo of propertiesGroup.properties) {
         if (
-            propertyInfo.hiddenInPropertyPanel ||
+            (propertyInfo.hiddenInPropertyPanel && !showAll) ||
             !isLvglStylePropertySupported(objects[0], propertyInfo)
         ) {
             continue;

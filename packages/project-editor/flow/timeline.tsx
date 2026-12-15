@@ -52,6 +52,7 @@ import type { LVGLPageRuntime } from "project-editor/lvgl/page-runtime";
 import type { LVGLBuild } from "project-editor/lvgl/build";
 import type { Page } from "project-editor/features/page/page";
 import type { LVGLWidget } from "project-editor/lvgl/widgets";
+import { isLvglRuntimeWidget } from "project-editor/zzx/zzx-family";
 import type { EditorFlowContext } from "project-editor/flow/editor/context";
 import { Svg } from "project-editor/flow/editor/render";
 import {
@@ -2917,7 +2918,7 @@ export function getTimelineProperty(
     ) {
         value = widget[propertyName] ?? 0;
     } else {
-        if (widget instanceof ProjectEditor.LVGLWidgetClass) {
+        if (isLvglRuntimeWidget(widget)) {
             const page = ProjectEditor.getPage(widget);
 
             let stylePropertyInfo;

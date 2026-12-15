@@ -51,7 +51,7 @@ import {
     isLVGLProject,
     isNotV1Project,
     isV1Project,
-    isZZXProject
+    isZZXV1Project
 } from "project-editor/project/project-type-traits";
 
 import type { Project } from "project-editor/project/project";
@@ -87,7 +87,7 @@ import { ProjectContext } from "project-editor/project/context";
 // SGL (zZX) fonts are rendered with 1, 2 or 4 bits per pixel, while the
 // LVGL fonts can use up to 8 bits per pixel
 export function getFontBppEnumItems(object: IEezObject) {
-    return isZZXProject(object) ? [1, 2, 4] : [1, 2, 4, 8];
+    return isZZXV1Project(object) ? [1, 2, 4] : [1, 2, 4, 8];
 }
 
 export class GlyphSource extends EezObject {
@@ -1918,7 +1918,7 @@ export class Font extends EezObject {
                 ? {
                       size: 14,
                       // SGL fonts are rendered with max. 4 bits per pixel
-                      bpp: projectStore.projectTypeTraits.isZZX
+                      bpp: projectStore.projectTypeTraits.isZZXV1
                           ? 4
                           : getLvglDefaultFontBpp(parent),
                       ranges: "32-127",

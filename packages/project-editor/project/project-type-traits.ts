@@ -72,6 +72,11 @@ class ProjectTypeTraits {
         return false;
     }
 
+    // zZX V1：渲染后端是 SGL，位图与字体走 SGL 那套选项
+    get isZZXV1() {
+        return this.isZZX && !this.isZZXV3;
+    }
+
     get hasFlowSupport() {
         return false;
     }

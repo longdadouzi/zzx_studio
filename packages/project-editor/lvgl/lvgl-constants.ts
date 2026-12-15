@@ -368,6 +368,11 @@ export function getStyleStatesForPart(_part: string): string[] {
     return LVGL_STYLE_STATES_PROPERTY_PANEL;
 }
 
+/** V3 用完整状态表（EEZ 原版那份） */
+export function getStyleStatesForPartAll(_part: string): string[] {
+    return LVGL_STYLE_STATES;
+}
+
 export const LV_STATE_ENUM_NAME = "LV_STATE";
 
 ////////////////////////////////////////////////////////////////////////////////

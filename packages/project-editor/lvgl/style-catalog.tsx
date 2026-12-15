@@ -2586,6 +2586,11 @@ export function getLvglPropertiesForPropertyPanel() {
     return lvglProperties.filter(group => !group.hiddenInPropertyPanel);
 }
 
+/** V3 用完整属性分组（连被隐藏的分组一起给） */
+export function getLvglPropertiesForPropertyPanelAll() {
+    return lvglProperties;
+}
+
 export const lvglProperties: LVGLPropertiesGroup[] = [
     {
         groupName: _("style.positionAndSize", "POSITION AND SIZE"),

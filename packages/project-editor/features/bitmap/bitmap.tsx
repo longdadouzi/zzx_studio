@@ -58,7 +58,7 @@ import {
     isEezGuiLiteProject,
     isLVGLProject,
     isNotLVGLProject,
-    isZZXProject
+    isZZXV1Project
 } from "project-editor/project/project-type-traits";
 import { IFieldProperties } from "eez-studio-types";
 import type { ProjectEditorFeature } from "project-editor/store/features";
@@ -275,14 +275,14 @@ export class Bitmap extends EezObject {
                 defaultValue: 16,
                 disabled: isDashboardProject,
                 // zZX projects expose the SGL color format instead (see below)
-                hideInPropertyGrid: (bitmap: Bitmap) => isZZXProject(bitmap)
+                hideInPropertyGrid: (bitmap: Bitmap) => isZZXV1Project(bitmap)
             },
             {
                 name: "colorFormat",
                 displayName: "Color format",
                 type: PropertyType.Enum,
                 enumItems: SGL_COLOR_FORMATS,
-                hideInPropertyGrid: (bitmap: Bitmap) => !isZZXProject(bitmap),
+                hideInPropertyGrid: (bitmap: Bitmap) => !isZZXV1Project(bitmap),
                 disabled: isDashboardProject
             },
             {
@@ -290,7 +290,7 @@ export class Bitmap extends EezObject {
                 displayName: "Compression",
                 type: PropertyType.Enum,
                 enumItems: SGL_COMPRESSIONS,
-                hideInPropertyGrid: (bitmap: Bitmap) => !isZZXProject(bitmap),
+                hideInPropertyGrid: (bitmap: Bitmap) => !isZZXV1Project(bitmap),
                 disabled: isDashboardProject
             },
             {
@@ -298,7 +298,7 @@ export class Bitmap extends EezObject {
                 displayName: "RGB565 swap",
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true,
-                hideInPropertyGrid: (bitmap: Bitmap) => !isZZXProject(bitmap),
+                hideInPropertyGrid: (bitmap: Bitmap) => !isZZXV1Project(bitmap),
                 disabled: (bitmap: Bitmap) =>
                     isDashboardProject(bitmap) ||
                     !isSglRgb565ColorFormat(
@@ -317,7 +317,7 @@ export class Bitmap extends EezObject {
                 ],
                 defaultValue: 3,
                 // zZX projects use the SGL image options instead
-                hideInPropertyGrid: (bitmap: Bitmap) => isZZXProject(bitmap),
+                hideInPropertyGrid: (bitmap: Bitmap) => isZZXV1Project(bitmap),
                 disabled: (bitmap: Bitmap) => {
                     if (isNotLVGLProject(bitmap)) {
                         return true;
@@ -338,7 +338,7 @@ export class Bitmap extends EezObject {
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true,
                 // zZX projects use the SGL image options instead
-                hideInPropertyGrid: (bitmap: Bitmap) => isZZXProject(bitmap),
+                hideInPropertyGrid: (bitmap: Bitmap) => isZZXV1Project(bitmap),
                 disabled: (bitmap: Bitmap) => {
                     if (isNotLVGLProject(bitmap)) {
                         return true;
@@ -418,7 +418,7 @@ export class Bitmap extends EezObject {
 
             // zZX projects reuse the LVGL bitmap pipeline, but with the SGL
             // color formats and compression options
-            const isZZX = projectStore.projectTypeTraits.isZZX;
+            const isZZX = projectStore.projectTypeTraits.isZZXV1;
             const isLVGL =
                 projectStore.projectTypeTraits.isLVGL || isZZX;
 
@@ -644,7 +644,7 @@ export class Bitmap extends EezObject {
         },
         icon: "material:image",
         updateObjectValueHook: (bitmap: Bitmap, values: any) => {
-            const isZZX = isZZXProject(bitmap);
+            const isZZX = isZZXV1Project(bitmap);
 
             if (values.image != undefined && bitmap.image != values.image) {
                 const project = ProjectEditor.getProject(bitmap);
@@ -959,7 +959,7 @@ Bitmap.classInfo.properties.splice(imagePropertyIndex + 1, 0, {
     typeClass: Bitmap,
     isOptional: true,
     hideInPropertyGrid: (bitmap: Bitmap) =>
-        !isZZXProject(bitmap) || !isFolderBitmap(bitmap)
+        !isZZXV1Project(bitmap) || !isFolderBitmap(bitmap)
 });
 
 registerClass("Bitmap", Bitmap);
@@ -988,7 +988,7 @@ function makeBitmapProperties(
     bpp?: number,
     sglOptions?: SglImageOptions
 ) {
-    const isZZX = projectStore.projectTypeTraits.isZZX;
+    const isZZX = projectStore.projectTypeTraits.isZZXV1;
 
     if (bpp == undefined) {
         bpp =
@@ -1109,7 +1109,7 @@ export async function createBitmapFromFile(
     file: File,
     filePath: string
 ) {
-    const isZZX = projectStore.projectTypeTraits.isZZX;
+    const isZZX = projectStore.projectTypeTraits.isZZXV1;
 
     let bpp =
         projectStore.projectTypeTraits.isLVGL || isZZX
@@ -1278,7 +1278,7 @@ const feature: ProjectEditorFeature = {
     afterLoadProject: (project: Project) => {
         // zZX (SGL) projects store the image options (color format,
         // compression and RGB565 byte swap) in the project file
-        if (!project.projectTypeTraits.isZZX) {
+        if (!project.projectTypeTraits.isZZXV1) {
             return;
         }
 

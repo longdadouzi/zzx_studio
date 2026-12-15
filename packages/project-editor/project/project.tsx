@@ -2380,12 +2380,13 @@ export class Project extends EezObject {
             this.styles != undefined || this.lvglStyles != undefined
         );
 
+        // zZX 家族没有分组与断点：右侧这两个标签不显示
         enableTabOnBorder(
             this._store.layoutModels.rootEditor,
             LayoutModels.LVGL_GROUPS_TAB_ID,
             LayoutModels.LVGL_GROUPS_TAB,
             FlexLayout.DockLocation.RIGHT,
-            this.lvglGroups != undefined
+            this.lvglGroups != undefined && !isZzxProjectType(projectType)
         );
 
         enableTabOnBorder(
@@ -2478,7 +2479,7 @@ export class Project extends EezObject {
             LayoutModels.BREAKPOINTS_TAB_ID,
             LayoutModels.BREAKPOINTS_TAB,
             LayoutModels.COMPONENTS_PALETTE_TAB_ID,
-            flowSupport
+            flowSupport && !isZzxProjectType(projectType)
         );
 
         enableTab(
@@ -2489,7 +2490,7 @@ export class Project extends EezObject {
             settingsController.showComponentsPaletteInProjectEditor
         );
 
-        // ZZX：自定义指令放在右侧标签条最后（断点下面）
+        // ZZX：自定义指令放在右侧标签条最后
         // 条件只看工程类型：zzxCommands 在工程加载完才有值，早期判断会把 tab 删掉
         enableTabOnBorder(
             this._store.layoutModels.rootEditor,
