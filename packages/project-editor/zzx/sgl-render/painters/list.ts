@@ -1,9 +1,8 @@
-import { resolveColor } from "../style";
+import { readLocalStyle, resolveColor } from "../style";
 import { clipRoundRect, fillRect, strokeRect } from "../draw";
 import { ZzxPainter } from "../types";
 import { getListMetrics } from "../../list-layout";
 import { bgImageElement } from "./shapes";
-import { lvglPropertiesMap } from "project-editor/zzx/style-catalog";
 
 ////////////////////////////////////////////////////////////////////////////////
 // 列表 —— 底 / 边框 / 背景图 / 选中项，按 SGL 的 viewlist 语义画
@@ -79,10 +78,7 @@ export const paintList: ZzxPainter = (ctx, widget, rect, style, theme, runtime) 
             }
 
             // SCROLLBAR 部件的滚动条颜色；没设就走主题色
-            const barProp = lvglPropertiesMap.get("scrollbar_color");
-            const barValue = barProp
-                ? w.localStyles?.getPropertyValue(barProp, "SCROLLBAR", "DEFAULT")
-                : undefined;
+            const barValue = readLocalStyle(w, "scrollbar_color", "SCROLLBAR");
             const barColor =
                 typeof barValue == "string" && barValue.length > 0
                     ? resolveColor(runtime, barValue)

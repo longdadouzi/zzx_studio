@@ -9,12 +9,64 @@ import { ZzxStyle, ZzxTheme } from "./types";
 // 样式解析：用户在 Style 面板设的值优先，没设的走 SGL 主题默认值
 ////////////////////////////////////////////////////////////////////////////////
 
-export function readLocalStyle(widget: ZzxWidget, name: string): any {
+/** 设计期就带上的状态（已勾选 / 禁用 / states 里勾的）；画布按它们套状态样式 */
+function activeStateNames(widget: ZzxWidget): string[] {
+    let all: any;
+    try {
+        all = (widget as any).allStates;
+    } catch (e) {
+        return [];
+    }
+    if (typeof all != "string" || all.length == 0) {
+        return [];
+    }
+    return all
+        .split("|")
+        .filter((state: string) => state.trim() != "" && state != "DEFAULT");
+}
+
+/** 状态组键（可按 | 组合）要求的位全部成立才算命中 */
+function stateKeyMatches(key: string, active: string[]): boolean {
+    return key.split("|").every(state => active.indexOf(state) != -1);
+}
+
+export function readLocalStyle(widget: ZzxWidget, name: string, part: string = "MAIN"): any {
     const propertyInfo = lvglPropertiesMap.get(name);
     if (!propertyInfo) {
         return undefined;
     }
-    return widget.localStyles.getPropertyValue(propertyInfo, "MAIN", "DEFAULT");
+
+    const localStyles = widget.localStyles;
+    if (!localStyles) {
+        return undefined;
+    }
+
+    let value = localStyles.getPropertyValue(propertyInfo, part, "DEFAULT");
+
+    const partStyles = localStyles.definition ? localStyles.definition[part] : undefined;
+    if (!partStyles) {
+        return value;
+    }
+
+    const active = activeStateNames(widget);
+    if (active.length == 0) {
+        return value;
+    }
+
+    // 命中的状态组按名字母序盖在默认样式上（与打包端写进 .zzb 的顺序一致）
+    Object.keys(partStyles)
+        .sort()
+        .forEach(state => {
+            if (state == "DEFAULT" || !stateKeyMatches(state, active)) {
+                return;
+            }
+            const stateValue = localStyles.getPropertyValue(propertyInfo, part, state);
+            if (stateValue !== undefined) {
+                value = stateValue;
+            }
+        });
+
+    return value;
 }
 
 /** 颜色值 → CSS 颜色；主题色和字面色都走这一条 */
