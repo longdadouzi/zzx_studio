@@ -167,3 +167,14 @@ export const ZZX_ICON_RECV_DATA = (
         <path d="M8 8l-4 4 4 4" />
     </svg>
 );
+
+/** 计量表：表盘加指针 */
+export const ZZX_ICON_METER = (
+    <svg {...base}>
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M4 17a8 8 0 0116 0" />
+        <path d="M12 17l4-5" />
+        <path d="M4 17h2" />
+        <path d="M18 17h2" />
+    </svg>
+);

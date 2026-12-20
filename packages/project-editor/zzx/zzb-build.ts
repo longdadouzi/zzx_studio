@@ -8,9 +8,35 @@ import { ChildProcess, spawn } from "child_process";
 // ZZX 的产物是 .zzb 二进制（MCU 上的 zx_unpack_v1 直接读），不生成 LVGL 那套 C 代码
 ////////////////////////////////////////////////////////////////////////////////
 
-// ZZXHMI 的位置（固定路径）
-const ZZXHMI_EXE =
-    "F:\\串口屏\\ZZXHMI\\src\\ZZXHMI\\bin\\Release\\net8.0-windows\\ZzxHmi.exe";
+// ZZXHMI 的位置：环境变量 > 安装目录旁边 > 同父目录的 HMI 子目录 > 开发机默认位置
+const ZZXHMI_EXE = resolveZzxHmiExe();
+
+function resolveZzxHmiExe(): string {
+    const fromEnv = (process.env.ZZXHMI_EXE || "").trim();
+    if (fromEnv) {
+        return fromEnv;
+    }
+
+    // 装在同一目录下的 ZZXHMI（发布包布局）
+    const beside = path.join(path.dirname(process.execPath), "ZzxHmi.exe");
+    if (fs.existsSync(beside)) {
+        return beside;
+    }
+
+    // 合并安装包布局：<根>\Studio\ZZX Studio.exe 与 <根>\HMI\ZzxHmi.exe
+    const sibling = path.join(
+        path.dirname(process.execPath),
+        "..",
+        "HMI",
+        "ZzxHmi.exe"
+    );
+    if (fs.existsSync(sibling)) {
+        return path.resolve(sibling);
+    }
+
+    // 开发机的默认位置
+    return "F:\\串口屏\\ZZXHMI\\src\\ZZXHMI\\bin\\Release\\net8.0-windows\\ZzxHmi.exe";
+}
 
 /** 记下 Studio 自己起的 ZZXHMI 进程，Studio 退出时按 PID 收掉 */
 function trackZzxHmiProcess(child: ChildProcess) {

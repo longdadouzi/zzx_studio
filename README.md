@@ -1,3 +1,18 @@
+> ## ZZX Studio
+>
+> 本仓库是 [EEZ Studio](https://github.com/eez-open/studio) 的分支版本，面向**串口屏（UART display）**
+> 场景：新增了 ZZX / ZZX-V3 工程类型、设计期面板与 `.zzx-project` 导出链路。
+>
+> - **许可**：沿用上游的 GPL-3.0（见 [LICENSE.TXT](LICENSE.TXT)）。本分支的所有修改同样以 GPL-3.0 发布，
+>   分发本项目的二进制时必须同时提供本仓库的完整对应源码。
+> - **商标**：`EEZ Studio` 是 Envox d.o.o. 的项目名与商标；`ZELTRIX` / `ZZX` 是广州泽显电子科技有限公司的商标。
+>   本分支为独立开发，与 Envox d.o.o. 无隶属或背书关系。
+> - **配套组件**：串口屏的打包器（`.zzx-project` → `.zzb`）、设备端图形运行时与 PC 上位机是独立项目，
+>   不在本仓库内。
+> - **上游**：本分支基于 EEZ Studio 派生，保留上游的版权声明与贡献者名单（`CONTRIB.TXT`）。
+>
+> 上游项目主页：https://github.com/eez-open/studio ｜ 上游文档：https://www.envox.eu/eez-studio-docs
+
 [![GitHub release](https://img.shields.io/github/release/eez-open/studio.svg)](https://github.com/eez-open/studio/releases) [![license](https://img.shields.io/github/license/eez-open/studio.svg)](https://github.com/eez-open/studio/blob/master/LICENSE.TXT) [![liberapay](https://img.shields.io/liberapay/receives/eez-open.svg?logo=liberapay)](https://liberapay.com/eez-open/donate) [![Downloads](https://img.shields.io/github/downloads/eez-open/studio/total)](https://github.com/eez-open/studio/releases)
 
 ### Tehnical support

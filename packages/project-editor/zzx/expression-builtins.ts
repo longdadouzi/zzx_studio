@@ -50,6 +50,30 @@ export const ZZX_SYSTEM_VARIABLES: ZzxSystemVariable[] = [
         id: "modelId",
         label: "Model ID (read-only)",
         type: "integer"
+    },
+    {
+        name: "Zzx.meterCurrent",
+        id: "meterCurrent",
+        label: "Meter current (read-only)",
+        type: "integer"
+    },
+    {
+        name: "Zzx.meterVoltage",
+        id: "meterVoltage",
+        label: "Meter voltage (read-only)",
+        type: "integer"
+    },
+    {
+        name: "Zzx.meterActivePower",
+        id: "meterActivePower",
+        label: "Meter active power (read-only)",
+        type: "integer"
+    },
+    {
+        name: "Zzx.meterMaxPower",
+        id: "meterMaxPower",
+        label: "Meter max power (read-only)",
+        type: "integer"
     }
 ];
 

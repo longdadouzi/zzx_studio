@@ -103,7 +103,8 @@ const SUPPORTED_ACTION_TYPES = new Set([
     "EncoderActionComponent",
     "KeyListActionComponent",
     "SendDataActionComponent",
-    "RecvDataActionComponent"
+    "RecvDataActionComponent",
+    "MeterActionComponent"
 ]);
 
 /** 事件源每页只留一个，多出来的打包端直接丢 */
@@ -111,7 +112,8 @@ const SINGLETON_ACTION_TYPES = new Set([
     "EncoderActionComponent",
     "KeyListActionComponent",
     "SendDataActionComponent",
-    "RecvDataActionComponent"
+    "RecvDataActionComponent",
+    "MeterActionComponent"
 ]);
 
 /** 控件事件输出名；认不出的不生成触发器 */
@@ -318,6 +320,13 @@ function hasOutputPort(type: string, component: any, name: string): boolean {
             return name == PORT_SEQ_OUT || name == "@hitout";
         case "CompareActionComponent":
             return name == PORT_SEQ_OUT || name == "True" || name == "False";
+        case "MeterActionComponent":
+            return (
+                name == "@current" ||
+                name == "@voltage" ||
+                name == "@activePower" ||
+                name == "@maxPower"
+            );
         default:
             return name == PORT_SEQ_OUT;
     }

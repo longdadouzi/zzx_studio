@@ -53,6 +53,8 @@ tools/lvgl-api/build
 
 electron-stderr.log
 electron-stdout.log
+electron_debug.log
+new_log.txt
 npm-start.log.prev
 scripts-tmp/
 tools-tmp/
