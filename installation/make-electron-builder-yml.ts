@@ -205,7 +205,7 @@ files.push(
             category: "Utility",
             synopsis: packageJson.description,
             description:
-                "ZZX Studio is a cross-platform visual development tool for serial port screens (串口屏).",
+                "ZZX Studio is a cross-platform visual development tool based on EEZ Studio.",
             mimeTypes: [
                 "application/x-zzx-project",
                 "application/x-eez-project"

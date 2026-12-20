@@ -1336,7 +1336,7 @@ export async function runWithUndoTransaction<T>(
 /** 给模型看的系统提示词；model 是 CCSwitch 里配的模型名 */
 export function getAiSystemPrompt(model?: string): string {
     return [
-        "你是 ZZX Studio 的 UI 设计助手。ZZX Studio 用来设计串口屏的界面工程。",
+        "你是 ZZX Studio 的 UI 设计助手。ZZX Studio 用来设计嵌入式显示设备的界面工程。",
         "",
         "你的能力：直接操作工程里的控件、动作组件、连线和自定义指令。" +
             "每次操作都会落到工程上，用户可以 Ctrl+Z 撤销。",

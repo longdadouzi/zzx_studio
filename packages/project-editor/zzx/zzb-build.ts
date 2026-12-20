@@ -8,7 +8,7 @@ import { ChildProcess, spawn } from "child_process";
 // ZZX 的产物是 .zzb 二进制（MCU 上的 zx_unpack_v1 直接读），不生成 LVGL 那套 C 代码
 ////////////////////////////////////////////////////////////////////////////////
 
-// ZZXHMI 的位置：环境变量 > 安装目录旁边 > 同父目录的 HMI 子目录 > 开发机默认位置
+// ZZXHMI 的位置：环境变量 > 安装目录旁边 > 同父目录的 HMI 子目录
 const ZZXHMI_EXE = resolveZzxHmiExe();
 
 function resolveZzxHmiExe(): string {
@@ -34,8 +34,17 @@ function resolveZzxHmiExe(): string {
         return path.resolve(sibling);
     }
 
-    // 开发机的默认位置
-    return "F:\\串口屏\\ZZXHMI\\src\\ZZXHMI\\bin\\Release\\net8.0-windows\\ZzxHmi.exe";
+    // 找不到就交回空串，调用方会提示「找不到 ZZXHMI」。
+    // 开发机上把环境变量 ZZXHMI_EXE 指到本机的 ZzxHmi.exe 即可。
+    return "";
+}
+
+/** 找不到 ZZXHMI 时的提示：路径为空就说清楚怎么配 */
+function missingZzxHmiMessage(): string {
+    if (ZZXHMI_EXE) {
+        return `找不到 ZZXHMI：${ZZXHMI_EXE}`;
+    }
+    return "找不到 ZZXHMI：请把环境变量 ZZXHMI_EXE 指到 ZzxHmi.exe";
 }
 
 /** 记下 Studio 自己起的 ZZXHMI 进程，Studio 退出时按 PID 收掉 */
@@ -137,7 +146,7 @@ export async function ensureZzxOperator(
     onLog: (text: string) => void
 ): Promise<{ ok: boolean; account: string; error?: string }> {
     if (!fs.existsSync(ZZXHMI_EXE)) {
-        return { ok: false, account: "", error: `找不到 ZZXHMI：${ZZXHMI_EXE}` };
+        return { ok: false, account: "", error: missingZzxHmiMessage() };
     }
 
     const current = await queryZzxOperator();
@@ -481,7 +490,7 @@ async function runZzxTask(
             outputPath,
             size: 0,
             elapsedMs: 0,
-            error: `找不到 ZZXHMI：${ZZXHMI_EXE}`
+            error: missingZzxHmiMessage()
         };
     }
 

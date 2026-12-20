@@ -69,7 +69,7 @@ export function getZzxKnowledge(): string {
 
     cachedKnowledge = [
         "【ZZX 工程是什么】",
-        "串口屏界面工程。页面 = 屏幕根控件 ZzxScreenWidget + 控件树（children 数组，" +
+        "嵌入式显示界面工程。页面 = 屏幕根控件 ZzxScreenWidget + 控件树（children 数组，" +
             "type 字段是完整类名如 ZzxArcWidget）+ 动作组件图（flow.components）" +
             "+ 连线（ConnectionLine，字段 source/output/target/input）+ 自定义指令。" +
             "工程最终打成 .zzb，设备端由 SGL 运行时渲染。",

@@ -138,7 +138,7 @@ export const ZZX_ICON_EVENT_TRIGGER = (
     </svg>
 );
 
-/** 串口屏型号卡：显示器 */
+/** 型号卡：显示器 */
 export const ZZX_ICON_MODEL = (
     <svg {...base}>
         <path stroke="none" d="M0 0h24v24H0z" fill="none" />
