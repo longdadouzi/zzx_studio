@@ -10,6 +10,10 @@ import {
     APPLET_ICON,
     IEXT_PROJECT_ICON
 } from "project-editor/ui-components/icons";
+import {
+    ZZX_ICON_INTERFACE,
+    ZZX_ICON_PIXEL_STREAM
+} from "project-editor/zzx/project-icons";
 
 export function getProjectIcon(
     filePath: string,
@@ -21,11 +25,15 @@ export function getProjectIcon(
         return IEXT_PROJECT_ICON(size);
     }
 
-    if (
-        projectType == ProjectType.LVGL ||
-        projectType == ProjectType.ZZX ||
-        projectType == ProjectType.ZZX_V3
-    ) {
+    if (projectType == ProjectType.ZZX) {
+        return ZZX_ICON_INTERFACE(size);
+    }
+
+    if (projectType == ProjectType.ZZX_V3) {
+        return ZZX_ICON_PIXEL_STREAM(size);
+    }
+
+    if (projectType == ProjectType.LVGL) {
         return hasFlowSupport
             ? LVGL_WITH_FLOW_PROJECT_ICON(size)
             : LVGL_PROJECT_ICON(size);

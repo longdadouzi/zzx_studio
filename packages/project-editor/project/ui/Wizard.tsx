@@ -43,6 +43,10 @@ import {
     LVGL_PROJECT_ICON,
     LVGL_WITH_FLOW_PROJECT_ICON
 } from "project-editor/ui-components/icons";
+import {
+    ZZX_ICON_INTERFACE,
+    ZZX_ICON_PIXEL_STREAM
+} from "project-editor/zzx/project-icons";
 import { examplesCatalog } from "project-editor/store/examples-catalog";
 import { ZZX_ICON_MODEL } from "project-editor/zzx/action-icons";
 import {
@@ -737,7 +741,7 @@ export class WizardModel {
             {
                 id: ProjectType.ZZX,
                 projectType: PROJECT_TYPE_NAMES[ProjectType.ZZX],
-                image: LVGL_PROJECT_ICON(128),
+                image: ZZX_ICON_INTERFACE(128),
                 projectName: "zZX-超值型",
                 description:
                     "Start your new zZX-超值型 project development here.",
@@ -749,7 +753,7 @@ export class WizardModel {
             {
                 id: ProjectType.ZZX_V3,
                 projectType: PROJECT_TYPE_NAMES[ProjectType.ZZX_V3],
-                image: LVGL_PROJECT_ICON(128),
+                image: ZZX_ICON_PIXEL_STREAM(128),
                 projectName: _("zzx.v3.projectName", "zZX V3"),
                 description: _(
                     "zzx.v3.description",
