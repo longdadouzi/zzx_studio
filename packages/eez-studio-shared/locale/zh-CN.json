@@ -160,6 +160,8 @@
     "about.sourceCode": "源代码",
     "about.sourceCodeForVersion": "本版本对应源码",
     "about.license": "许可协议",
+    "about.modifiedVersion": "本产品基于 EEZ Studio 修改开发，以 GPL-3.0 发布",
+    "about.modifiedDate": "修改日期",
     "tabs.openInNewWindow": "在新窗口中打开",
     "tabs.copyProjectPath": "复制项目路径",
     "tabs.closeTab": "关闭标签页",

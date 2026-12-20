@@ -156,6 +156,8 @@
     "about.sourceCode": "Source code",
     "about.sourceCodeForVersion": "Source code for this version",
     "about.license": "License",
+    "about.modifiedVersion": "This product is a modified version of EEZ Studio, released under GPL-3.0",
+    "about.modifiedDate": "Date of modification",
     "tabs.openInNewWindow": "Open in New Window",
     "tabs.copyProjectPath": "Copy Project Path",
     "tabs.closeTab": "Close tab",

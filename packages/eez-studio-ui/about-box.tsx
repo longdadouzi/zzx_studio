@@ -74,6 +74,14 @@ const AboutBox = observer(
                         <div className="EezStudio_License">
                             {_("about.license")}: GPL-3.0
                         </div>
+
+                        <div className="EezStudio_Modified">
+                            {_("about.modifiedVersion")}
+                        </div>
+
+                        <div className="EezStudio_ModifiedDate">
+                            {_("about.modifiedDate")} {formatDateTimeLong(mtime)}
+                        </div>
                     </div>
                 </Dialog>
             );
