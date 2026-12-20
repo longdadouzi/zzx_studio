@@ -833,6 +833,7 @@ export class ZzxWidget extends Widget {
                     }
                 ],
                 enumDisallowUndefined: false,
+                hideInPropertyGrid: true,
                 propertyGridGroup: flagsGroup
             },
             {
@@ -874,6 +875,7 @@ export class ZzxWidget extends Widget {
                     }
                 ],
                 enumDisallowUndefined: false,
+                hideInPropertyGrid: true,
                 propertyGridGroup: flagsGroup
             },
             {
@@ -899,6 +901,7 @@ export class ZzxWidget extends Widget {
                     }
                 ],
                 enumDisallowUndefined: false,
+                hideInPropertyGrid: true,
                 propertyGridGroup: flagsGroup
             },
             {
@@ -924,6 +927,7 @@ export class ZzxWidget extends Widget {
                     }
                 ],
                 enumDisallowUndefined: false,
+                hideInPropertyGrid: true,
                 propertyGridGroup: flagsGroup
             },
             ...makeLvglExpressionProperty("checkedState", "boolean", "assignable", ["literal"], {
