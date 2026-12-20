@@ -24,6 +24,9 @@ const AboutBox = observer(
             var stats = fs.statSync(process.execPath);
             var mtime = new Date(stats.mtime);
 
+            const sourceRepoUrl = "https://github.com/longdadouzi/zzx_studio";
+            const sourceTagUrl = `${sourceRepoUrl}/tree/v${this.packageJSON.version}`;
+
             return (
                 <Dialog cancelButtonText={_("dialog.close")}>
                     <div className="EezStudio_AboutBox">
@@ -44,6 +47,32 @@ const AboutBox = observer(
 
                         <div className="EezStudio_BuildDate">
                             {_("about.buildDate")} {formatDateTimeLong(mtime)}
+                        </div>
+
+                        <div className="EezStudio_SourceCode">
+                            {_("about.sourceCode")}:{" "}
+                            <a
+                                href={sourceRepoUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                {sourceRepoUrl}
+                            </a>
+                        </div>
+
+                        <div className="EezStudio_SourceCode">
+                            {_("about.sourceCodeForVersion")}{" "}
+                            <a
+                                href={sourceTagUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                v{this.packageJSON.version}
+                            </a>
+                        </div>
+
+                        <div className="EezStudio_License">
+                            {_("about.license")}: GPL-3.0
                         </div>
                     </div>
                 </Dialog>
