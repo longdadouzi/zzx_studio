@@ -37,6 +37,7 @@ export * from "./ScrollView";
 export * from "./Span";
 export * from "./Spinbox";
 export * from "./Screen";
+export * from "./Spectrum";
 export * from "./StatusBar";
 export * from "./Table";
 export * from "./Roller";

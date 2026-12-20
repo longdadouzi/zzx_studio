@@ -178,3 +178,16 @@ export const ZZX_ICON_METER = (
         <path d="M18 17h2" />
     </svg>
 );
+
+/** PID 控制器：调节旋钮加波形 */
+export const ZZX_ICON_PID = (
+    <svg {...base}>
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <circle cx="12" cy="12" r="7" />
+        <path d="M12 12l3.5-4" />
+        <path d="M12 5v2" />
+        <path d="M12 17v2" />
+        <path d="M5 12h2" />
+        <path d="M17 12h2" />
+    </svg>
+);

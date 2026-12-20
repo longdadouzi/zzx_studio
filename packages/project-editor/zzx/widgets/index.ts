@@ -40,6 +40,7 @@ import {
     ZzxScrollViewWidget,
     ZzxSliderWidget,
     ZzxSpanWidget,
+    ZzxSpectrumWidget,
     ZzxSpinboxWidget,
     ZzxSpinnerWidget,
     ZzxStatusBarWidget,
@@ -166,6 +167,7 @@ registerClass("ZzxScreenWidget", ZzxScreenWidget);
 registerClass("ZzxScrollViewWidget", ZzxScrollViewWidget);
 registerClass("ZzxSliderWidget", ZzxSliderWidget);
 registerClass("ZzxSpanWidget", ZzxSpanWidget);
+registerClass("ZzxSpectrumWidget", ZzxSpectrumWidget);
 registerClass("ZzxSpinboxWidget", ZzxSpinboxWidget);
 registerClass("ZzxSpinnerWidget", ZzxSpinnerWidget);
 registerClass("ZzxStatusBarWidget", ZzxStatusBarWidget);

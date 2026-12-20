@@ -59,6 +59,13 @@ export const STYLE_DEFAULTS: { [widgetType: string]: ZzxStyleDefaults } = {
         borderWidth: 1,
         textColor: "text"
     },
+    ZzxSpectrumWidget: {
+        bgColor: "card",
+        borderColor: "border",
+        borderWidth: 1,
+        radius: 4,
+        textColor: "text"
+    },
     ZzxStatusBarWidget: {
         bgColor: "bg",
         radius: 0

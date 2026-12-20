@@ -13,6 +13,8 @@ export interface ZzxTier {
     nameKey: string;
     /** i18n 键：类别说明 */
     descriptionKey: string;
+    /** 这一档支持的频谱样式；不填 = 只留经典款 */
+    spectrumVariants?: string[];
 }
 
 export interface ZzxModel {
@@ -34,6 +36,8 @@ export interface ZzxModel {
     flashBytes: number;
     /** RAM 预算（字节）：控件 + 动作的堆上限 */
     ramBytes: number;
+    /** 型号自己支持的频谱样式；不填 = 跟所属大档一样 */
+    spectrumVariants?: string[];
 }
 
 const MB = 1024 * 1024;
@@ -43,7 +47,8 @@ export const ZZX_TIERS: ZzxTier[] = [
     {
         id: "value",
         nameKey: "zzx.tier.value",
-        descriptionKey: "zzx.tier.value.description"
+        descriptionKey: "zzx.tier.value.description",
+        spectrumVariants: ["preset-classic"]
     },
     {
         id: "general",

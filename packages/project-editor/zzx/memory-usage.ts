@@ -85,7 +85,8 @@ const SUPPORTED_WIDGET_TYPES = new Set([
     "ZzxTextListWidget",
     "ZzxBoxWidget",
     "ZzxScrollViewWidget",
-    "ZzxWindowWidget"
+    "ZzxWindowWidget",
+    "ZzxSpectrumWidget"
 ]);
 
 /** 打包端认的动作组件类型；认不出的直接跳过 */
@@ -104,7 +105,8 @@ const SUPPORTED_ACTION_TYPES = new Set([
     "KeyListActionComponent",
     "SendDataActionComponent",
     "RecvDataActionComponent",
-    "MeterActionComponent"
+    "MeterActionComponent",
+    "PidActionComponent"
 ]);
 
 /** 事件源每页只留一个，多出来的打包端直接丢 */
@@ -113,7 +115,8 @@ const SINGLETON_ACTION_TYPES = new Set([
     "KeyListActionComponent",
     "SendDataActionComponent",
     "RecvDataActionComponent",
-    "MeterActionComponent"
+    "MeterActionComponent",
+    "PidActionComponent"
 ]);
 
 /** 控件事件输出名；认不出的不生成触发器 */

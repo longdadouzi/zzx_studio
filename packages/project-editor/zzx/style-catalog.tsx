@@ -197,7 +197,8 @@ const BG_COLOR_WIDGETS = [
     "ZzxTextListWidget",
     "ZzxBoxWidget",
     "ZzxScrollViewWidget",
-    "ZzxWindowWidget"
+    "ZzxWindowWidget",
+    "ZzxSpectrumWidget"
 ];
 
 // 背景透明度：Slider 没有单独的背景 alpha
@@ -239,7 +240,8 @@ const BORDER_COLOR_WIDGETS = [
     "ZzxTextListWidget",
     "ZzxBoxWidget",
     "ZzxScrollViewWidget",
-    "ZzxWindowWidget"
+    "ZzxWindowWidget",
+    "ZzxSpectrumWidget"
 ];
 
 // 边框透明度只有这四个控件有独立接口
@@ -652,7 +654,12 @@ const bg_img_src_property_info: ZzxPropertyInfo = {
     // 弧的部件背景可以用位图：MAIN = 轨道图，INDICATOR = 进度弧图。
     // 圆形的背景位图由 SGL 的圆形自己按需读着画。
     // 旋钮在底层是纯色块，没有位图通道，所以不开这个入口。
-    widgetTypes: ["ZzxArcWidget", "ZzxCircleWidget", "ZzxListWidget"],
+    widgetTypes: [
+        "ZzxArcWidget",
+        "ZzxCircleWidget",
+        "ZzxListWidget",
+        "ZzxSpectrumWidget"
+    ],
     partScopes: [{ part: "INDICATOR", widgetTypes: ["ZzxArcWidget"] }],
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_BG_IMG_SRC,

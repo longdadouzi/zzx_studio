@@ -23,7 +23,8 @@ export const SELF_DRAWN_WIDGET_TYPES = [
     "ZzxMessageBoxWidget",
     "ZzxSpinboxWidget",
     "ZzxColorwheelWidget",
-    "ZzxAnimationImageWidget"
+    "ZzxAnimationImageWidget",
+    "ZzxSpectrumWidget"
 ];
 
 export function isSelfDrawnWidgetType(type: string): boolean {
