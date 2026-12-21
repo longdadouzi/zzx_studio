@@ -35,6 +35,9 @@ type SpectrumState = {
 
 const spectrumState = new Map<string, SpectrumState>();
 
+/* 频谱内容不跟背景透明度绑定：背景透明时内容照样看得见 */
+const CONTENT_ALPHA = 255;
+
 type SpectrumParams = {
     variant: string;
     bands: number;
@@ -247,7 +250,7 @@ function drawBackground(
             rect,
             style.radius,
             style.borderColor,
-            style.bgOpa,
+            CONTENT_ALPHA,
             style.borderWidth
         );
     }
@@ -443,7 +446,7 @@ function paintBars(
     }
 
     // 负半轴单独一层透明度
-    const negAlpha = (style.bgOpa / 255) * (p.negativeOpa / 255);
+    const negAlpha = p.negativeOpa / 255;
 
     for (let i = 0; i < p.bands; i++) {
         const value = data[i] ?? 0;
@@ -452,7 +455,7 @@ function paintBars(
         const w = Math.max(1, layout.width);
 
         ctx.save();
-        ctx.globalAlpha = style.bgOpa / 255;
+        ctx.globalAlpha = CONTENT_ALPHA / 255;
         if (neon) {
             ctx.shadowBlur = 8;
             ctx.shadowColor = startColor;
@@ -497,7 +500,7 @@ function paintBars(
                 if (y < plot.y + dotR) {
                     break;
                 }
-                fillCircle(ctx, cx, y, dotR, dotColor, style.bgOpa);
+                fillCircle(ctx, cx, y, dotR, dotColor, CONTENT_ALPHA);
 
                 if (p.mirror) {
                     const my = baseline + h + dotR + 2 + k * spacing + jitter;
@@ -523,7 +526,7 @@ function paintBars(
                 x + w,
                 baseline - h,
                 peakColor,
-                style.bgOpa,
+                CONTENT_ALPHA,
                 2
             );
             if (p.mirror) {
@@ -534,7 +537,7 @@ function paintBars(
                     x + w,
                     baseline + h,
                     peakColor,
-                    style.bgOpa,
+                    CONTENT_ALPHA,
                     2
                 );
             }
@@ -545,7 +548,7 @@ function paintBars(
     if (p.topBar) {
         const y = plot.y + (p.topBarPosition / 100) * plot.h;
         ctx.save();
-        ctx.globalAlpha = style.bgOpa / 255;
+        ctx.globalAlpha = CONTENT_ALPHA / 255;
         ctx.strokeStyle = resolveColor(runtime, p.topBarColor);
         ctx.lineWidth = p.topBarWidth;
         if (neon) {
@@ -567,7 +570,7 @@ function paintBars(
         plot.x + plot.w,
         baseline,
         style.borderColor,
-        style.bgOpa,
+        CONTENT_ALPHA,
         1
     );
 
@@ -577,7 +580,7 @@ function paintBars(
         p,
         resolveFont(widget, theme),
         style.textColor,
-        style.bgOpa
+        CONTENT_ALPHA
     );
 }
 
@@ -618,7 +621,7 @@ function paintCurve(
                 plot.x + width,
                 gy,
                 style.borderColor,
-                style.bgOpa / 2,
+                CONTENT_ALPHA / 2,
                 1
             );
         }
@@ -658,7 +661,7 @@ function paintCurve(
     const shouldFill = p.curveFill || p.variant == "area";
     if (shouldFill) {
         ctx.save();
-        ctx.globalAlpha = style.bgOpa / 255;
+        ctx.globalAlpha = CONTENT_ALPHA / 255;
         const fillGrad = ctx.createLinearGradient(0, plot.y, 0, plot.y + plot.h);
         fillGrad.addColorStop(0, resolveColor(runtime, p.fillColorStart));
         fillGrad.addColorStop(1, resolveColor(runtime, p.fillColorEnd));
@@ -672,7 +675,7 @@ function paintCurve(
     }
 
     ctx.save();
-    ctx.globalAlpha = style.bgOpa / 255;
+    ctx.globalAlpha = CONTENT_ALPHA / 255;
     ctx.strokeStyle = resolveColor(runtime, p.curveColor);
     ctx.lineWidth = p.curveWidth;
     ctx.lineJoin = "round";
@@ -687,7 +690,7 @@ function paintCurve(
         p,
         resolveFont(widget, theme),
         style.textColor,
-        style.bgOpa
+        CONTENT_ALPHA
     );
 }
 
@@ -756,7 +759,7 @@ function paintRadial(
             a0,
             a1,
             grad ?? startColor,
-            style.bgOpa
+            CONTENT_ALPHA
         );
     }
 }
@@ -809,7 +812,7 @@ function paintNeedle(
     // 表盘底弧
     const arcColor = resolveColor(runtime, style.textColor);
     ctx.save();
-    ctx.globalAlpha = (style.bgOpa / 255) * 0.35;
+    ctx.globalAlpha = 0.35;
     ctx.strokeStyle = arcColor;
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -834,7 +837,7 @@ function paintNeedle(
                 cx + rOut * cos,
                 cy + rOut * sin,
                 tickColor,
-                style.bgOpa,
+                CONTENT_ALPHA,
                 i % 5 == 0 ? 2 : 1
             );
         }
@@ -873,10 +876,10 @@ function paintNeedle(
         cx + needleLen * cos,
         cy + needleLen * sin,
         needleColor,
-        style.bgOpa,
+        CONTENT_ALPHA,
         p.needleWidth
     );
-    fillCircle(ctx, cx, cy, Math.max(3, p.needleWidth * 1.5), needleColor, style.bgOpa);
+    fillCircle(ctx, cx, cy, Math.max(3, p.needleWidth * 1.5), needleColor, CONTENT_ALPHA);
 
     if (p.showPeakLabel) {
         const font = resolveFont(widget, theme);
@@ -888,7 +891,7 @@ function paintNeedle(
             cx - tw / 2,
             cy + r * 0.45,
             style.textColor,
-            style.bgOpa,
+            CONTENT_ALPHA,
             font
         );
     }
@@ -941,7 +944,7 @@ function paintWaterfall(
             if (v <= 0) {
                 continue;
             }
-            ctx.globalAlpha = (style.bgOpa / 255) * v * (0.3 + 0.7 * age);
+            ctx.globalAlpha = v * (0.3 + 0.7 * age);
             ctx.fillStyle = highColor;
             ctx.fillRect(
                 rect.x + i * colWidth,

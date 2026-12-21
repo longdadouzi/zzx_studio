@@ -58,6 +58,14 @@ export const WIDGET_STYLE_DEFAULTS: {
         radius: 6,
         text_color: { dark: "#FAFAFA", light: "#212121" },
         title_color: "#2196F3"
+    },
+    ZzxSpectrumWidget: {
+        bg_color: "#FFFFFF",
+        bg_opa: 0,
+        border_color: { dark: "#2F3237", light: "#E0E0E0" },
+        border_width: 0,
+        radius: 0,
+        text_color: { dark: "#FAFAFA", light: "#212121" }
     }
 };
 
