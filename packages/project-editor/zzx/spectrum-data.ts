@@ -1,5 +1,6 @@
 import { _ } from "eez-studio-shared/i18n";
 
+import { ProjectType } from "project-editor/core/object";
 import { zzxModelById, zzxTierById } from "project-editor/zzx/model-catalog";
 import type { ProjectStore } from "project-editor/store";
 
@@ -48,24 +49,29 @@ export function isFixedSpectrumVariant(variant: string) {
     return variant == "preset-classic" || variant == "preset-neon";
 }
 
-/* 频谱样式的全局默认：跟设备端 zzb_features.h 的默认一致（只留经典款） */
-export const ZZX_SPECTRUM_DEFAULT_VARIANTS = ["preset-classic"];
+/* 频谱样式的全局默认：全部样式都支持（瀑布图只有 V3 后端给） */
+export const ZZX_SPECTRUM_ALL_VARIANTS = SPECTRUM_VARIANTS.map(v => v.id);
 
 /* 某个型号支持哪些频谱样式：型号自己写的优先，否则看它所属的大档 */
 export function zzxSpectrumVariantsForModel(modelId?: string): string[] {
     const model = modelId ? zzxModelById(modelId) : undefined;
-    if (!model) return ZZX_SPECTRUM_DEFAULT_VARIANTS;
+    if (!model) return ZZX_SPECTRUM_ALL_VARIANTS;
     if (model.spectrumVariants) return model.spectrumVariants;
     const tier = zzxTierById(model.tier);
-    return tier?.spectrumVariants ?? ZZX_SPECTRUM_DEFAULT_VARIANTS;
+    return tier?.spectrumVariants ?? ZZX_SPECTRUM_ALL_VARIANTS;
 }
 
-/* 当前工程（按型号）支持的频谱样式 */
+/* 当前工程支持的频谱样式：按型号，再按后端（瀑布图只有 V3 有） */
 export function zzxSpectrumVariantsOfProject(
     projectStore?: ProjectStore
 ): string[] {
     const modelId = projectStore?.project?.settings?.general?.zzxModel;
-    return zzxSpectrumVariantsForModel(modelId);
+    const projectType = projectStore?.project?.settings?.general?.projectType;
+    const variants = zzxSpectrumVariantsForModel(modelId);
+    if (projectType === ProjectType.ZZX_V3) {
+        return variants;
+    }
+    return variants.filter(v => v != "waterfall");
 }
 
 /* 柱形类样式 */

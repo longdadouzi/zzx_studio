@@ -32,6 +32,7 @@ import {
     ZzxV3ScreenWidget,
     ZzxV3SliderWidget,
     ZzxV3SpanWidget,
+    ZzxV3SpectrumWidget,
     ZzxV3SpinboxWidget,
     ZzxV3SpinnerWidget,
     ZzxV3SwitchWidget,
@@ -156,6 +157,7 @@ registerClass("ZzxV3RollerWidget", ZzxV3RollerWidget);
 registerClass("ZzxV3ScaleWidget", ZzxV3ScaleWidget);
 registerClass("ZzxV3ScreenWidget", ZzxV3ScreenWidget);
 registerClass("ZzxV3SpanWidget", ZzxV3SpanWidget);
+registerClass("ZzxV3SpectrumWidget", ZzxV3SpectrumWidget);
 registerClass("ZzxV3SpinboxWidget", ZzxV3SpinboxWidget);
 registerClass("ZzxV3SliderWidget", ZzxV3SliderWidget);
 registerClass("ZzxV3SpinnerWidget", ZzxV3SpinnerWidget);

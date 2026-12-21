@@ -27,6 +27,7 @@ export * from "./Panel";
 export * from "./QRCode";
 export * from "./Scale";
 export * from "./Span";
+export * from "./Spectrum";
 export * from "./Spinbox";
 export * from "./Screen";
 export * from "./Table";
