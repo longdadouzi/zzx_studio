@@ -189,5 +189,10 @@ export function getStylePropDefaultValue(
         return defaultValue == "1" || defaultValue == "true";
     }
 
+    if (propertyInfo.type == PropertyType.ObjectReference) {
+        // 位图这类资源属性先留空，等用户在下拉里选
+        return "";
+    }
+
     return undefined;
 }

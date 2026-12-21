@@ -317,7 +317,7 @@ export class ZzxStylesDefinition extends EezObject {
                                     value
                                 );
 
-                                if (!bitmap) {
+                                if (!bitmap && value) {
                                     const valueObject = EezValueObject.create(
                                         this,
                                         propertyInfo,
@@ -750,13 +750,15 @@ export class ZzxStylesDefinition extends EezObject {
                             propertyInfo.referencedObjectCollectionPath ==
                                 "bitmaps"
                         ) {
-                            build.line(
-                                `lv_obj_set_style_${build.getStylePropName(
-                                    propertyInfo.name
-                                )}(obj, ${build.getImageAccessor(
-                                    value
-                                )}, ${selectorCode});`
-                            );
+                            if (value) {
+                                build.line(
+                                    `lv_obj_set_style_${build.getStylePropName(
+                                        propertyInfo.name
+                                    )}(obj, ${build.getImageAccessor(
+                                        value
+                                    )}, ${selectorCode});`
+                                );
+                            }
                         } else if (propertyInfo.type == PropertyType.String) {
                             if (value) {
                                 // For anim property
@@ -898,11 +900,13 @@ export class ZzxStylesDefinition extends EezObject {
                     propertyInfo.type == PropertyType.ObjectReference &&
                     propertyInfo.referencedObjectCollectionPath == "bitmaps"
                 ) {
-                    build.line(
-                        `lv_style_set_${build.getStylePropName(
-                            propertyInfo.name
-                        )}(style, ${build.getImageAccessor(value)});`
-                    );
+                    if (value) {
+                        build.line(
+                            `lv_style_set_${build.getStylePropName(
+                                propertyInfo.name
+                            )}(style, ${build.getImageAccessor(value)});`
+                        );
+                    }
                 } else if (propertyInfo.type == PropertyType.String) {
                     if (value) {
                         // For anim property
