@@ -65,7 +65,11 @@ import {
     getName
 } from "project-editor/build/helper";
 import { SimulatorLVGLCode } from "project-editor/zzx/to-lvgl-code";
-import { renderZzxCanvas } from "project-editor/zzx/sgl-render";
+import {
+    cacheLvglFrame,
+    renderZzxCanvas,
+    restoreLvglFrame
+} from "project-editor/zzx/sgl-render";
 import { ColorFormat } from "project-editor/features/style/color-format";
 import { isZzxWidget, getZzxWidgetClasses } from "project-editor/zzx/zzx-family";
 
@@ -922,6 +926,7 @@ export class ZzxPageEditorRuntime extends ZzxPageRuntime {
                 this.displayWidth,
                 this.displayHeight
             );
+            cacheLvglFrame(this, imgData);
             this.ctxPage = this.page;
         } else {
             if (this.wasError) {
@@ -937,6 +942,7 @@ export class ZzxPageEditorRuntime extends ZzxPageRuntime {
     /** 画布自绘：图形引擎没有的控件按 SGL 的语义补画上去 */
     renderCanvasOverlay() {
         try {
+            restoreLvglFrame(this.ctx, this);
             renderZzxCanvas(this.ctx, this.page, this);
         } catch (e) {
             console.error(e);
@@ -1070,6 +1076,7 @@ export class ZzxNonActivePageViewerRuntime extends ZzxPageRuntime {
                 this.displayWidth,
                 this.displayHeight
             );
+            cacheLvglFrame(this, imgData);
         }
 
         this.renderCanvasOverlay();
@@ -1080,6 +1087,7 @@ export class ZzxNonActivePageViewerRuntime extends ZzxPageRuntime {
     /** 画布自绘：图形引擎没有的控件按 SGL 的语义补画上去 */
     renderCanvasOverlay() {
         try {
+            restoreLvglFrame(this.ctx, this);
             renderZzxCanvas(this.ctx, this.page, this);
         } catch (e) {
             console.error(e);
