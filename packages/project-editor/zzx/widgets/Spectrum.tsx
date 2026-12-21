@@ -11,6 +11,7 @@ import { zzxSpectrumVariantsOfProject } from "project-editor/zzx/spectrum-data";
 import {
     spectrumCheck,
     spectrumDefaultValue,
+    spectrumFillColorDefaults,
     spectrumProperties,
     SpectrumIcon
 } from "project-editor/zzx/spectrum-props";
@@ -103,7 +104,11 @@ export class ZzxSpectrumWidget extends ZzxWidget {
                 "CLICKABLE|CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE"
         },
 
-        check: spectrumCheck
+        check: spectrumCheck,
+
+        beforeLoadHook: (object: ZzxSpectrumWidget, jsObject: any) => {
+            spectrumFillColorDefaults(jsObject);
+        }
     });
 
     override makeEditable() {

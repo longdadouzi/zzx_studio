@@ -495,6 +495,36 @@ export const spectrumProperties: PropertyInfo[] = [
     }
 ];
 
+/** 老工程里的频谱控件没有这几个颜色属性：加载时补上，面板上不再空着 */
+export function spectrumFillColorDefaults(jsObject: any) {
+    if (!jsObject) {
+        return;
+    }
+    if (jsObject.classicColorStart == undefined) {
+        jsObject.classicColorStart = "#00C000";
+    }
+    if (jsObject.classicColorEnd == undefined) {
+        jsObject.classicColorEnd = "#E04000";
+    }
+    if (jsObject.neonColorStart == undefined) {
+        jsObject.neonColorStart = "#FF00E5";
+    }
+    if (jsObject.neonColorEnd == undefined) {
+        jsObject.neonColorEnd = "#00FFF0";
+    }
+    /* 雨点色没设过时跟柱子顶端同色 */
+    if (jsObject.rainDotColor == undefined) {
+        const variant = jsObject.variant ?? "bars";
+        if (variant == "preset-classic") {
+            jsObject.rainDotColor = jsObject.classicColorEnd;
+        } else if (variant == "preset-neon") {
+            jsObject.rainDotColor = jsObject.neonColorEnd;
+        } else {
+            jsObject.rainDotColor = jsObject.barColorEnd ?? "#FF3D71";
+        }
+    }
+}
+
 export const spectrumDefaultValue = {
 
     left: 0,
