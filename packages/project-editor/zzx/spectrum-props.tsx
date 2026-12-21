@@ -104,8 +104,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "fps",
         displayName: _("zzx.spectrum.fps", "Frames per second"),
         type: PropertyType.Number,
-        propertyGridGroup: specificGroup,
-        hideInPropertyGrid: hideWhenFixed
+        propertyGridGroup: specificGroup
     },
 
     // 柱形

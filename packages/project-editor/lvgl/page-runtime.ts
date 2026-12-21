@@ -70,6 +70,10 @@ import {
 } from "project-editor/build/helper";
 import { SimulatorLVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { ColorFormat } from "project-editor/features/style/color-format";
+import {
+    cacheLvglFrame,
+    renderZzxV3SpectrumOverlay
+} from "project-editor/zzx-v3/spectrum-overlay";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -921,12 +925,15 @@ export class LVGLPageEditorRuntime extends LVGLPageRuntime {
                 this.displayWidth,
                 this.displayHeight
             );
+            cacheLvglFrame(this, imgData);
             this.ctxPage = this.page;
         } else {
             if (this.wasError) {
                 this.ctx.clearRect(0, 0, this.displayWidth, this.displayHeight);
             }
         }
+
+        renderZzxV3SpectrumOverlay(this.ctx, this.page, this);
 
         this.requestAnimationFrameId = window.requestAnimationFrame(this.tick);
     };
@@ -1058,7 +1065,10 @@ export class LVGLNonActivePageViewerRuntime extends LVGLPageRuntime {
                 this.displayWidth,
                 this.displayHeight
             );
+            cacheLvglFrame(this, imgData);
         }
+
+        renderZzxV3SpectrumOverlay(this.ctx, this.page, this);
 
         this.requestAnimationFrameId = window.requestAnimationFrame(this.tick);
     };

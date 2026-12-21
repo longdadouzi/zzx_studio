@@ -1,16 +1,18 @@
 import { lvglPropertiesMap } from "project-editor/zzx/style-catalog";
 import { getWidgetStyleDefault } from "project-editor/zzx/widget-style-defaults";
-import type { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
-import type { ZzxWidget } from "project-editor/zzx/widgets";
+import { zzxRenderTypeName } from "project-editor/zzx/zzx-family";
 import { STYLE_DEFAULTS, ZzxStyleDefaults } from "./theme";
 import { ZzxStyle, ZzxTheme } from "./types";
 
 ////////////////////////////////////////////////////////////////////////////////
 // 样式解析：用户在 Style 面板设的值优先，没设的走 SGL 主题默认值
+//
+// V1 的 ZzxWidget 和 V3 的 ZzxV3Widget 都能进这里，
+// 控件名先归一成 Zzx* 再查默认表
 ////////////////////////////////////////////////////////////////////////////////
 
 /** 设计期就带上的状态（已勾选 / 禁用 / states 里勾的）；画布按它们套状态样式 */
-function activeStateNames(widget: ZzxWidget): string[] {
+function activeStateNames(widget: any): string[] {
     let all: any;
     try {
         all = (widget as any).allStates;
@@ -30,7 +32,7 @@ function stateKeyMatches(key: string, active: string[]): boolean {
     return key.split("|").every(state => active.indexOf(state) != -1);
 }
 
-export function readLocalStyle(widget: ZzxWidget, name: string, part: string = "MAIN"): any {
+export function readLocalStyle(widget: any, name: string, part: string = "MAIN"): any {
     const propertyInfo = lvglPropertiesMap.get(name);
     if (!propertyInfo) {
         return undefined;
@@ -70,7 +72,7 @@ export function readLocalStyle(widget: ZzxWidget, name: string, part: string = "
 }
 
 /** 颜色值 → CSS 颜色；主题色和字面色都走这一条 */
-export function resolveColor(runtime: ZzxPageRuntime, value: string): string {
+export function resolveColor(runtime: any, value: string): string {
     const { colorNum } = runtime.parseColor(value);
     const r = (colorNum >> 16) & 0xff;
     const g = (colorNum >> 8) & 0xff;
@@ -98,9 +100,9 @@ function themeColor(theme: ZzxTheme, key: string): string {
 }
 
 function pickColor(
-    runtime: ZzxPageRuntime,
+    runtime: any,
     theme: ZzxTheme,
-    widget: ZzxWidget,
+    widget: any,
     defaults: ZzxStyleDefaults,
     localKey: string,
     defaultKey: "bgColor" | "borderColor" | "textColor"
@@ -123,7 +125,7 @@ function pickColor(
 }
 
 function pickNumber(
-    widget: ZzxWidget,
+    widget: any,
     localKey: string,
     themeDefault: number | undefined,
     dark: boolean
@@ -140,11 +142,11 @@ function pickNumber(
 }
 
 export function resolveStyle(
-    widget: ZzxWidget,
-    runtime: ZzxPageRuntime,
+    widget: any,
+    runtime: any,
     theme: ZzxTheme
 ): ZzxStyle {
-    const defaults = STYLE_DEFAULTS[widget.type] || {};
+    const defaults = STYLE_DEFAULTS[zzxRenderTypeName(widget.type)] || {};
 
     const bgOpa = Math.max(
         0,
@@ -197,7 +199,7 @@ export function resolveStyle(
     };
 }
 /** 控件用的字体：用户在 Style 面板设的优先，否则用运行时默认的 consolas14 */
-export function resolveFont(widget: ZzxWidget, theme: ZzxTheme): string {
+export function resolveFont(widget: any, theme: ZzxTheme): string {
     const local = readLocalStyle(widget, "text_font");
     if (typeof local == "string" && local.length > 0) {
         const sizeMatch = local.match(/(\d+)\s*$/);
@@ -212,7 +214,7 @@ export function resolveFont(widget: ZzxWidget, theme: ZzxTheme): string {
 
 
 /** 消息框标题的字体：样式「文本」组里没设就跟正文用同一套 */
-export function resolveTitleFont(widget: ZzxWidget, theme: ZzxTheme): string {
+export function resolveTitleFont(widget: any, theme: ZzxTheme): string {
     const local = readLocalStyle(widget, "title_font");
     if (typeof local == "string" && local.length > 0) {
         const sizeMatch = local.match(/(\d+)\s*$/);

@@ -1,6 +1,3 @@
-import type { ZzxWidget } from "project-editor/zzx/widgets";
-import type { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
-
 ////////////////////////////////////////////////////////////////////////////////
 // 画布自绘渲染的类型定义（参照 SGL 的绘制语义）
 ////////////////////////////////////////////////////////////////////////////////
@@ -42,12 +39,12 @@ export interface ZzxTheme {
     font: string;
 }
 
-/** 控件的绘制函数 */
+/** 控件的绘制函数：V1 的 ZzxWidget 和 V3 的 ZzxV3Widget 都往这里塞 */
 export type ZzxPainter = (
     ctx: CanvasRenderingContext2D,
-    widget: ZzxWidget,
+    widget: any,
     rect: ZzxRect,
     style: ZzxStyle,
     theme: ZzxTheme,
-    runtime: ZzxPageRuntime
+    runtime: any
 ) => void;
