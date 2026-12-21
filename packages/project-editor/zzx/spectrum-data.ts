@@ -84,6 +84,11 @@ export function isBarSpectrumVariant(variant: string) {
     );
 }
 
+/* 只柱形和固定款：radial 也用柱子，但负半轴/雨点/横条/峰值这几项它不画 */
+export function isBarOnlySpectrumVariant(variant: string) {
+    return variant == "bars" || isFixedSpectrumVariant(variant);
+}
+
 /* 曲线类样式 */
 export function isCurveSpectrumVariant(variant: string) {
     return variant == "line" || variant == "area";

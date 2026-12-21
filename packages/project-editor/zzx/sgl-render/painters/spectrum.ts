@@ -240,18 +240,35 @@ function drawBackground(
     rect: ZzxRect,
     style: any,
     widget: any,
-    runtime: any
+    runtime: any,
+    p: SpectrumParams
 ) {
-    // 背景图走样式面板的「背景图」：铺满控件区，跟 SGL 的其它控件一致
+    // 背景色铺满控件区
     fillRect(ctx, rect, style.radius, style.bgColor, style.bgOpa);
 
+    // 背景图走样式面板的「背景图」：铺满控件区；径向样式只画中心圆
     const image = bgImageElement(widget, runtime);
     if (image) {
         ctx.save();
         // 图片的不透明度跟背景色不透明度是两回事，V1 没有独立的图片不透明度
         ctx.globalAlpha = 1;
-        clipRoundRect(ctx, rect, style.radius);
-        ctx.drawImage(image, rect.x, rect.y, rect.w, rect.h);
+
+        if (p.variant == "radial") {
+            const cx = rect.x + rect.w / 2;
+            const cy = rect.y + rect.h / 2;
+            const half = Math.min(rect.w, rect.h) / 2;
+            const rIn = (p.radialInner / 100) * half;
+            if (rIn > 0) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, rIn, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.drawImage(image, cx - rIn, cy - rIn, rIn * 2, rIn * 2);
+            }
+        } else {
+            clipRoundRect(ctx, rect, style.radius);
+            ctx.drawImage(image, rect.x, rect.y, rect.w, rect.h);
+        }
+
         ctx.restore();
     }
 
@@ -1000,7 +1017,7 @@ export const paintSpectrum: ZzxPainter = (
     const p = readParams(w);
     const { data, index } = currentFrame(p);
 
-    drawBackground(ctx, rect, style, w, runtime);
+    drawBackground(ctx, rect, style, w, runtime, p);
 
     if (data.length == 0) {
         return;

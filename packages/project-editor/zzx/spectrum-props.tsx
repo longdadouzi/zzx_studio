@@ -13,6 +13,7 @@ import { _ } from "eez-studio-shared/i18n";
 
 import {
     hasFreqAxisSpectrumVariant,
+    isBarOnlySpectrumVariant,
     isBarSpectrumVariant,
     isCurveSpectrumVariant,
     isDialSpectrumVariant,
@@ -186,7 +187,7 @@ export const spectrumProperties: PropertyInfo[] = [
         type: PropertyType.Boolean,
         propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
-            hideWhenFixed(w) || !isBarSpectrumVariant(w.variant)
+            hideWhenFixed(w) || !isBarOnlySpectrumVariant(w.variant)
     },
     {
         name: "negativeOpa",
@@ -195,7 +196,7 @@ export const spectrumProperties: PropertyInfo[] = [
         propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) ||
-            !isBarSpectrumVariant(w.variant) ||
+            !isBarOnlySpectrumVariant(w.variant) ||
             !w.mirror
     },
     {
@@ -204,7 +205,7 @@ export const spectrumProperties: PropertyInfo[] = [
         type: PropertyType.Number,
         propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
-            !isBarSpectrumVariant(w.variant)
+            !isBarOnlySpectrumVariant(w.variant)
     },
     {
         name: "rainDotColor",
@@ -212,7 +213,7 @@ export const spectrumProperties: PropertyInfo[] = [
         type: PropertyType.ThemedColor,
         propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
-            !isBarSpectrumVariant(w.variant) || !w.rainDots
+            !isBarOnlySpectrumVariant(w.variant) || !w.rainDots
     },
     {
         name: "topBar",
@@ -220,7 +221,7 @@ export const spectrumProperties: PropertyInfo[] = [
         type: PropertyType.Boolean,
         propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
-            !isBarSpectrumVariant(w.variant)
+            !isBarOnlySpectrumVariant(w.variant)
     },
     {
         name: "topBarPosition",
@@ -228,7 +229,7 @@ export const spectrumProperties: PropertyInfo[] = [
         type: PropertyType.Number,
         propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
-            !isBarSpectrumVariant(w.variant) || !w.topBar
+            !isBarOnlySpectrumVariant(w.variant) || !w.topBar
     },
     {
         name: "topBarWidth",
@@ -236,7 +237,7 @@ export const spectrumProperties: PropertyInfo[] = [
         type: PropertyType.Number,
         propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
-            !isBarSpectrumVariant(w.variant) || !w.topBar
+            !isBarOnlySpectrumVariant(w.variant) || !w.topBar
     },
     {
         name: "topBarColor",
@@ -244,7 +245,7 @@ export const spectrumProperties: PropertyInfo[] = [
         type: PropertyType.ThemedColor,
         propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
-            !isBarSpectrumVariant(w.variant) || !w.topBar
+            !isBarOnlySpectrumVariant(w.variant) || !w.topBar
     },
     {
         name: "showPeak",
@@ -252,7 +253,7 @@ export const spectrumProperties: PropertyInfo[] = [
         type: PropertyType.Boolean,
         propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
-            hideWhenFixed(w) || !isBarSpectrumVariant(w.variant)
+            hideWhenFixed(w) || !isBarOnlySpectrumVariant(w.variant)
     },
     {
         name: "peakFallSpeed",
@@ -261,7 +262,7 @@ export const spectrumProperties: PropertyInfo[] = [
         propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) ||
-            !isBarSpectrumVariant(w.variant) ||
+            !isBarOnlySpectrumVariant(w.variant) ||
             !w.showPeak
     },
     {
@@ -271,7 +272,7 @@ export const spectrumProperties: PropertyInfo[] = [
         propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) ||
-            !isBarSpectrumVariant(w.variant) ||
+            !isBarOnlySpectrumVariant(w.variant) ||
             !w.showPeak
     },
 
