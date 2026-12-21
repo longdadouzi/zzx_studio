@@ -17,7 +17,8 @@ import {
     resampleSpectrum,
     SPECTRUM_MIN_BAR_HEIGHT,
     spectrumBandFrequency,
-    spectrumFrequencyLabel
+    spectrumFrequencyLabel,
+    spectrumHueMidColor
 } from "project-editor/zzx/spectrum-data";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -49,9 +50,14 @@ type SpectrumParams = {
     gradient: boolean;
     barColorStart: string;
     barColorEnd: string;
+    classicColorStart: string;
+    classicColorEnd: string;
+    neonColorStart: string;
+    neonColorEnd: string;
     mirror: boolean;
     negativeOpa: number;
     rainDots: number;
+    rainDotColor: string;
     topBar: boolean;
     topBarPosition: number;
     topBarWidth: number;
@@ -97,8 +103,22 @@ function num(value: any, fallback: number) {
 }
 
 function readParams(widget: any): SpectrumParams {
+    const variant = widget.variant ?? "bars";
+    const classicColorStart = widget.classicColorStart ?? "#00C000";
+    const classicColorEnd = widget.classicColorEnd ?? "#E04000";
+    const neonColorStart = widget.neonColorStart ?? "#FF00E5";
+    const neonColorEnd = widget.neonColorEnd ?? "#00FFF0";
+
+    // 雨点色没单独设过时跟柱子顶端同色，跟老工程一致
+    let barEnd = widget.barColorEnd ?? "#FF3D71";
+    if (variant == "preset-classic") {
+        barEnd = classicColorEnd;
+    } else if (variant == "preset-neon") {
+        barEnd = neonColorEnd;
+    }
+
     const p: SpectrumParams = {
-        variant: widget.variant ?? "bars",
+        variant,
         bands: Math.max(1, Math.round(num(widget.bands, 32))),
         demoData: widget.demoData ?? "music",
         fps: Math.max(1, Math.min(60, num(widget.fps, 30))),
@@ -111,9 +131,14 @@ function readParams(widget: any): SpectrumParams {
         gradient: widget.gradient !== false,
         barColorStart: widget.barColorStart ?? "#00E5FF",
         barColorEnd: widget.barColorEnd ?? "#FF3D71",
+        classicColorStart,
+        classicColorEnd,
+        neonColorStart,
+        neonColorEnd,
         mirror: widget.mirror === true,
         negativeOpa: Math.max(0, Math.min(255, num(widget.negativeOpa, 255))),
         rainDots: Math.max(0, Math.min(16, Math.round(num(widget.rainDots, 0)))),
+        rainDotColor: widget.rainDotColor ?? barEnd,
         topBar: widget.topBar === true,
         topBarPosition: Math.max(
             0,
@@ -394,8 +419,24 @@ function paintBars(
     const available = p.mirror ? plot.h / 2 : plot.h;
 
     const layout = barLayout(plot, p.bands, p.barGap);
-    const startColor = resolveColor(runtime, p.barColorStart);
-    const endColor = resolveColor(runtime, p.barColorEnd);
+
+    // 经典预设：三段渐变
+    const classic = p.variant == "preset-classic";
+    // 霓虹预设：发光
+    const neon = p.variant == "preset-neon";
+
+    const startColor = resolveColor(
+        runtime,
+        classic
+            ? p.classicColorStart
+            : neon
+              ? p.neonColorStart
+              : p.barColorStart
+    );
+    const endColor = resolveColor(
+        runtime,
+        classic ? p.classicColorEnd : neon ? p.neonColorEnd : p.barColorEnd
+    );
 
     const grad = p.gradient
         ? makeVerticalGradient(
@@ -407,18 +448,21 @@ function paintBars(
           )
         : startColor;
 
-    // 经典预设：绿黄红三段
-    const classic = p.variant == "preset-classic";
     let classicGrad: CanvasGradient | undefined;
     if (classic) {
+        // 中间色取两端色相的中点
+        const mid = spectrumHueMidColor(
+            runtime.parseColor(p.classicColorStart).colorNum,
+            runtime.parseColor(p.classicColorEnd).colorNum
+        );
         classicGrad = ctx.createLinearGradient(0, baseline, 0, baseline - available);
-        classicGrad.addColorStop(0, "#00C000");
-        classicGrad.addColorStop(0.6, "#E8E800");
-        classicGrad.addColorStop(1, "#E04000");
+        classicGrad.addColorStop(0, startColor);
+        classicGrad.addColorStop(
+            0.6,
+            `rgb(${(mid >> 16) & 0xff},${(mid >> 8) & 0xff},${mid & 0xff})`
+        );
+        classicGrad.addColorStop(1, endColor);
     }
-
-    // 霓虹预设：发光
-    const neon = p.variant == "preset-neon";
 
     // 峰值保持：按数据帧推进，画布重绘不影响
     let peaks: number[] | undefined;
@@ -476,7 +520,7 @@ function paintBars(
     if (p.rainDots > 0) {
         const dotR = Math.max(1, Math.min(layout.width / 2, 2.5));
         const spacing = dotR * 2.8;
-        const dotColor = resolveColor(runtime, p.barColorEnd);
+        const dotColor = resolveColor(runtime, p.rainDotColor);
 
         for (let i = 0; i < p.bands; i++) {
             const value = data[i] ?? 0;
@@ -804,16 +848,18 @@ function paintNeedle(
     const aStart = angleRad(p.startAngle);
     const aEnd = angleRad(p.startAngle + sweep);
 
-    // 表盘底弧
-    const arcColor = resolveColor(runtime, style.textColor);
-    ctx.save();
-    ctx.globalAlpha = 0.35;
-    ctx.strokeStyle = arcColor;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r - 2, aStart, aEnd);
-    ctx.stroke();
-    ctx.restore();
+    // 表盘底弧：刻度数为 0 时不画，只留指针
+    if (p.tickCount > 0) {
+        const arcColor = resolveColor(runtime, style.textColor);
+        ctx.save();
+        ctx.globalAlpha = 0.35;
+        ctx.strokeStyle = arcColor;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r - 2, aStart, aEnd);
+        ctx.stroke();
+        ctx.restore();
+    }
 
     // 刻度
     if (p.tickCount > 0) {

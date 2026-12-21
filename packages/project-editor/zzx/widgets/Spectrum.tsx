@@ -34,9 +34,14 @@ export class ZzxSpectrumWidget extends ZzxWidget {
     gradient: boolean;
     barColorStart: string;
     barColorEnd: string;
+    classicColorStart: string;
+    classicColorEnd: string;
+    neonColorStart: string;
+    neonColorEnd: string;
     mirror: boolean;
     negativeOpa: number;
     rainDots: number;
+    rainDotColor: string;
     topBar: boolean;
     topBarPosition: number;
     topBarWidth: number;
@@ -114,9 +119,14 @@ export class ZzxSpectrumWidget extends ZzxWidget {
             gradient: observable,
             barColorStart: observable,
             barColorEnd: observable,
+            classicColorStart: observable,
+            classicColorEnd: observable,
+            neonColorStart: observable,
+            neonColorEnd: observable,
             mirror: observable,
             negativeOpa: observable,
             rainDots: observable,
+            rainDotColor: observable,
             topBar: observable,
             topBarPosition: observable,
             topBarWidth: observable,

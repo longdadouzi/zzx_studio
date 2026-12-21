@@ -153,6 +153,34 @@ export const spectrumProperties: PropertyInfo[] = [
             !w.gradient
     },
     {
+        name: "classicColorStart",
+        displayName: _("zzx.spectrum.classicColorStart", "Classic bar color (bottom)"),
+        type: PropertyType.ThemedColor,
+        propertyGridGroup: specificGroup,
+        hideInPropertyGrid: (w: any) => w.variant != "preset-classic"
+    },
+    {
+        name: "classicColorEnd",
+        displayName: _("zzx.spectrum.classicColorEnd", "Classic bar color (top)"),
+        type: PropertyType.ThemedColor,
+        propertyGridGroup: specificGroup,
+        hideInPropertyGrid: (w: any) => w.variant != "preset-classic"
+    },
+    {
+        name: "neonColorStart",
+        displayName: _("zzx.spectrum.neonColorStart", "Neon bar color (bottom)"),
+        type: PropertyType.ThemedColor,
+        propertyGridGroup: specificGroup,
+        hideInPropertyGrid: (w: any) => w.variant != "preset-neon"
+    },
+    {
+        name: "neonColorEnd",
+        displayName: _("zzx.spectrum.neonColorEnd", "Neon bar color (top)"),
+        type: PropertyType.ThemedColor,
+        propertyGridGroup: specificGroup,
+        hideInPropertyGrid: (w: any) => w.variant != "preset-neon"
+    },
+    {
         name: "mirror",
         displayName: _("zzx.spectrum.mirror", "Show negative half"),
         type: PropertyType.Boolean,
@@ -177,6 +205,14 @@ export const spectrumProperties: PropertyInfo[] = [
         propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             !isBarSpectrumVariant(w.variant)
+    },
+    {
+        name: "rainDotColor",
+        displayName: _("zzx.spectrum.rainDotColor", "Rain drop color"),
+        type: PropertyType.ThemedColor,
+        propertyGridGroup: specificGroup,
+        hideInPropertyGrid: (w: any) =>
+            !isBarSpectrumVariant(w.variant) || !w.rainDots
     },
     {
         name: "topBar",
@@ -475,9 +511,14 @@ export const spectrumDefaultValue = {
     gradient: true,
     barColorStart: "#00E5FF",
     barColorEnd: "#FF3D71",
+    classicColorStart: "#00C000",
+    classicColorEnd: "#E04000",
+    neonColorStart: "#FF00E5",
+    neonColorEnd: "#00FFF0",
     mirror: false,
     negativeOpa: 255,
     rainDots: 0,
+    rainDotColor: "#FF3D71",
     topBar: false,
     topBarPosition: 0,
     topBarWidth: 2,

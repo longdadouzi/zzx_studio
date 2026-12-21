@@ -155,6 +155,81 @@ export function spectrumBandFrequency(
     return min * Math.pow(max / min, t);
 }
 
+/* 颜色 → HSV：h 是 0..360 的度，s / v 是 0..1 */
+function rgbToHsv(color: number): [number, number, number] {
+    const r = ((color >> 16) & 0xff) / 255;
+    const g = ((color >> 8) & 0xff) / 255;
+    const b = (color & 0xff) / 255;
+    const mx = Math.max(r, g, b);
+    const mn = Math.min(r, g, b);
+    const d = mx - mn;
+
+    const v = mx;
+    const s = mx > 0 ? d / mx : 0;
+    let h = 0;
+    if (d > 0) {
+        if (mx === r) h = 60 * ((g - b) / d);
+        else if (mx === g) h = 60 * (((b - r) / d) + 2);
+        else h = 60 * (((r - g) / d) + 4);
+        if (h < 0) h += 360;
+    }
+    return [h, s, v];
+}
+
+/** 两个颜色之间的色相中点：色相取中点，饱和度和明度取平均 */
+export function spectrumHueMidColor(c0: number, c1: number): number {
+    const [h0, s0, v0] = rgbToHsv(c0);
+    const [h1, s1, v1] = rgbToHsv(c1);
+
+    let dh = h1 - h0;
+    if (dh > 180) dh -= 360;
+    else if (dh < -180) dh += 360;
+
+    let h = h0 + dh / 2;
+    if (h < 0) h += 360;
+    else if (h >= 360) h -= 360;
+
+    const s = (s0 + s1) / 2;
+    const v = (v0 + v1) / 2;
+
+    const c = v * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = v - c;
+    let r: number;
+    let g: number;
+    let b: number;
+    if (h < 60) {
+        r = c;
+        g = x;
+        b = 0;
+    } else if (h < 120) {
+        r = x;
+        g = c;
+        b = 0;
+    } else if (h < 180) {
+        r = 0;
+        g = c;
+        b = x;
+    } else if (h < 240) {
+        r = 0;
+        g = x;
+        b = c;
+    } else if (h < 300) {
+        r = x;
+        g = 0;
+        b = c;
+    } else {
+        r = c;
+        g = 0;
+        b = x;
+    }
+
+    const rr = Math.floor((r + m) * 255 + 0.5);
+    const gg = Math.floor((g + m) * 255 + 0.5);
+    const bb = Math.floor((b + m) * 255 + 0.5);
+    return (rr << 16) | (gg << 8) | bb;
+}
+
 /* 频率 → 短标签：20 / 100 / 1k / 10k */
 export function spectrumFrequencyLabel(hz: number) {
     if (hz >= 10000) {
