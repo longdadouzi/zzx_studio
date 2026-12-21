@@ -13,7 +13,7 @@ export interface ZzxTier {
     nameKey: string;
     /** i18n 键：类别说明 */
     descriptionKey: string;
-    /** 这一档支持的频谱样式；不填 = 全部样式 */
+    /** 这一档支持的频谱样式；不填 = 全部样式；填空数组 = 整档都不支持频谱 */
     spectrumVariants?: string[];
 }
 
@@ -36,7 +36,7 @@ export interface ZzxModel {
     flashBytes: number;
     /** RAM 预算（字节）：控件 + 动作的堆上限 */
     ramBytes: number;
-    /** 型号自己支持的频谱样式；不填 = 跟所属大档一样 */
+    /** 型号自己支持的频谱样式；不填 = 跟所属大档一样；填空数组 = 这个型号不支持频谱 */
     spectrumVariants?: string[];
 }
 
@@ -94,7 +94,8 @@ export const ZZX_MODELS: ZzxModel[] = [
         round: true,
         visibleHeight: 115,
         flashBytes: 2 * MB,
-        ramBytes: 16 * KB
+        ramBytes: 16 * KB,
+        spectrumVariants: ["preset-classic"]
     },
     {
         id: "ZZX_F8_L114_Z01",
@@ -106,7 +107,8 @@ export const ZZX_MODELS: ZzxModel[] = [
         visibleHeight: 240,
         flashBytes: 4 * MB,
         ramBytes: 32 * KB,
-        spectrumVariants: ["preset-classic"]
+        // 这个型号不支持频谱控件
+        spectrumVariants: []
     },
     {
         id: "ZZX_F12_L128_Z01",

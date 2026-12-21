@@ -36,15 +36,15 @@ export const SPECTRUM_VARIANTS = [
     },
     {
         id: "preset-classic",
-        label: _("zzx.spectrum.variant.presetClassic", "Classic (fixed)")
+        label: _("zzx.spectrum.variant.presetClassic", "Classic")
     },
     {
         id: "preset-neon",
-        label: _("zzx.spectrum.variant.presetNeon", "Neon (fixed)")
+        label: _("zzx.spectrum.variant.presetNeon", "Neon")
     }
 ];
 
-/* 固定样式：参数锁死，面板上不给改 */
+/* 固定外观的样式：颜色、间距这些锁死，条数和频率轴还能调 */
 export function isFixedSpectrumVariant(variant: string) {
     return variant == "preset-classic" || variant == "preset-neon";
 }
@@ -52,11 +52,12 @@ export function isFixedSpectrumVariant(variant: string) {
 /* 频谱样式的全局默认：全部样式都支持（瀑布图只有 V3 后端给） */
 export const ZZX_SPECTRUM_ALL_VARIANTS = SPECTRUM_VARIANTS.map(v => v.id);
 
-/* 某个型号支持哪些频谱样式：型号自己写的优先，否则看它所属的大档 */
+/* 某个型号支持哪些频谱样式：型号自己写的优先，否则看它所属的大档
+   型号写 undefined = 继承大档；写了空数组 = 这个型号根本不支持频谱 */
 export function zzxSpectrumVariantsForModel(modelId?: string): string[] {
     const model = modelId ? zzxModelById(modelId) : undefined;
     if (!model) return ZZX_SPECTRUM_ALL_VARIANTS;
-    if (model.spectrumVariants) return model.spectrumVariants;
+    if (model.spectrumVariants !== undefined) return model.spectrumVariants;
     const tier = zzxTierById(model.tier);
     return tier?.spectrumVariants ?? ZZX_SPECTRUM_ALL_VARIANTS;
 }
@@ -103,9 +104,14 @@ export function isWaterfallSpectrumVariant(variant: string) {
     return variant == "waterfall";
 }
 
-/* 有频率轴的样式 */
+/* 有频率轴的样式：经典款也能开频率轴 */
 export function hasFreqAxisSpectrumVariant(variant: string) {
-    return variant == "bars" || variant == "line" || variant == "area";
+    return (
+        variant == "bars" ||
+        variant == "line" ||
+        variant == "area" ||
+        variant == "preset-classic"
+    );
 }
 
 /* 柱子数量 */

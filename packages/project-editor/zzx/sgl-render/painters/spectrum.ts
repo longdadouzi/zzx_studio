@@ -170,7 +170,7 @@ function readParams(widget: any): SpectrumParams {
     return p;
 }
 
-/* 固定样式：参数锁死，值写在这里 */
+/* 固定外观的样式：颜色、间距写死，条数和频率轴用控件上的值 */
 function applyPreset(p: SpectrumParams, variant: string) {
     if (variant == "preset-classic") {
         p.barGap = 2;
@@ -179,7 +179,6 @@ function applyPreset(p: SpectrumParams, variant: string) {
         p.barColorEnd = "#E8E800";
         p.mirror = false;
         p.showPeak = false;
-        p.showFreqAxis = false;
         p.fps = 30;
         return;
     }

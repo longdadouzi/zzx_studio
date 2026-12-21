@@ -3,7 +3,6 @@ import React from "react";
 import {
     IEezObject,
     IMessage,
-    IPropertyGridGroupDefinition,
     MessageType,
     PropertyInfo,
     PropertyType
@@ -46,43 +45,6 @@ export type SpectrumWidgetLike = {
     freqMax?: number;
 };
 
-export const barGroup: IPropertyGridGroupDefinition = {
-    id: "zzx-spectrum-bar",
-    title: _("zzx.spectrum.group.bar", "Bars"),
-    position: 2.1
-};
-
-export const axisGroup: IPropertyGridGroupDefinition = {
-    id: "zzx-spectrum-axis",
-    title: _("zzx.spectrum.group.axis", "Frequency axis"),
-    position: 2.2
-};
-
-export const curveGroup: IPropertyGridGroupDefinition = {
-    id: "zzx-spectrum-curve",
-    title: _("zzx.spectrum.group.curve", "Curve"),
-    position: 2.3
-};
-
-export const dialGroup: IPropertyGridGroupDefinition = {
-    id: "zzx-spectrum-dial",
-    title: _("zzx.spectrum.group.dial", "Dial"),
-    position: 2.4
-};
-
-export const radialGroup: IPropertyGridGroupDefinition = {
-    id: "zzx-spectrum-radial",
-    title: _("zzx.spectrum.group.radial", "Radial"),
-    position: 2.5
-};
-
-export const waterfallGroup: IPropertyGridGroupDefinition = {
-    id: "zzx-spectrum-waterfall",
-    title: _("zzx.spectrum.group.waterfall", "Waterfall"),
-    position: 2.6
-};
-
-
 /* 固定样式的参数不给改 */
 function hideWhenFixed(w: any) {
     return isFixedSpectrumVariant(w.variant);
@@ -112,7 +74,11 @@ export const spectrumProperties: PropertyInfo[] = [
     },
     {
         name: "bands",
-        displayName: _("zzx.spectrum.bands", "Bars"),
+        // 柱形类叫「柱子数量」，曲线/仪表/瀑布是采样点
+        displayName: (w: IEezObject) =>
+            isBarSpectrumVariant((w as any).variant)
+                ? _("zzx.spectrum.bands", "Bars")
+                : _("zzx.spectrum.samples", "Samples"),
         type: PropertyType.Enum,
         enumItems: SPECTRUM_BAND_COUNTS.map(n => ({
             id: n.toString(),
@@ -147,7 +113,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "barGap",
         displayName: _("zzx.spectrum.barGap", "Gap between bars"),
         type: PropertyType.Number,
-        propertyGridGroup: barGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isBarSpectrumVariant(w.variant)
     },
@@ -155,7 +121,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "barMinHeight",
         displayName: _("zzx.spectrum.barMinHeight", "Minimum bar height"),
         type: PropertyType.Number,
-        propertyGridGroup: barGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isBarSpectrumVariant(w.variant)
     },
@@ -163,7 +129,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "gradient",
         displayName: _("zzx.spectrum.gradient", "Gradient"),
         type: PropertyType.Boolean,
-        propertyGridGroup: barGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isBarSpectrumVariant(w.variant)
     },
@@ -171,7 +137,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "barColorStart",
         displayName: _("zzx.spectrum.barColorStart", "Bar color (bottom)"),
         type: PropertyType.ThemedColor,
-        propertyGridGroup: barGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) ||
             !isBarSpectrumVariant(w.variant) ||
@@ -181,7 +147,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "barColorEnd",
         displayName: _("zzx.spectrum.barColorEnd", "Bar color (top)"),
         type: PropertyType.ThemedColor,
-        propertyGridGroup: barGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) ||
             !isBarSpectrumVariant(w.variant) ||
@@ -191,7 +157,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "mirror",
         displayName: _("zzx.spectrum.mirror", "Show negative half"),
         type: PropertyType.Boolean,
-        propertyGridGroup: barGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isBarSpectrumVariant(w.variant)
     },
@@ -199,7 +165,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "negativeOpa",
         displayName: _("zzx.spectrum.negativeOpa", "Negative half opacity"),
         type: PropertyType.Number,
-        propertyGridGroup: barGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) ||
             !isBarSpectrumVariant(w.variant) ||
@@ -209,7 +175,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "rainDots",
         displayName: _("zzx.spectrum.rainDots", "Rain drops"),
         type: PropertyType.Number,
-        propertyGridGroup: barGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             !isBarSpectrumVariant(w.variant)
     },
@@ -217,7 +183,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "topBar",
         displayName: _("zzx.spectrum.topBar", "Top bar"),
         type: PropertyType.Boolean,
-        propertyGridGroup: barGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             !isBarSpectrumVariant(w.variant)
     },
@@ -225,7 +191,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "topBarPosition",
         displayName: _("zzx.spectrum.topBarPosition", "Top bar position (%)"),
         type: PropertyType.Number,
-        propertyGridGroup: barGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             !isBarSpectrumVariant(w.variant) || !w.topBar
     },
@@ -233,7 +199,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "topBarWidth",
         displayName: _("zzx.spectrum.topBarWidth", "Top bar width"),
         type: PropertyType.Number,
-        propertyGridGroup: barGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             !isBarSpectrumVariant(w.variant) || !w.topBar
     },
@@ -241,7 +207,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "topBarColor",
         displayName: _("zzx.spectrum.topBarColor", "Top bar color"),
         type: PropertyType.ThemedColor,
-        propertyGridGroup: barGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             !isBarSpectrumVariant(w.variant) || !w.topBar
     },
@@ -249,7 +215,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "showPeak",
         displayName: _("zzx.spectrum.showPeak", "Peak hold"),
         type: PropertyType.Boolean,
-        propertyGridGroup: barGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isBarSpectrumVariant(w.variant)
     },
@@ -257,7 +223,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "peakFallSpeed",
         displayName: _("zzx.spectrum.peakFallSpeed", "Peak fall speed"),
         type: PropertyType.Number,
-        propertyGridGroup: barGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) ||
             !isBarSpectrumVariant(w.variant) ||
@@ -267,7 +233,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "peakColor",
         displayName: _("zzx.spectrum.peakColor", "Peak color"),
         type: PropertyType.ThemedColor,
-        propertyGridGroup: barGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) ||
             !isBarSpectrumVariant(w.variant) ||
@@ -279,25 +245,22 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "showFreqAxis",
         displayName: _("zzx.spectrum.showFreqAxis", "Show frequency axis"),
         type: PropertyType.Boolean,
-        propertyGridGroup: axisGroup,
-        hideInPropertyGrid: (w: any) =>
-            hideWhenFixed(w) || !hasFreqAxisSpectrumVariant(w.variant)
+        propertyGridGroup: specificGroup,
+        hideInPropertyGrid: (w: any) => !hasFreqAxisSpectrumVariant(w.variant)
     },
     {
         name: "freqMin",
         displayName: _("zzx.spectrum.freqMin", "Lowest frequency (Hz)"),
         type: PropertyType.Number,
-        propertyGridGroup: axisGroup,
-        hideInPropertyGrid: (w: any) =>
-            hideWhenFixed(w) || !hasFreqAxisSpectrumVariant(w.variant)
+        propertyGridGroup: specificGroup,
+        hideInPropertyGrid: (w: any) => !hasFreqAxisSpectrumVariant(w.variant)
     },
     {
         name: "freqMax",
         displayName: _("zzx.spectrum.freqMax", "Highest frequency (Hz)"),
         type: PropertyType.Number,
-        propertyGridGroup: axisGroup,
-        hideInPropertyGrid: (w: any) =>
-            hideWhenFixed(w) || !hasFreqAxisSpectrumVariant(w.variant)
+        propertyGridGroup: specificGroup,
+        hideInPropertyGrid: (w: any) => !hasFreqAxisSpectrumVariant(w.variant)
     },
 
     // 曲线
@@ -305,7 +268,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "curveWidth",
         displayName: _("zzx.spectrum.curveWidth", "Curve width"),
         type: PropertyType.Number,
-        propertyGridGroup: curveGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isCurveSpectrumVariant(w.variant)
     },
@@ -313,7 +276,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "curveColor",
         displayName: _("zzx.spectrum.curveColor", "Curve color"),
         type: PropertyType.ThemedColor,
-        propertyGridGroup: curveGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isCurveSpectrumVariant(w.variant)
     },
@@ -321,7 +284,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "curveFill",
         displayName: _("zzx.spectrum.curveFill", "Fill under curve"),
         type: PropertyType.Boolean,
-        propertyGridGroup: curveGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) ||
             !isCurveSpectrumVariant(w.variant) ||
@@ -331,7 +294,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "fillColorStart",
         displayName: _("zzx.spectrum.fillColorStart", "Fill color (top)"),
         type: PropertyType.ThemedColor,
-        propertyGridGroup: curveGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) ||
             !isCurveSpectrumVariant(w.variant) ||
@@ -341,7 +304,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "fillColorEnd",
         displayName: _("zzx.spectrum.fillColorEnd", "Fill color (bottom)"),
         type: PropertyType.ThemedColor,
-        propertyGridGroup: curveGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) ||
             !isCurveSpectrumVariant(w.variant) ||
@@ -351,7 +314,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "curveBase",
         displayName: _("zzx.spectrum.curveBase", "Curve base line (%)"),
         type: PropertyType.Number,
-        propertyGridGroup: curveGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isCurveSpectrumVariant(w.variant)
     },
@@ -359,7 +322,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "cutEnd",
         displayName: _("zzx.spectrum.cutEnd", "Curve end position (%)"),
         type: PropertyType.Number,
-        propertyGridGroup: curveGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isCurveSpectrumVariant(w.variant)
     },
@@ -367,7 +330,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "smooth",
         displayName: _("zzx.spectrum.smooth", "Smooth curve"),
         type: PropertyType.Boolean,
-        propertyGridGroup: curveGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isCurveSpectrumVariant(w.variant)
     },
@@ -375,7 +338,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "showGrid",
         displayName: _("zzx.spectrum.showGrid", "Show grid"),
         type: PropertyType.Boolean,
-        propertyGridGroup: curveGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isCurveSpectrumVariant(w.variant)
     },
@@ -386,7 +349,7 @@ export const spectrumProperties: PropertyInfo[] = [
         displayName: _("zzx.spectrum.dialImage", "Dial background image"),
         type: PropertyType.ObjectReference,
         referencedObjectCollectionPath: "bitmaps",
-        propertyGridGroup: dialGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isDialSpectrumVariant(w.variant)
     },
@@ -394,7 +357,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "needleLength",
         displayName: _("zzx.spectrum.needleLength", "Needle length (%)"),
         type: PropertyType.Number,
-        propertyGridGroup: dialGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isDialSpectrumVariant(w.variant)
     },
@@ -402,7 +365,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "needleWidth",
         displayName: _("zzx.spectrum.needleWidth", "Needle width"),
         type: PropertyType.Number,
-        propertyGridGroup: dialGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isDialSpectrumVariant(w.variant)
     },
@@ -410,7 +373,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "needleColor",
         displayName: _("zzx.spectrum.needleColor", "Needle color"),
         type: PropertyType.ThemedColor,
-        propertyGridGroup: dialGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isDialSpectrumVariant(w.variant)
     },
@@ -418,7 +381,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "startAngle",
         displayName: _("zzx.spectrum.startAngle", "Start angle (deg)"),
         type: PropertyType.Number,
-        propertyGridGroup: dialGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isDialSpectrumVariant(w.variant)
     },
@@ -426,7 +389,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "endAngle",
         displayName: _("zzx.spectrum.endAngle", "End angle (deg)"),
         type: PropertyType.Number,
-        propertyGridGroup: dialGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isDialSpectrumVariant(w.variant)
     },
@@ -434,7 +397,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "tickCount",
         displayName: _("zzx.spectrum.tickCount", "Tick count"),
         type: PropertyType.Number,
-        propertyGridGroup: dialGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isDialSpectrumVariant(w.variant)
     },
@@ -442,7 +405,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "showPeakLabel",
         displayName: _("zzx.spectrum.showPeakLabel", "Show peak frequency"),
         type: PropertyType.Boolean,
-        propertyGridGroup: dialGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isDialSpectrumVariant(w.variant)
     },
@@ -452,7 +415,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "radialInner",
         displayName: _("zzx.spectrum.radialInner", "Inner radius (%)"),
         type: PropertyType.Number,
-        propertyGridGroup: radialGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isRadialSpectrumVariant(w.variant)
     },
@@ -465,7 +428,7 @@ export const spectrumProperties: PropertyInfo[] = [
             label: n.toString()
         })),
         enumDisallowUndefined: true,
-        propertyGridGroup: radialGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isRadialSpectrumVariant(w.variant)
     },
@@ -475,7 +438,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "waterfallRows",
         displayName: _("zzx.spectrum.waterfallRows", "Rows"),
         type: PropertyType.Number,
-        propertyGridGroup: waterfallGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isWaterfallSpectrumVariant(w.variant)
     },
@@ -483,7 +446,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "waterfallColorStart",
         displayName: _("zzx.spectrum.waterfallColorStart", "Color (low)"),
         type: PropertyType.ThemedColor,
-        propertyGridGroup: waterfallGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isWaterfallSpectrumVariant(w.variant)
     },
@@ -491,7 +454,7 @@ export const spectrumProperties: PropertyInfo[] = [
         name: "waterfallColorEnd",
         displayName: _("zzx.spectrum.waterfallColorEnd", "Color (high)"),
         type: PropertyType.ThemedColor,
-        propertyGridGroup: waterfallGroup,
+        propertyGridGroup: specificGroup,
         hideInPropertyGrid: (w: any) =>
             hideWhenFixed(w) || !isWaterfallSpectrumVariant(w.variant)
     }
