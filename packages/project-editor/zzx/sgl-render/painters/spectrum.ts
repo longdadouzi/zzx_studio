@@ -242,29 +242,17 @@ function drawBackground(
     widget: any,
     runtime: any
 ) {
-    // 背景图走样式面板的「背景图」：等比居中，不拉变形
+    // 背景图走样式面板的「背景图」：铺满控件区，跟 SGL 的其它控件一致
     fillRect(ctx, rect, style.radius, style.bgColor, style.bgOpa);
 
     const image = bgImageElement(widget, runtime);
     if (image) {
-        const iw = image.naturalWidth || image.width;
-        const ih = image.naturalHeight || image.height;
-        if (iw > 0 && ih > 0) {
-            const scale = Math.min(rect.w / iw, rect.h / ih);
-            const w = iw * scale;
-            const h = ih * scale;
-            ctx.save();
-            ctx.globalAlpha = style.bgOpa / 255;
-            clipRoundRect(ctx, rect, style.radius);
-            ctx.drawImage(
-                image,
-                rect.x + (rect.w - w) / 2,
-                rect.y + (rect.h - h) / 2,
-                w,
-                h
-            );
-            ctx.restore();
-        }
+        ctx.save();
+        // 图片的不透明度跟背景色不透明度是两回事，V1 没有独立的图片不透明度
+        ctx.globalAlpha = 1;
+        clipRoundRect(ctx, rect, style.radius);
+        ctx.drawImage(image, rect.x, rect.y, rect.w, rect.h);
+        ctx.restore();
     }
 
     if (style.borderWidth > 0) {
@@ -775,18 +763,6 @@ function paintRadial(
     if (grad) {
         grad.addColorStop(0, startColor);
         grad.addColorStop(1, endColor);
-    }
-
-    // 中心圆：背景图（Style 面板的背景图）
-    const center = bgImageElement(widget, runtime);
-    if (center) {
-        ctx.save();
-        ctx.globalAlpha = style.bgOpa / 255;
-        ctx.beginPath();
-        ctx.arc(cx, cy, rIn, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.drawImage(center, cx - rIn, cy - rIn, rIn * 2, rIn * 2);
-        ctx.restore();
     }
 
     for (let i = 0; i < count; i++) {
