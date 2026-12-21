@@ -281,7 +281,8 @@ const TEXT_COLOR_WIDGETS = [
     "ZzxTextBoxWidget",
     "ZzxTextEditWidget",
     "ZzxNumberKbdWidget",
-    "ZzxTextListWidget"
+    "ZzxTextListWidget",
+    "ZzxSpectrumWidget"
 ];
 
 // 文字透明度只有 Label 有独立接口
@@ -303,7 +304,8 @@ const TEXT_FONT_WIDGETS = [
     "ZzxTextEditWidget",
     "ZzxTextListWidget",
     "ZzxWindowWidget",
-    "ZzxMessageBoxWidget"
+    "ZzxMessageBoxWidget",
+    "ZzxSpectrumWidget"
 ];
 
 // 文字对齐

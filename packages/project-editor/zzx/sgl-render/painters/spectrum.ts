@@ -39,6 +39,9 @@ const spectrumState = new Map<string, SpectrumState>();
 /* 频谱内容不跟背景透明度绑定：背景透明时内容照样看得见 */
 const CONTENT_ALPHA = 255;
 
+/* 频率轴占的高度：跟设备端的 ZZX_SPEC_AXIS_H 一致 */
+const SPECTRUM_AXIS_H = 14;
+
 type SpectrumParams = {
     variant: string;
     bands: number;
@@ -322,18 +325,22 @@ function drawFreqAxis(
         return;
     }
 
-    const fontHeight = parseInt(font.match(/(\d+)px/)?.[1] || "14");
+    const fontHeight = Math.min(
+        parseInt(font.match(/(\d+)px/)?.[1] || "14"),
+        SPECTRUM_AXIS_H
+    );
     const y = rect.y + rect.h - fontHeight;
 
     for (const f of marks) {
         const t = Math.log(f / p.freqMin) / Math.log(p.freqMax / p.freqMin);
-        const x = rect.x + t * rect.w;
+        let x = rect.x + t * rect.w;
+        if (x > rect.x + rect.w - 1) x = rect.x + rect.w - 1;
         const label = spectrumFrequencyLabel(f);
 
         drawLine(
             ctx,
             x,
-            rect.y + rect.h,
+            rect.y + rect.h - 1,
             x,
             rect.y + rect.h - 3,
             color,
@@ -407,7 +414,7 @@ function paintBars(
     changed: boolean,
     runtime: any
 ) {
-    const axisSpace = p.showFreqAxis ? 14 : 0;
+    const axisSpace = p.showFreqAxis ? SPECTRUM_AXIS_H : 0;
     const plot: ZzxRect = {
         x: rect.x,
         y: rect.y,
@@ -637,7 +644,7 @@ function paintCurve(
     data: number[],
     runtime: any
 ) {
-    const axisSpace = p.showFreqAxis ? 14 : 0;
+    const axisSpace = p.showFreqAxis ? SPECTRUM_AXIS_H : 0;
     const plot: ZzxRect = {
         x: rect.x,
         y: rect.y,
