@@ -173,7 +173,6 @@ function readParams(widget: any): SpectrumParams {
 /* 固定样式：参数锁死，值写在这里 */
 function applyPreset(p: SpectrumParams, variant: string) {
     if (variant == "preset-classic") {
-        p.bands = 32;
         p.barGap = 2;
         p.gradient = true;
         p.barColorStart = "#00C000";
@@ -186,7 +185,6 @@ function applyPreset(p: SpectrumParams, variant: string) {
     }
 
     if (variant == "preset-neon") {
-        p.bands = 48;
         p.barGap = 1;
         p.gradient = true;
         p.barColorStart = "#FF00E5";

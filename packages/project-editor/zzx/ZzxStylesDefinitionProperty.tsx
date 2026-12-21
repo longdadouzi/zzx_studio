@@ -84,6 +84,35 @@ export const ZzxStylesDefinitionProperty = observer(
             });
         }
 
+        componentDidMount() {
+            this.resetStyleTabs();
+        }
+
+        componentDidUpdate(prevProps: PropertyProps) {
+            const prevId = this.objectIdOf(prevProps.objects);
+            const curId = this.objectIdOf(this.props.objects);
+            if (prevId !== curId) {
+                this.resetStyleTabs();
+            }
+        }
+
+        private objectIdOf(objects: any) {
+            const first = objects?.[0];
+            if (!first) return undefined;
+            return Array.isArray(first) ? first[0]?.objID : first.objID;
+        }
+
+        // 样式页签跟着控件走：不在默认状态就回默认，否则属性会写进不生效的状态组
+        private resetStyleTabs() {
+            const store = this.context.uiStateStore;
+            if (store.lvglPart !== "MAIN" || store.lvglState !== "DEFAULT") {
+                runInAction(() => {
+                    store.lvglPart = "MAIN";
+                    store.lvglState = "DEFAULT";
+                });
+            }
+        }
+
         get lvglPart() {
             let part: ZzxParts | undefined =
                 this.context.uiStateStore.lvglPart;

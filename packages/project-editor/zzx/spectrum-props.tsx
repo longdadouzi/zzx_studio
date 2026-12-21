@@ -120,8 +120,8 @@ export const spectrumProperties: PropertyInfo[] = [
         })),
         enumDisallowUndefined: true,
         propertyGridGroup: specificGroup,
-        hideInPropertyGrid: (w: any) =>
-            hideWhenFixed(w) || isRadialSpectrumVariant(w.variant)
+        // 固定款只锁外观，条数照样能调
+        hideInPropertyGrid: (w: any) => isRadialSpectrumVariant(w.variant)
     },
     {
         name: "demoData",
