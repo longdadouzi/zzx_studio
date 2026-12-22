@@ -558,7 +558,7 @@ function flagEnabledInWidget(
     component: Component,
     flag: keyof typeof LVGL_FLAG_CODES
 ) {
-    // Guard: return false for non-LVGL widgets (e.g., SGL widgets)
+    // Guard: return false for non-LVGL widgets (e.g., ZZX widgets)
     if (!(component instanceof ZzxV3Widget)) {
         return false;
     }

@@ -359,14 +359,66 @@ export class ZzxV3RollerWidget extends ZzxV3Widget {
     }
 
     override toLVGLCode(code: LVGLCode) {
-        code.createObject(`lv_roller_create`);
+        /* 预览用 ZZX 自绘的 roller：弧形排布 / 竖排文字这些扩展只有它有；
+           固件 C 代码还是原生 lv_roller */
+        const isZzxRoller = !code.lvglBuild;
 
-        // options
-        code.callObjectFunction(
-            "lv_roller_set_options",
-            code.stringProperty(this.optionsType, this.options),
-            code.constant(`LV_ROLLER_MODE_${this.mode}`)
-        );
+        if (isZzxRoller) {
+            code.createObject("zzxRollerCreate");
+
+            code.callObjectFunction(
+                "zzxRollerSetVisibleRows",
+                this.visibleRows ?? 3
+            );
+            code.callObjectFunction(
+                "zzxRollerSetDirection",
+                ROLLER_DIRECTIONS[this.direction] ?? 0
+            );
+            code.callObjectFunction(
+                "zzxRollerSetDisplayMode",
+                ROLLER_DISPLAY_MODES[this.displayMode] ?? 0
+            );
+            code.callObjectFunction(
+                "zzxRollerSetTextDir",
+                ROLLER_TEXT_DIRS[this.textDir] ?? 0
+            );
+            code.callObjectFunction(
+                "zzxRollerSetTextPos",
+                ROLLER_TEXT_POSITIONS[this.textPos] ?? 0
+            );
+            code.callObjectFunction(
+                "zzxRollerSetSelectedBgMode",
+                ROLLER_SELECTED_BG_MODES[this.selectedBgMode] ?? 0
+            );
+            code.callObjectFunction("zzxRollerSetArc", this.arc ?? 0);
+            code.callObjectFunction(
+                "zzxRollerSetArcRadius",
+                this.arcRadius ?? 0
+            );
+            code.callObjectFunction(
+                "zzxRollerSetBandRadius",
+                this.bandRadius ?? 0
+            );
+            code.callObjectFunction(
+                "zzxRollerSetInfinite",
+                this.mode == "INFINITE" ? 1 : 0
+            );
+
+            // options
+            code.callObjectFunction(
+                "zzxRollerSetOptions",
+                code.stringProperty(this.optionsType, this.options)
+            );
+        } else {
+            code.createObject(`lv_roller_create`);
+
+            // options
+            code.callObjectFunction(
+                "lv_roller_set_options",
+                code.stringProperty(this.optionsType, this.options),
+                code.constant(`LV_ROLLER_MODE_${this.mode}`)
+            );
+        }
 
         if (this.optionsType == "expression") {
             code.addToTick("options", () => {
@@ -380,7 +432,7 @@ export class ZzxV3RollerWidget extends ZzxV3Widget {
                 const cur_val = code.callObjectFunctionWithAssignment(
                     "const char *",
                     "cur_val",
-                    "lv_roller_get_options"
+                    isZzxRoller ? "zzxRollerGetOptions" : "lv_roller_get_options"
                 );
 
                 if (code.lvglBuild) {
@@ -405,6 +457,13 @@ export class ZzxV3RollerWidget extends ZzxV3Widget {
                     code.tickChangeEnd();
 
                     build.blockEnd(`}`);
+                } else if (isZzxRoller) {
+                    code.tickChangeStart();
+                    code.callObjectFunction(
+                        "zzxRollerSetOptionsIfChanged",
+                        new_val
+                    );
+                    code.tickChangeEnd();
                 } else {
                     if (
                         code.callObjectFunction(
@@ -430,7 +489,9 @@ export class ZzxV3RollerWidget extends ZzxV3Widget {
         if (this.selectedType == "literal") {
             if (this.selected != 0) {
                 code.callObjectFunction(
-                    "lv_roller_set_selected",
+                    isZzxRoller
+                        ? "zzxRollerSetSelected"
+                        : "lv_roller_set_selected",
                     this.selected,
                     code.constant("LV_ANIM_OFF")
                 );
@@ -460,14 +521,18 @@ export class ZzxV3RollerWidget extends ZzxV3Widget {
                 const cur_val = code.callObjectFunctionWithAssignment(
                     "int32_t",
                     "cur_val",
-                    "lv_roller_get_selected"
+                    isZzxRoller
+                        ? "zzxRollerGetSelected"
+                        : "lv_roller_get_selected"
                 );
 
                 code.ifNotEqual(new_val, cur_val, () => {
                     code.tickChangeStart();
 
                     code.callObjectFunction(
-                        "lv_roller_set_selected",
+                        isZzxRoller
+                            ? "zzxRollerSetSelected"
+                            : "lv_roller_set_selected",
                         new_val,
                         code.constant("LV_ANIM_OFF")
                     );
@@ -494,7 +559,9 @@ export class ZzxV3RollerWidget extends ZzxV3Widget {
                         const value = code.callFreeFunctionWithAssignment(
                             "int32_t",
                             "value",
-                            "lv_roller_get_selected",
+                            isZzxRoller
+                                ? "zzxRollerGetSelected"
+                                : "lv_roller_get_selected",
                             ta
                         );
 

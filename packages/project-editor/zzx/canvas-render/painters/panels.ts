@@ -10,7 +10,7 @@ const KBD_MARGIN = 5;
 const KBD_ROWS = 5;
 const KBD_COLS = 4;
 
-/** 和 SGL 的 kbd_digits 一致；\b 退格、13 回车 */
+/** 和设备端数字键盘一致；\b 退格、13 回车 */
 const KBD_KEYS = [
     ["+", "-", "*", "/"],
     ["7", "8", "9", "="],
@@ -73,7 +73,7 @@ export const paintNumberKbd: ZzxPainter = (
             const btnX = rect.x + KBD_MARGIN + col * (boxW + KBD_MARGIN);
             const key = KBD_KEYS[row][col];
 
-            // 最后一行的第 4 格在 SGL 里是空的
+            // 最后一行的第 4 格是空的
             if (row === 4 && col === 3) {
                 continue;
             }

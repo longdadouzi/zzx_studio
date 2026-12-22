@@ -15,12 +15,12 @@ import {
 import { ZzxPainter, ZzxRect } from "../types";
 
 ////////////////////////////////////////////////////////////////////////////////
-// 消息框 —— 按 SGL 的 msgbox 画：标题 / 分隔线 / 多行内容 / 左右按键
+// 消息框 —— 按 ZZX 控件语义画：标题 / 分隔线 / 多行内容 / 左右按键
 ////////////////////////////////////////////////////////////////////////////////
 
 const MSG_LINE_MARGIN = 1;
 
-/** 文字在框里居中：和 sgl_get_text_pos(..., SGL_ALIGN_CENTER) 同一个算法 */
+/** 文字在框里居中：按居中对齐算位置 */
 function centerTextPos(area: ZzxRect, textW: number, textH: number) {
     return {
         x: area.x + Math.trunc((area.w - textW) / 2),

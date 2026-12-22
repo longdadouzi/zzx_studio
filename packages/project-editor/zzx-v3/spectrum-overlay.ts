@@ -1,9 +1,9 @@
 import type { Page } from "project-editor/features/page/page";
 import { ProjectType } from "project-editor/project/project";
-import { paintSpectrum } from "project-editor/zzx/sgl-render/painters/spectrum";
-import { resolveStyle } from "project-editor/zzx/sgl-render/style";
-import { createTheme } from "project-editor/zzx/sgl-render/theme";
-import type { ZzxRect } from "project-editor/zzx/sgl-render/types";
+import { paintSpectrum } from "project-editor/zzx/canvas-render/painters/spectrum";
+import { resolveStyle } from "project-editor/zzx/canvas-render/style";
+import { createTheme } from "project-editor/zzx/canvas-render/theme";
+import type { ZzxRect } from "project-editor/zzx/canvas-render/types";
 import { zzxRenderTypeName } from "project-editor/zzx/zzx-family";
 
 ////////////////////////////////////////////////////////////////////////////////

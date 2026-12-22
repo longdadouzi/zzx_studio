@@ -117,7 +117,7 @@ export class ZzxListWidget extends ZzxWidget {
         code.callObjectFunction("lv_obj_set_style_border_width", 0, code.constant("LV_PART_MAIN"));
         code.callObjectFunction("lv_obj_set_style_radius", 0, code.constant("LV_PART_MAIN"));
 
-        // 滚动条由自绘层按 SGL 语义画，占位对象不画（LVGL 会多出一条横向的）
+        // 滚动条由自绘层按 ZZX 控件语义画，占位对象不画（LVGL 会多出一条横向的）
         code.callObjectFunction(
             "lv_obj_set_scrollbar_mode",
             code.constant("LV_SCROLLBAR_MODE_OFF")
@@ -125,7 +125,7 @@ export class ZzxListWidget extends ZzxWidget {
         code.callObjectFunction("lv_obj_set_scroll_dir", code.constant("LV_DIR_VER"));
     }
 
-    // 外观（底 / 边框 / 圆角 / 背景图）由自绘层按 SGL 语义画，占位对象不套样式
+    // 外观（底 / 边框 / 圆角 / 背景图）由自绘层按 ZZX 控件语义画，占位对象不套样式
     override stylesToCode(code: ZzxCode) {
         if (code.lvglBuild || code.pageRuntime?.isStylesPreview) {
             super.stylesToCode(code);

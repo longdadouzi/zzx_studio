@@ -903,14 +903,14 @@ const feature: ProjectEditorFeature = {
     type: PropertyType.Object,
     typeClass: LVGLStyles,
     icon: "material:format_color_fill",
-    // SGL 项目用自己的样式表，LVGL 样式树在 SGL 项目下隐藏
+    // ZZX V1 项目用自己的样式表，LVGL 样式树在 ZZX V1 项目下隐藏
     enumerable: object => {
         try {
             const projectStore = (object as any)._store;
             if (!projectStore) {
                 return true;
             }
-            return !(projectStore.projectTypeTraits as any).isSGL;
+            return !(projectStore.projectTypeTraits as any).isZZXV1;
         } catch (e) {
             return true;
         }

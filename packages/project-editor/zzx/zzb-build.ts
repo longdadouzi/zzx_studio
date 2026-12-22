@@ -81,7 +81,7 @@ export interface ZzxRequest {
     destinationFolderPath: string;
     onLog: (text: string) => void;
     serial?: ZzxSerialOptions;
-    /** 渲染后端：v1 = SGL，v3 = LVGL */
+    /** 渲染后端：v1 = ZZX，v3 = LVGL */
     renderBackend?: "v1" | "v3";
 }
 
@@ -843,7 +843,7 @@ function circularArgs(projectJson: string): string[] {
     }
 }
 
-/** 渲染后端标志：v1 = SGL，v3 = LVGL */
+/** 渲染后端标志：v1 = ZZX，v3 = LVGL */
 function renderBackendArgs(renderBackend?: "v1" | "v3"): string[] {
     return renderBackend == "v3" ? ["--render-backend", "v3"] : [];
 }

@@ -68,7 +68,7 @@ import {
     isGeometryControlledByParent,
     hideSelfDrawnProxy
 } from "project-editor/zzx/widget-common";
-import { isSelfDrawnWidget } from "project-editor/zzx/sgl-render/widget-types";
+import { isSelfDrawnWidget } from "project-editor/zzx/canvas-render/widget-types";
 import { getListParent, listItemRect } from "project-editor/zzx/list-layout";
 import {
     getZzxEvents,
@@ -572,7 +572,7 @@ function flagEnabledInWidget(
     component: Component,
     flag: keyof typeof LVGL_FLAG_CODES
 ) {
-    // Guard: return false for non-LVGL widgets (e.g., SGL widgets)
+    // Guard: return false for non-LVGL widgets (e.g., ZZX widgets)
     if (!(component instanceof ZzxWidget)) {
         return false;
     }
@@ -1757,7 +1757,7 @@ export class ZzxWidget extends Widget {
             const checkedOrUncheckedEvent =
                 eventHandler.eventName == "CHECKED" || eventHandler.eventName == "UNCHECKED";
 
-            // ZZX 自己的事件（clicked / pressed / …）在 SGL 侧跑，LVGL 不认这些名字
+            // ZZX 自己的事件（clicked / pressed / …）在 ZZX 运行时跑，LVGL 不认这些名字
             if (!getLvglEvents(ProjectEditor.getProject(this))[eventHandler.eventName]) {
                 return;
             }

@@ -654,7 +654,7 @@ const bg_img_src_property_info: ZzxPropertyInfo = {
     type: PropertyType.ObjectReference,
     referencedObjectCollectionPath: "bitmaps",
     // 弧的部件背景可以用位图：MAIN = 轨道图，INDICATOR = 进度弧图。
-    // 圆形的背景位图由 SGL 的圆形自己按需读着画。
+    // 圆形的背景位图由 ZZX 的圆形控件自己按需读着画。
     // 旋钮在底层是纯色块，没有位图通道，所以不开这个入口。
     widgetTypes: [
         "ZzxArcWidget",
@@ -1015,7 +1015,7 @@ export function getLvglPropertiesForPropertyPanel() {
     return lvglProperties.filter(group => !group.hiddenInPropertyPanel);
 }
 
-// 滚动条颜色：只有 List 的 SCROLLBAR 部件有（运行时是 SGL viewlist 自己的滑块颜色）
+// 滚动条颜色：只有 List 的 SCROLLBAR 部件有（运行时是设备端列表自己的滑块颜色）
 const scrollbar_color_property_info: ZzxPropertyInfo = {
     name: "scrollbar_color",
     displayName: _("style.scrollbarColor", "Scrollbar color"),

@@ -307,6 +307,7 @@ export class WasmRuntime extends RemoteRuntime {
                 this.projectStore.projectTypeTraits.isZZX)
                 ? this.projectStore.project.settings.general.lvglVersion
                 : undefined,
+            this.projectStore.projectTypeTraits.isZZX,
             this.displayWidth,
             this.displayHeight,
             this.projectStore.project.settings.general.darkTheme,

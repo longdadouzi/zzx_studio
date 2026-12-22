@@ -41,9 +41,9 @@ import type { PageTabState } from "project-editor/features/page/PageEditor";
 import {
     getLvglBitmapPtr,
     getLvglEvents,
-    getLvglStylePropCode,
-    getLvglWasmFlowRuntimeConstructor
+    getLvglStylePropCode
 } from "project-editor/zzx/lvgl-versions";
+import { getZzxWasmFlowRuntimeConstructor } from "project-editor/zzx/wasm";
 import type { IFlowContext } from "project-editor/flow/flow-interfaces";
 import {
     ZzxStylePropCode,
@@ -69,7 +69,7 @@ import {
     cacheLvglFrame,
     renderZzxCanvas,
     restoreLvglFrame
-} from "project-editor/zzx/sgl-render";
+} from "project-editor/zzx/canvas-render";
 import { ColorFormat } from "project-editor/features/style/color-format";
 import { isZzxWidget, getZzxWidgetClasses } from "project-editor/zzx/zzx-family";
 
@@ -168,6 +168,11 @@ export abstract class ZzxPageRuntime {
 
     get project() {
         return this.projectStore.project;
+    }
+
+    /* ZZX 工程用自建的 zzxV3 wasm，里面带 ZZX 自己的控件 */
+    get wasmFlowRuntimeConstructor() {
+        return getZzxWasmFlowRuntimeConstructor();
     }
 
     get isV9() {
@@ -756,7 +761,7 @@ export class ZzxPageEditorRuntime extends ZzxPageRuntime {
             return;
         }
 
-        const wasm = getLvglWasmFlowRuntimeConstructor(this.lvglVersion)(
+        const wasm = getZzxWasmFlowRuntimeConstructor()(
             async () => {
                 await this.preloadImages();
 
@@ -939,7 +944,7 @@ export class ZzxPageEditorRuntime extends ZzxPageRuntime {
         this.requestAnimationFrameId = window.requestAnimationFrame(this.tick);
     };
 
-    /** 画布自绘：图形引擎没有的控件按 SGL 的语义补画上去 */
+    /** 画布自绘：图形引擎没有的控件按 ZZX 控件语义补画上去 */
     renderCanvasOverlay() {
         try {
             restoreLvglFrame(this.ctx, this);
@@ -996,7 +1001,7 @@ export class ZzxNonActivePageViewerRuntime extends ZzxPageRuntime {
     }
 
     mount() {
-        this.wasm = getLvglWasmFlowRuntimeConstructor(this.lvglVersion)(
+        this.wasm = getZzxWasmFlowRuntimeConstructor()(
             async () => {
                 runInAction(() => {
                     this.page._lvglRuntime = this;
@@ -1084,7 +1089,7 @@ export class ZzxNonActivePageViewerRuntime extends ZzxPageRuntime {
         this.requestAnimationFrameId = window.requestAnimationFrame(this.tick);
     };
 
-    /** 画布自绘：图形引擎没有的控件按 SGL 的语义补画上去 */
+    /** 画布自绘：图形引擎没有的控件按 ZZX 控件语义补画上去 */
     renderCanvasOverlay() {
         try {
             restoreLvglFrame(this.ctx, this);
@@ -1747,7 +1752,7 @@ export class ZzxStylesEditorRuntime extends ZzxPageRuntime {
             return;
         }
 
-        const wasm = getLvglWasmFlowRuntimeConstructor(this.lvglVersion)(
+        const wasm = getZzxWasmFlowRuntimeConstructor()(
             async () => {
                 if (this.wasm != wasm) {
                     return;

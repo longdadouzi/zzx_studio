@@ -185,7 +185,7 @@ export function drawLine(
     ctx.restore();
 }
 
-/** 文字左上角对齐，和 SGL 的 sgl_draw_string 一个坐标系 */
+/** 文字左上角对齐，和设备端画字符串一个坐标系 */
 export function drawText(
     ctx: CanvasRenderingContext2D,
     text: string,
@@ -221,7 +221,7 @@ export function measureText(ctx: CanvasRenderingContext2D, text: string, font: s
     return width;
 }
 
-/** 文字的真实行盒：宽是字形推进宽，高是字体行盒（和 SGL 的 font height 同一口径） */
+/** 文字的真实行盒：宽是字形推进宽，高是字体行盒（和设备端同一口径） */
 export function measureTextBox(
     ctx: CanvasRenderingContext2D,
     text: string,
@@ -254,7 +254,7 @@ export function fontSize(font: string): number {
     return match ? parseInt(match[1]) : 14;
 }
 
-/** 渐变填充：和 SGL 的 sgl_draw_fill_rect_grad 同一套（起点前全开始色、终点后全结束色） */
+/** 渐变填充：起点前全开始色、终点后全结束色 */
 export function fillRectGradient(
     ctx: CanvasRenderingContext2D,
     rect: ZzxRect,
@@ -294,7 +294,7 @@ export function fillRectGradient(
     push(0, startColor);
     push(s, startColor);
     if (s >= e) {
-        // 起点不早于终点：SGL 在 s 处直接跳到结束色
+        // 起点不早于终点：s 处直接跳到结束色
         push(s, endColor);
     } else {
         push(e, endColor);

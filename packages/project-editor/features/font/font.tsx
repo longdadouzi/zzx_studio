@@ -84,7 +84,7 @@ import { ProjectContext } from "project-editor/project/context";
 
 ////////////////////////////////////////////////////////////////////////////////
 
-// SGL (zZX) fonts are rendered with 1, 2 or 4 bits per pixel, while the
+// ZZX fonts are rendered with 1, 2 or 4 bits per pixel, while the
 // LVGL fonts can use up to 8 bits per pixel
 export function getFontBppEnumItems(object: IEezObject) {
     return isZZXV1Project(object) ? [1, 2, 4] : [1, 2, 4, 8];
@@ -1917,7 +1917,7 @@ export class Font extends EezObject {
             let values = isLVGL
                 ? {
                       size: 14,
-                      // SGL fonts are rendered with max. 4 bits per pixel
+                      // ZZX fonts are rendered with max. 4 bits per pixel
                       bpp: projectStore.projectTypeTraits.isZZXV1
                           ? 4
                           : getLvglDefaultFontBpp(parent),

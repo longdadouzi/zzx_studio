@@ -5,7 +5,7 @@ import { getListMetrics } from "../../list-layout";
 import { bgImageElement } from "./shapes";
 
 ////////////////////////////////////////////////////////////////////////////////
-// 列表 —— 底 / 边框 / 背景图 / 选中项，按 SGL 的 viewlist 语义画
+// 列表 —— 底 / 边框 / 背景图 / 选中项，按 ZZX 控件语义画
 ////////////////////////////////////////////////////////////////////////////////
 
 export const paintList: ZzxPainter = (ctx, widget, rect, style, theme, runtime) => {
@@ -24,7 +24,7 @@ export const paintList: ZzxPainter = (ctx, widget, rect, style, theme, runtime) 
         fillRect(ctx, rect, style.radius, style.bgColor, style.bgOpa);
     }
 
-    // 边框和底共用一个透明度（SGL 的 viewlist 只有一个 alpha）
+    // 边框和底共用一个透明度（列表只有一个 alpha）
     if (style.borderWidth > 0) {
         strokeRect(
             ctx,
@@ -53,7 +53,7 @@ export const paintList: ZzxPainter = (ctx, widget, rect, style, theme, runtime) 
         }
     }
 
-    // 竖向滚动条：几何照抄 sgl_scroll_draw_bar_ex，画布没有滚动偏移，滑块停在顶上
+    // 竖向滚动条：几何照设备端滚动条画，画布没有滚动偏移，滑块停在顶上
     if (w.showScrollbar !== false) {
         const contentH = w.children.length * (itemHeight + itemMargin);
         const range = contentH - rect.h;

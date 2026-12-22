@@ -135,7 +135,7 @@ export class ZzxMessageBoxWidget extends ZzxWidget {
             }
         },
 
-        // 新建时按工程主题给按键配色（和运行时 SGL_DEFAULT_DIALOG_* 同一套）
+        // 新建时按工程主题给按键配色（和运行时 ZZX_DEFAULT_DIALOG_* 同一套）
         componentDefaultValue: (projectStore: ProjectStore) => {
             const dark = !!projectStore.project.settings.general.darkTheme;
             return {

@@ -293,7 +293,7 @@ export const paintTextList: ZzxPainter = (
     );
 };
 
-/** 文字在框里的位置：和 SGL 的 sgl_get_align_pos 同一个算法（框宽高 − 文字宽高） */
+/** 文字在框里的位置：按对齐算位置（框宽高 − 文字宽高） */
 function alignTextPos(
     rect: ZzxRect,
     textW: number,
@@ -315,7 +315,7 @@ function alignTextPos(
     return { x, y };
 }
 
-/** Label：底色 / 边框 / 渐变按 SGL 的 label 画，文字按九向放进框里 */
+/** Label：底色 / 边框 / 渐变按 ZZX 控件语义画，文字按九向放进框里 */
 export const paintLabel: ZzxPainter = (
     ctx,
     widget,
@@ -336,7 +336,7 @@ export const paintLabel: ZzxPainter = (
 
     const borderWidth = style.borderMasked ? 0 : Math.max(0, style.borderWidth);
 
-    // 底色画在边框内侧（和 sgl_draw_rect 一样）
+    // 底色画在边框内侧
     const fillArea: ZzxRect = {
         x: rect.x + borderWidth,
         y: rect.y + borderWidth,

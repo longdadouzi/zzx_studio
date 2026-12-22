@@ -85,10 +85,10 @@ export const paintRing: ZzxPainter = (ctx, widget, rect, style) => {
     fillRing(ctx, cx, cy, inner, outer, style.bgColor, style.bgOpa);
 };
 
-// SGL 的多边形只认前 16 个顶点
-const SGL_POLYGON_VERTEX_MAX = 16;
+// 多边形只认前 16 个顶点
+const ZZX_POLYGON_VERTEX_MAX = 16;
 
-// SGL 的填充 / 边框都要求颜色非全 0（纯黑等于不画）
+// 填充 / 边框都要求颜色非全 0（纯黑等于不画）
 function isBlankColor(color: string): boolean {
     return color == "rgb(0,0,0)";
 }
@@ -104,7 +104,7 @@ function polygonPoints(widget: any): number[] {
     if (values.length % 2 != 0 || values.some((v: number) => isNaN(v))) {
         return [];
     }
-    return values.slice(0, SGL_POLYGON_VERTEX_MAX * 2);
+    return values.slice(0, ZZX_POLYGON_VERTEX_MAX * 2);
 }
 
 export const paintPolygon: ZzxPainter = (ctx, widget, rect, style, theme) => {
@@ -137,7 +137,7 @@ export const paintPolygon: ZzxPainter = (ctx, widget, rect, style, theme) => {
         ctx.restore();
     }
 
-    // SGL 的边框和填充共用同一个 alpha
+    // 边框和填充共用同一个 alpha
     if (style.borderWidth > 0 && !isBlankColor(style.borderColor)) {
         ctx.save();
         ctx.globalAlpha = style.bgOpa / 255;

@@ -115,7 +115,7 @@ export class ZzxScreenWidget extends ZzxWidget {
             }
         }
 
-        // SGL 的页面不滚动：画布上也不滚，滚动条一律不画
+        // ZZX 的页面不滚动：画布上也不滚，滚动条一律不画
         code.postWidgetExecute(() => {
             const flagCodes: any = getLvglFlagCodes(this);
             code.callObjectFunction(

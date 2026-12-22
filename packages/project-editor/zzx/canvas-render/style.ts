@@ -5,7 +5,7 @@ import { STYLE_DEFAULTS, ZzxStyleDefaults } from "./theme";
 import { ZzxStyle, ZzxTheme } from "./types";
 
 ////////////////////////////////////////////////////////////////////////////////
-// 样式解析：用户在 Style 面板设的值优先，没设的走 SGL 主题默认值
+// 样式解析：用户在 Style 面板设的值优先，没设的走主题默认值
 //
 // V1 的 ZzxWidget 和 V3 的 ZzxV3Widget 都能进这里，
 // 控件名先归一成 Zzx* 再查默认表

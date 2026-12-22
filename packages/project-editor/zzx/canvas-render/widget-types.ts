@@ -4,7 +4,7 @@ import { ProjectEditor } from "project-editor/project-editor-interface";
 import { zzxRenderTypeName } from "project-editor/zzx/zzx-family";
 
 ////////////////////////////////////////////////////////////////////////////////
-// 画布自绘的控件清单 —— 这些控件由 zzx/sgl-render 按 SGL 语义画
+// 画布自绘的控件清单 —— 这些控件由 zzx/canvas-render 按 ZZX 控件语义画
 // Box / ScrollView 不在内：它们是容器，子控件还要靠图形引擎出图
 ////////////////////////////////////////////////////////////////////////////////
 

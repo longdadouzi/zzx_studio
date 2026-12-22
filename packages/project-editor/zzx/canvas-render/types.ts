@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-// 画布自绘渲染的类型定义（参照 SGL 的绘制语义）
+// 画布自绘渲染的类型定义（参照设备端的绘制语义）
 ////////////////////////////////////////////////////////////////////////////////
 
 /** 画布绝对坐标的矩形 */
@@ -19,11 +19,11 @@ export interface ZzxStyle {
     radius: number;
     textColor: string;
     textAlign: string;
-    /** SGL 的 obj->focus 为 1 时边框被 mask 掉 */
+    /** obj->focus 为 1 时边框被 mask 掉 */
     borderMasked: boolean;
 }
 
-/** 主题色板，对应 SGL 的 SGL_DEFAULT_* 系列 */
+/** 主题色板，对应设备端的默认色系列 */
 export interface ZzxTheme {
     dark: boolean;
     bg: string;

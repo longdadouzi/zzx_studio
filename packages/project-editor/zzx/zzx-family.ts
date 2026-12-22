@@ -18,7 +18,7 @@ import type { ZzxTabWidget } from "project-editor/zzx/widgets/Tab";
 import type { ZzxTabviewWidget } from "project-editor/zzx/widgets/Tabview";
 import type { ZzxUserWidgetWidget } from "project-editor/zzx/widgets/UserWidget";
 
-// zZX 家族：V1（SGL 后端）与 V3（LVGL 后端）
+// zZX 家族：V1（ZZX 运行时）与 V3（LVGL 后端）
 // 两套控件类各叫各的（ZzxLabelWidget / ZzxV3LabelWidget），共用的面板与查找逻辑走这里
 
 /** V1 与 V3 都算 zZX 家族 */

@@ -72,7 +72,7 @@ class ProjectTypeTraits {
         return false;
     }
 
-    // zZX V1：渲染后端是 SGL，位图与字体走 SGL 那套选项
+    // zZX V1：渲染后端是 ZZX 运行时，位图与字体走 ZZX 那套选项
     get isZZXV1() {
         return this.isZZX && !this.isZZXV3;
     }
@@ -397,8 +397,8 @@ export function isNotLVGLProject(object: IEezObject) {
     return !project.projectTypeTraits.isLVGL && !project.projectTypeTraits.isZZX;
 }
 
-// zZX project type (SGL based). It reuses the LVGL infrastructure but with
-// its own (SGL) image and font characteristics.
+// zZX project type (ZZX runtime based). It reuses the LVGL infrastructure but
+// with its own image and font characteristics.
 export function isZZXProject(object: IEezObject) {
     const project = ProjectEditor.getProject(object);
     return project.projectTypeTraits.isZZX;
@@ -410,7 +410,7 @@ export function isZZXV3Project(object: IEezObject) {
     return project.projectTypeTraits.isZZXV3;
 }
 
-// zZX V1 工程：渲染后端是 SGL
+// zZX V1 工程：渲染后端是 ZZX 运行时
 export function isZZXV1Project(object: IEezObject) {
     const project = ProjectEditor.getProject(object);
     return (

@@ -9,7 +9,7 @@ import { ProjectEditor } from "project-editor/project-editor-interface";
 import { mostReadable } from "eez-studio-shared/color";
 import type { ProjectStore } from "project-editor/store";
 
-// zZX 家族：V1（SGL 后端）和 V3（LVGL 后端）共用同一套面板规则
+// zZX 家族：V1（ZZX 运行时）和 V3（LVGL 后端）共用同一套面板规则
 function isZzxFamily(projectType: ProjectType) {
     return (
         projectType === ProjectType.ZZX || projectType === ProjectType.ZZX_V3

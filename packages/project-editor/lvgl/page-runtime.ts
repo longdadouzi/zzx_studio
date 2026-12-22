@@ -48,6 +48,7 @@ import {
     getLvglStylePropCode,
     getLvglWasmFlowRuntimeConstructor
 } from "project-editor/lvgl/lvgl-versions";
+import { getZzxWasmFlowRuntimeConstructor } from "project-editor/zzx/wasm";
 import type { IFlowContext } from "project-editor/flow/flow-interfaces";
 import {
     LVGLStylePropCode,
@@ -170,6 +171,13 @@ export abstract class LVGLPageRuntime {
 
     get project() {
         return this.projectStore.project;
+    }
+
+    /* ZZX 工程用自建的 zzxV3 wasm，里面带 ZZX 自己的控件 */
+    get wasmFlowRuntimeConstructor() {
+        return this.projectStore.projectTypeTraits.isZZX
+            ? getZzxWasmFlowRuntimeConstructor()
+            : getLvglWasmFlowRuntimeConstructor(this.lvglVersion);
     }
 
     get isV9() {
@@ -755,7 +763,7 @@ export class LVGLPageEditorRuntime extends LVGLPageRuntime {
             return;
         }
 
-        const wasm = getLvglWasmFlowRuntimeConstructor(this.lvglVersion)(
+        const wasm = this.wasmFlowRuntimeConstructor(
             async () => {
                 await this.preloadImages();
 
@@ -985,7 +993,7 @@ export class LVGLNonActivePageViewerRuntime extends LVGLPageRuntime {
     }
 
     mount() {
-        this.wasm = getLvglWasmFlowRuntimeConstructor(this.lvglVersion)(
+        this.wasm = this.wasmFlowRuntimeConstructor(
             async () => {
                 runInAction(() => {
                     this.page._lvglRuntime = this;
@@ -1726,7 +1734,7 @@ export class LVGLStylesEditorRuntime extends LVGLPageRuntime {
             return;
         }
 
-        const wasm = getLvglWasmFlowRuntimeConstructor(this.lvglVersion)(
+        const wasm = this.wasmFlowRuntimeConstructor(
             async () => {
                 if (this.wasm != wasm) {
                     return;

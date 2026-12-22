@@ -369,7 +369,7 @@ export const paintAnalogClock: ZzxPainter = (
     fillCircle(ctx, cx - 1, cy - 1, Math.max(hubR - 2, 0), style.bgColor, style.bgOpa);
 };
 
-/** SGL 的 sgl_color_mixer：factor=0 得 bg，factor=255 得 fg */
+/** 颜色混合：factor=0 得 bg，factor=255 得 fg */
 export function mixColor(fg: string, bg: string, factor: number): string {
     const fgRgb = parseRgb(fg);
     const bgRgb = parseRgb(bg);

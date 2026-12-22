@@ -24,7 +24,7 @@ export const ZZX_EVENTS = {
     keyPressed: { code: 5, paramExpressionType: "event" }
 } as WidgetEvents;
 
-/** 键盘类控件没有「按下」那一档：它跟「按键」撞同一个 SGL 事件，挂两个会两头都触发 */
+/** 键盘类控件没有「按下」那一档：它跟「按键」撞同一个 ZZX 事件，挂两个会两头都触发 */
 const ZZX_KEYBOARD_EVENTS = {
     clicked: { code: 1, paramExpressionType: "event" },
     released: { code: 3, paramExpressionType: "event" },

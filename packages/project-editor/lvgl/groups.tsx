@@ -489,14 +489,14 @@ const feature: ProjectEditorFeature = {
     type: PropertyType.Object,
     typeClass: LVGLGroups,
     icon: "material:view_compact",
-    // SGL 项目下隐藏
+    // ZZX V1 项目下隐藏
     enumerable: object => {
         try {
             const projectStore = (object as any)._store;
             if (!projectStore) {
                 return true;
             }
-            return !(projectStore.projectTypeTraits as any).isSGL;
+            return !(projectStore.projectTypeTraits as any).isZZXV1;
         } catch (e) {
             return true;
         }

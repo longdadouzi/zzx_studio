@@ -3,7 +3,7 @@ import { getListParent, listItemRect } from "../list-layout";
 import { ZzxRect } from "./types";
 
 ////////////////////////////////////////////////////////////////////////////////
-// 控件树遍历 —— 绝对坐标按父子累加，和 SGL 的 sgl_obj_set_pos 一致
+// 控件树遍历 —— 绝对坐标按父子累加，和设备端设位置一致
 ////////////////////////////////////////////////////////////////////////////////
 
 function resolveSize(
@@ -47,7 +47,7 @@ function isHidden(widget: ZzxWidget): boolean {
     return widget.hiddenFlag === true || widget.hiddenInEditor === true;
 }
 
-/** 列表的子项：位置和行高由列表给，和 SGL 的 viewlist 一致 */
+/** 列表的子项：位置和行高由列表给，和设备端列表一致 */
 function listChildRect(list: any, widget: ZzxWidget, listRect: ZzxRect): ZzxRect {
     const item = listItemRect(list, list.children.indexOf(widget), listRect.w);
     return {

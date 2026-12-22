@@ -3,14 +3,14 @@ import { resolveFont } from "../style";
 import { ZzxPainter } from "../types";
 
 ////////////////////////////////////////////////////////////////////////////////
-// 步进器 —— 按 SGL 的 sgl_stepper_construct_cb 画：左 [-] / 中间数值 / 右 [+]
+// 步进器 —— 按 ZZX 控件语义画：左 [-] / 中间数值 / 右 [+]
 // 数值不带前导零、没有光标；底色和边框不透明（V1 不吃 bg_opa）
 ////////////////////////////////////////////////////////////////////////////////
 
-// SGL 的 sign_dis_color 没有 setter，永远是创建时那个值
+// sign_dis_color 没有 setter，永远是创建时那个值
 const SIGN_DISABLED_COLOR = "rgb(90,98,114)";
 
-/** 定点值 → 显示文本，和 SGL 的 sgl_stepper_format 同一套 */
+/** 定点值 → 显示文本，按定点格式规则 */
 function formatValue(value: number, decimals: number): string {
     const divisor = Math.pow(10, decimals);
     const neg = value < 0;

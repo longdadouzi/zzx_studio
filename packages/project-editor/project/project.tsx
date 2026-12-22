@@ -790,7 +790,7 @@ export const PROJECT_TYPE_NAMES: { [key: string]: string } = {
     [ProjectType.ZZX_V3]: "zZX V3"
 };
 
-// zZX 家族：V1（SGL 后端）与 V3（LVGL 后端），工程设置项共用
+// zZX 家族：V1（ZZX 运行时）与 V3（LVGL 后端），工程设置项共用
 export function isZzxProjectType(projectType: ProjectType) {
     return projectType === ProjectType.ZZX || projectType === ProjectType.ZZX_V3;
 }

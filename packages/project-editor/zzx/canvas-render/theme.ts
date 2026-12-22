@@ -1,7 +1,7 @@
 import { ZzxTheme } from "./types";
 
 ////////////////////////////////////////////////////////////////////////////////
-// 主题色板 —— 对应 SGL 的 SGL_DEFAULT_* 系列（sgl_theme.h）
+// 主题色板 —— 对应设备端的默认色系列
 ////////////////////////////////////////////////////////////////////////////////
 
 export function createTheme(dark: boolean): ZzxTheme {
@@ -27,7 +27,7 @@ export type ZzxStyleDefaults = {
     borderWidth?: number;
     radius?: number;
     textColor?: string;
-    /** SGL 里 obj->focus 默认 1 → 边框被 mask 掉 */
+    /** 设备端 obj->focus 默认 1 → 边框被 mask 掉 */
     borderMasked?: boolean;
 };
 
