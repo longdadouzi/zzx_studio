@@ -76,6 +76,7 @@ import {
     zzxUserWidgetAddr
 } from "project-editor/zzx/zzx-addresses";
 import { ZzxAddrProperty } from "project-editor/zzx/addr-property";
+import { ZzxStartPageProperty } from "project-editor/zzx/start-page-property";
 import { showGenericDialog } from "eez-studio-ui/generic-dialog";
 import { validators } from "eez-studio-shared/validation";
 import * as eezGuiDraw from "project-editor/flow/editor/eez-gui-draw";
@@ -288,6 +289,9 @@ export class Page extends Flow {
     /** ZZX 页地址：普通页 1 起，user_widget 模板 0x7000 起 */
     addr?: number;
 
+    /** ZZX 启动页标记：勾上的页是屏开机显示的那一页 */
+    startPage?: boolean;
+
     left: number;
     top: number;
     width: number;
@@ -349,6 +353,7 @@ export class Page extends Flow {
             usedIn: observable,
             closePageIfTouchedOutside: observable,
             addr: observable,
+            startPage: observable,
             left: observable,
             top: observable,
             width: observable,
@@ -373,6 +378,15 @@ export class Page extends Flow {
                 disabled: () => true,
                 propertyGridRowComponent: ZzxAddrProperty,
                 hideInPropertyGrid: (page: Page) => !isZzxProject(page),
+                hideInDocumentation: "all"
+            },
+            {
+                name: "startPage",
+                type: PropertyType.Boolean,
+                isOptional: true,
+                propertyGridRowComponent: ZzxStartPageProperty,
+                hideInPropertyGrid: (page: Page) =>
+                    !isZzxProject(page) || isZzxUserWidget(page),
                 hideInDocumentation: "all"
             },
             {
