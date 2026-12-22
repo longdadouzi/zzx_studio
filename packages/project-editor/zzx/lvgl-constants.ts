@@ -743,6 +743,39 @@ export const ROLLER_MODES = {
     INFINITE: 1
 };
 
+// Roller 显示模式：文字 / 图片 / 图片+文字
+export const ROLLER_DISPLAY_MODES = {
+    TEXT: 0,
+    IMAGE: 1,
+    IMAGE_TEXT: 2
+};
+
+// Roller 滚动方向
+export const ROLLER_DIRECTIONS = {
+    VERTICAL: 0,
+    HORIZONTAL: 1
+};
+
+// Roller 文字绘制方向
+export const ROLLER_TEXT_DIRS = {
+    HORIZONTAL: 0,
+    VERTICAL: 1
+};
+
+// Roller 文字相对图片的位置（垂直方向用上/下，水平方向用左/右）
+export const ROLLER_TEXT_POSITIONS = {
+    TOP: 0,
+    BOTTOM: 1,
+    LEFT: 2,
+    RIGHT: 3
+};
+
+// Roller 选中背景：盖住图片 / 只作文字背景
+export const ROLLER_SELECTED_BG_MODES = {
+    COVER: 0,
+    TEXT: 1
+};
+
 // lv_bar_mode_t
 export const BAR_MODES = {
     NORMAL: 0,

@@ -9,7 +9,16 @@ import { ProjectType } from "project-editor/project/project";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 
-import { lvglStates, lvglStates_V9_5_0, ROLLER_MODES } from "project-editor/zzx/lvgl-constants";
+import {
+    lvglStates,
+    lvglStates_V9_5_0,
+    ROLLER_MODES,
+    ROLLER_DISPLAY_MODES,
+    ROLLER_DIRECTIONS,
+    ROLLER_TEXT_DIRS,
+    ROLLER_TEXT_POSITIONS,
+    ROLLER_SELECTED_BG_MODES
+} from "project-editor/zzx/lvgl-constants";
 
 import { ZzxWidget } from "./internal";
 import {
@@ -62,6 +71,36 @@ export class ZzxRollerWidget extends ZzxWidget {
 
     mode: keyof typeof ROLLER_MODES;
 
+    /** 显示模式：文字 / 图片 / 图片+文字 */
+    displayMode: keyof typeof ROLLER_DISPLAY_MODES;
+
+    /** 滚动方向：垂直 / 水平 */
+    direction: keyof typeof ROLLER_DIRECTIONS;
+
+    /** 文字绘制方向：横排 / 竖排 */
+    textDir: keyof typeof ROLLER_TEXT_DIRS;
+
+    /** 文字相对图片的位置 */
+    textPos: keyof typeof ROLLER_TEXT_POSITIONS;
+
+    /** 选中背景：盖住图片 / 只作文字背景 */
+    selectedBgMode: keyof typeof ROLLER_SELECTED_BG_MODES;
+
+    /** 弧形排布的角度范围（0.1 度），0 = 直线排布 */
+    arc: number;
+
+    /** 圆弧半径（像素） */
+    arcRadius: number;
+
+    /** 选中带圆角（像素），0 = 跟样式里的选中带圆角 */
+    bandRadius: number;
+
+    /** 每项未选中的图片（位图资源，成员按选项顺序排） */
+    itemImages: string;
+
+    /** 每项选中的图片（位图资源，成员按选项顺序排） */
+    itemImagesSelected: string;
+
     static classInfo = makeDerivedClassInfo(ZzxWidget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
             projectType === ProjectType.ZZX,
@@ -98,6 +137,102 @@ export class ZzxRollerWidget extends ZzxWidget {
                 })),
                 enumDisallowUndefined: true,
                 propertyGridGroup: specificGroup
+            },
+            {
+                name: "displayMode",
+                type: PropertyType.Enum,
+                enumItems: Object.keys(ROLLER_DISPLAY_MODES).map(id => ({
+                    id,
+                    label: id
+                })),
+                enumDisallowUndefined: true,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "direction",
+                type: PropertyType.Enum,
+                enumItems: Object.keys(ROLLER_DIRECTIONS).map(id => ({
+                    id,
+                    label: id
+                })),
+                enumDisallowUndefined: true,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "textDir",
+                type: PropertyType.Enum,
+                enumItems: Object.keys(ROLLER_TEXT_DIRS).map(id => ({
+                    id,
+                    label: id
+                })),
+                enumDisallowUndefined: true,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "textPos",
+                type: PropertyType.Enum,
+                enumItems: (object: any) =>
+                    Object.keys(ROLLER_TEXT_POSITIONS)
+                        .filter(id => {
+                            /* 垂直方向只有上下，水平方向只有左右 */
+                            const vertical = object.direction != "HORIZONTAL";
+                            return vertical
+                                ? id == "TOP" || id == "BOTTOM"
+                                : id == "LEFT" || id == "RIGHT";
+                        })
+                        .map(id => ({
+                            id,
+                            label: id
+                        })),
+                enumDisallowUndefined: true,
+                propertyGridGroup: specificGroup,
+                hideInPropertyGrid: (widget: ZzxRollerWidget) =>
+                    widget.displayMode != "IMAGE_TEXT"
+            },
+            {
+                name: "selectedBgMode",
+                type: PropertyType.Enum,
+                enumItems: Object.keys(ROLLER_SELECTED_BG_MODES).map(id => ({
+                    id,
+                    label: id
+                })),
+                enumDisallowUndefined: true,
+                propertyGridGroup: specificGroup,
+                hideInPropertyGrid: (widget: ZzxRollerWidget) =>
+                    widget.displayMode == "TEXT"
+            },
+            {
+                name: "arc",
+                type: PropertyType.Number,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "arcRadius",
+                type: PropertyType.Number,
+                propertyGridGroup: specificGroup,
+                hideInPropertyGrid: (widget: ZzxRollerWidget) =>
+                    !widget.arc
+            },
+            {
+                name: "bandRadius",
+                type: PropertyType.Number,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "itemImages",
+                type: PropertyType.ObjectReference,
+                referencedObjectCollectionPath: "bitmaps",
+                propertyGridGroup: specificGroup,
+                hideInPropertyGrid: (widget: ZzxRollerWidget) =>
+                    widget.displayMode == "TEXT"
+            },
+            {
+                name: "itemImagesSelected",
+                type: PropertyType.ObjectReference,
+                referencedObjectCollectionPath: "bitmaps",
+                propertyGridGroup: specificGroup,
+                hideInPropertyGrid: (widget: ZzxRollerWidget) =>
+                    widget.displayMode == "TEXT"
             }
         ],
 
@@ -111,7 +246,15 @@ export class ZzxRollerWidget extends ZzxWidget {
             optionsType: "literal",
             selected: 0,
             selectedType: "literal",
-            mode: "NORMAL"
+            mode: "NORMAL",
+            displayMode: "TEXT",
+            direction: "VERTICAL",
+            textDir: "HORIZONTAL",
+            textPos: "TOP",
+            selectedBgMode: "COVER",
+            arc: 0,
+            arcRadius: 0,
+            bandRadius: 0
         },
 
         beforeLoadHook: (
@@ -125,6 +268,31 @@ export class ZzxRollerWidget extends ZzxWidget {
             if (jsObject.selected == undefined) {
                 jsObject.selected = 0;
                 jsObject.selectedType = "literal";
+            }
+
+            if (jsObject.displayMode == undefined) {
+                jsObject.displayMode = "TEXT";
+            }
+            if (jsObject.direction == undefined) {
+                jsObject.direction = "VERTICAL";
+            }
+            if (jsObject.textDir == undefined) {
+                jsObject.textDir = "HORIZONTAL";
+            }
+            if (jsObject.textPos == undefined) {
+                jsObject.textPos = "TOP";
+            }
+            if (jsObject.selectedBgMode == undefined) {
+                jsObject.selectedBgMode = "COVER";
+            }
+            if (jsObject.arc == undefined) {
+                jsObject.arc = 0;
+            }
+            if (jsObject.arcRadius == undefined) {
+                jsObject.arcRadius = 0;
+            }
+            if (jsObject.bandRadius == undefined) {
+                jsObject.bandRadius = 0;
             }
         },
 
@@ -165,7 +333,17 @@ export class ZzxRollerWidget extends ZzxWidget {
             optionsType: observable,
             selected: observable,
             selectedType: observable,
-            mode: observable
+            mode: observable,
+            displayMode: observable,
+            direction: observable,
+            textDir: observable,
+            textPos: observable,
+            selectedBgMode: observable,
+            arc: observable,
+            arcRadius: observable,
+            bandRadius: observable,
+            itemImages: observable,
+            itemImagesSelected: observable
         });
     }
 
