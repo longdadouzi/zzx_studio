@@ -44,6 +44,7 @@ export const VariablesTab = observer(
 
             const items: SubNavigationItem[] = [
                 {
+                    id: NavigationStore.VARIABLES_SUB_NAVIGATION_ITEM_GLOBAL,
                     name: _("ui.global"),
                     component: (
                         <ListNavigation
@@ -65,6 +66,7 @@ export const VariablesTab = observer(
             if (this.context.projectTypeTraits.hasFlowSupport) {
                 if (this.localVariables) {
                     items.push({
+                        id: NavigationStore.VARIABLES_SUB_NAVIGATION_ITEM_LOCAL,
                         name: _("ui.local"),
                         component: (
                             <ListNavigation
@@ -83,6 +85,7 @@ export const VariablesTab = observer(
                 // ZZX 运行时只有 integer / boolean / string，没有结构体
                 if (!isZZX) {
                     items.push({
+                        id: NavigationStore.VARIABLES_SUB_NAVIGATION_ITEM_STRUCTS,
                         name: _("ui.structs"),
                         component: (
                             <ListNavigation
@@ -105,6 +108,7 @@ export const VariablesTab = observer(
             // ZZX 没有枚举类型
             if (!isZZX) {
                 items.push({
+                    id: NavigationStore.VARIABLES_SUB_NAVIGATION_ITEM_ENUMS,
                     name: _("ui.enums"),
                     component: (
                         <ListNavigation

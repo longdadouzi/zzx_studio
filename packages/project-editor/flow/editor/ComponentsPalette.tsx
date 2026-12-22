@@ -226,11 +226,13 @@ export const ComponentsPalette = observer(
         get items(): SubNavigationItem[] {
             return [
                 {
+                    id: NavigationStore.COMPONENTS_PALETTE_SUB_NAVIGATION_ITEM_WIDGETS,
                     name: _("lvgl.widgets"),
                     component: <ComponentsPalette1 type="widgets" />,
                     numItems: 0
                 },
                 {
+                    id: NavigationStore.COMPONENTS_PALETTE_SUB_NAVIGATION_ITEM_ACTIONS,
                     name: _("lvgl.actions"),
                     component: <ComponentsPalette1 type="actions" />,
                     numItems: 0

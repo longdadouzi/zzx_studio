@@ -6,6 +6,8 @@ import { ProjectContext } from "project-editor/project/context";
 import classNames from "classnames";
 
 export interface SubNavigationItem {
+    /** 稳定标识：程序按它切换页签，界面文字翻译变了也不影响 */
+    id?: string;
     name: string;
     component: React.ReactNode;
     numItems: number;
@@ -30,26 +32,35 @@ export const SubNavigation = observer(
             });
         }
 
+        getItemKey(item: SubNavigationItem) {
+            return item.id ?? item.name;
+        }
+
         get selectedItem() {
             const selectedItem =
                 this.context.navigationStore.subnavigationSelectedItems[
                     this.props.id
                 ];
 
-            if (
-                selectedItem != undefined &&
-                this.props.items.find(item => item.name == selectedItem)
-            ) {
-                return selectedItem;
+            if (selectedItem != undefined) {
+                /* 标识对不上时再按界面文字找一次：老工程存的是翻译后的文字 */
+                const item = this.props.items.find(
+                    item =>
+                        this.getItemKey(item) == selectedItem ||
+                        item.name == selectedItem
+                );
+                if (item) {
+                    return this.getItemKey(item);
+                }
             }
 
-            return this.props.items[0].name;
+            return this.getItemKey(this.props.items[0]);
         }
 
-        selectItem(name: string) {
+        selectItem(key: string) {
             this.context.navigationStore.subnavigationSelectedItems[
                 this.props.id
-            ] = name;
+            ] = key;
         }
 
         render() {
@@ -61,13 +72,17 @@ export const SubNavigation = observer(
                     <ul className="nav nav-pills">
                         {this.props.items.map(item => (
                             <li
-                                key={item.name}
+                                key={this.getItemKey(item)}
                                 className="nav-item"
-                                onClick={() => this.selectItem(item.name)}
+                                onClick={() =>
+                                    this.selectItem(this.getItemKey(item))
+                                }
                             >
                                 <a
                                     className={classNames("nav-link", {
-                                        active: this.selectedItem == item.name
+                                        active:
+                                            this.selectedItem ==
+                                            this.getItemKey(item)
                                     })}
                                     href="#"
                                 >
@@ -91,7 +106,8 @@ export const SubNavigation = observer(
                     </ul>
                     <div>
                         {this.props.items.find(
-                            item => item.name == this.selectedItem
+                            item =>
+                                this.getItemKey(item) == this.selectedItem
                         )?.component ?? null}
                     </div>
                 </div>
