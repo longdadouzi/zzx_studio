@@ -8,13 +8,25 @@ import { ChildProcess, spawn } from "child_process";
 // ZZX 的产物是 .zzb 二进制（MCU 上的 zx_unpack_v1 直接读），不生成 LVGL 那套 C 代码
 ////////////////////////////////////////////////////////////////////////////////
 
-// ZZXHMI 的位置：环境变量 > 安装目录旁边 > 同父目录的 HMI 子目录
+// ZZXHMI 的位置：开发模式用 Debug 版，打包版用 Release 版
 const ZZXHMI_EXE = resolveZzxHmiExe();
 
+/** 开发模式（npm start）还是打包出来的正式版 */
+function isDevStudio(): boolean {
+    return process.env.NODE_ENV === "development";
+}
+
 function resolveZzxHmiExe(): string {
-    const fromEnv = (process.env.ZZXHMI_EXE || "").trim();
-    if (fromEnv) {
-        return fromEnv;
+    // 开发模式用 Debug 版，打包版用 Release 版
+    const envNames = isDevStudio()
+        ? ["ZZXHMI_EXE_DEBUG", "ZZXHMI_EXE"]
+        : ["ZZXHMI_EXE"];
+
+    for (const name of envNames) {
+        const value = (process.env[name] || "").trim();
+        if (value) {
+            return value;
+        }
     }
 
     // 装在同一目录下的 ZZXHMI（发布包布局）
@@ -35,7 +47,7 @@ function resolveZzxHmiExe(): string {
     }
 
     // 找不到就交回空串，调用方会提示「找不到 ZZXHMI」。
-    // 开发机上把环境变量 ZZXHMI_EXE 指到本机的 ZzxHmi.exe 即可。
+    // 开发机上把环境变量 ZZXHMI_EXE_DEBUG 指到本机的 ZzxHmi.exe 即可。
     return "";
 }
 
@@ -44,7 +56,8 @@ function missingZzxHmiMessage(): string {
     if (ZZXHMI_EXE) {
         return `找不到 ZZXHMI：${ZZXHMI_EXE}`;
     }
-    return "找不到 ZZXHMI：请把环境变量 ZZXHMI_EXE 指到 ZzxHmi.exe";
+    const name = isDevStudio() ? "ZZXHMI_EXE_DEBUG" : "ZZXHMI_EXE";
+    return `找不到 ZZXHMI：请把环境变量 ${name} 指到 ZzxHmi.exe`;
 }
 
 /** 记下 Studio 自己起的 ZZXHMI 进程，Studio 退出时按 PID 收掉 */
