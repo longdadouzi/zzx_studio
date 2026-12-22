@@ -15,7 +15,7 @@ import { getComponentName } from "project-editor/flow/components/components-regi
 import type { ZzxWidget } from "project-editor/zzx/widgets";
 import type { ZzxPageRuntime } from "project-editor/zzx/page-runtime";
 import { evalConstantExpression } from "project-editor/flow/expression";
-import { ZZX_USER_WIDGET_ADDR_MIN } from "project-editor/zzx/zzx-addresses";
+import { ZZX_USER_WIDGET_ADDR_MIN, zzxFmtAddr } from "project-editor/zzx/zzx-addresses";
 import { getListParent } from "project-editor/zzx/list-layout";
 import { findZzxWidgetClass } from "project-editor/zzx/zzx-family";
 
@@ -45,7 +45,7 @@ export function getZzxWidgetTargetLabel(widget: ZzxWidget) {
     const name = getZzxWidgetTypeName(widget);
 
     return widget.addr !== undefined
-        ? `${name} #${widget.addr}`
+        ? `${name} #${zzxFmtAddr(widget.addr)}`
         : `${name} [${widget.objID.substr(0, 8)}]`;
 }
 

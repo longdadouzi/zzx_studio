@@ -66,39 +66,63 @@ export function getAllComponentClasses(
     });
 
     const userWidgets: IObjectClassInfo[] = [];
-    // ZZX 的用户控件是模板，运行时实例化，控件面板里不放
-    if (
-        baseClass == ProjectEditor.WidgetClass &&
-        !isZzxFamily(projectStore.project.settings.general.projectType)
-    ) {
-        for (const pageAsset of projectStore.project._assets.pages) {
-            if (pageAsset.page.isUsedAsUserWidget) {
-                const widgetName =
-                    projectStore.projectTypeTraits.isLVGL ||
-                    isZzxFamily(
-                        projectStore.project.settings.general.projectType
-                    )
-                    ? "LVGLUserWidgetWidget"
-                    : "UserWidgetWidget";
+    if (baseClass == ProjectEditor.WidgetClass) {
+        if (isZzxFamily(projectStore.project.settings.general.projectType)) {
+            // ZZX 的用户控件：每个模板一条，拖进页面就是一个绑定了模板的实例
+            const projectType =
+                projectStore.project.settings.general.projectType;
+            const widgetName =
+                projectType === ProjectType.ZZX_V3
+                    ? "ZzxV3UserWidgetWidget"
+                    : "ZzxUserWidgetWidget";
 
+            for (const page of projectStore.project.userWidgets || []) {
                 userWidgets.push({
-                    id: `${widgetName}<${pageAsset.name}>`,
+                    id: `${widgetName}<${page.name}>`,
                     name: widgetName,
                     objectClass:
+                        projectType === ProjectType.ZZX_V3
+                            ? ProjectEditor.ZzxV3UserWidgetWidgetClass
+                            : ProjectEditor.ZzxUserWidgetWidgetClass,
+                    displayName: page.name,
+                    componentPaletteGroupName: "!7User Widgets",
+                    props: {
+                        userWidgetPageName: page.name,
+                        width: page.width,
+                        height: page.height
+                    }
+                });
+            }
+        } else {
+            for (const pageAsset of projectStore.project._assets.pages) {
+                if (pageAsset.page.isUsedAsUserWidget) {
+                    const widgetName =
                         projectStore.projectTypeTraits.isLVGL ||
                         isZzxFamily(
                             projectStore.project.settings.general.projectType
                         )
-                        ? ProjectEditor.LVGLUserWidgetWidgetClass
-                        : ProjectEditor.UserWidgetWidgetClass,
-                    displayName: pageAsset.name,
-                    componentPaletteGroupName: "!7User Widgets",
-                    props: {
-                        userWidgetPageName: pageAsset.name,
-                        width: pageAsset.page.width,
-                        height: pageAsset.page.height
-                    }
-                });
+                            ? "LVGLUserWidgetWidget"
+                            : "UserWidgetWidget";
+
+                    userWidgets.push({
+                        id: `${widgetName}<${pageAsset.name}>`,
+                        name: widgetName,
+                        objectClass:
+                            projectStore.projectTypeTraits.isLVGL ||
+                            isZzxFamily(
+                                projectStore.project.settings.general.projectType
+                            )
+                                ? ProjectEditor.LVGLUserWidgetWidgetClass
+                                : ProjectEditor.UserWidgetWidgetClass,
+                        displayName: pageAsset.name,
+                        componentPaletteGroupName: "!7User Widgets",
+                        props: {
+                            userWidgetPageName: pageAsset.name,
+                            width: pageAsset.page.width,
+                            height: pageAsset.page.height
+                        }
+                    });
+                }
             }
         }
 

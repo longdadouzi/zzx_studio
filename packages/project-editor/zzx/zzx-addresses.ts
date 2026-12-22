@@ -1,5 +1,8 @@
 import { ProjectEditor } from "project-editor/project-editor-interface";
-import { zzxRenderTypeName } from "project-editor/zzx/zzx-family";
+import {
+    isZzxUserWidgetWidget,
+    zzxRenderTypeName
+} from "project-editor/zzx/zzx-family";
 
 import type { Page } from "project-editor/features/page/page";
 import type { Variable } from "project-editor/features/variable/variable";
@@ -37,6 +40,14 @@ export function hasZzxAddr(object: any): boolean {
     return typeof object?.addr === "number";
 }
 
+/** 地址统一按 0x 十六进制显示 */
+export function zzxFmtAddr(addr: number | undefined): string | undefined {
+    if (typeof addr !== "number") {
+        return undefined;
+    }
+    return "0x" + addr.toString(16).toUpperCase();
+}
+
 /** 本页已占用的页内号（控件 + 页内局部变量） */
 export function zzxUsedPageLocalAddrs(page: Page): Set<number> {
     const used = new Set<number>();
@@ -59,7 +70,84 @@ export function zzxUsedPageLocalAddrs(page: Page): Set<number> {
         }
     }
 
+    // 静态 user_widget 实例整段占号：容器 + 内联展开的模板控件
+    for (const instance of zzxUserWidgetInstances(page)) {
+        const size = zzxUserWidgetInstanceBlockSize(instance);
+        for (let i = 0; i < size; i++) {
+            used.add(instance.addr + i);
+        }
+    }
+
     return used;
+}
+
+/** 本页里的静态 user_widget 实例 */
+export function zzxUserWidgetInstances(page: Page): any[] {
+    const result: any[] = [];
+
+    const visit = (components: any[]) => {
+        for (const component of components || []) {
+            if (isZzxUserWidgetWidget(component)) {
+                result.push(component);
+            }
+            if (component.children) {
+                visit(component.children);
+            }
+        }
+    };
+    visit(page.components);
+
+    return result;
+}
+
+/** 实例引用的 user_widget 模板页 */
+export function zzxUserWidgetTemplateOf(component: any): any | undefined {
+    const name = component?.userWidgetPageName;
+    if (!name) {
+        return undefined;
+    }
+    try {
+        const project = ProjectEditor.getProject(component);
+        return (project?.userWidgets || []).find(
+            (page: any) => page.name === name
+        );
+    } catch (err) {
+        return undefined;
+    }
+}
+
+/** 模板页里最大的控件号 —— 静态实例按它预留号段 */
+export function zzxUserWidgetTemplateMaxAddr(template: any): number {
+    let max = -1;
+
+    const visit = (components: any[]) => {
+        for (const component of components || []) {
+            if (
+                typeof component.addr === "number" &&
+                component.addr > max
+            ) {
+                max = component.addr;
+            }
+            if (component.children) {
+                visit(component.children);
+            }
+        }
+    };
+    visit(template?.components || []);
+
+    return max;
+}
+
+/** 静态实例占的号段大小：容器 1 个 + 模板内控件（最大模板号 + 1）个 */
+export function zzxUserWidgetInstanceBlockSize(component: any): number {
+    if (!isZzxUserWidgetWidget(component)) {
+        return 1;
+    }
+    const template = zzxUserWidgetTemplateOf(component);
+    if (!template) {
+        return 1;
+    }
+    return zzxUserWidgetTemplateMaxAddr(template) + 2;
 }
 
 /** 页内号段里的最小空闲号；段满了返回 undefined */
@@ -71,6 +159,34 @@ export function zzxNextPageLocalAddr(page: Page): number | undefined {
         addr++
     ) {
         if (!used.has(addr)) {
+            return addr;
+        }
+    }
+    return undefined;
+}
+
+/** 页内号段里能放下 size 个连续号的最小起点；放不下返回 undefined */
+export function zzxNextPageLocalAddrBlock(
+    page: Page,
+    size: number
+): number | undefined {
+    if (size <= 1) {
+        return zzxNextPageLocalAddr(page);
+    }
+    const used = zzxUsedPageLocalAddrs(page);
+    for (
+        let addr = ZZX_PAGE_LOCAL_ADDR_MIN;
+        addr + size - 1 <= ZZX_PAGE_LOCAL_ADDR_MAX;
+        addr++
+    ) {
+        let free = true;
+        for (let i = 0; i < size; i++) {
+            if (used.has(addr + i)) {
+                free = false;
+                break;
+            }
+        }
+        if (free) {
             return addr;
         }
     }
@@ -136,7 +252,12 @@ export function zzxAssignComponentAddr(component: any) {
         return;
     }
 
-    const addr = zzxNextPageLocalAddr(page);
+    // 静态 user_widget 实例要连着一段号（容器 + 内联展开的模板控件）
+    const blockSize = zzxUserWidgetInstanceBlockSize(component);
+    const addr =
+        blockSize > 1
+            ? zzxNextPageLocalAddrBlock(page, blockSize)
+            : zzxNextPageLocalAddr(page);
     if (addr === undefined) {
         return;
     }
@@ -237,7 +358,15 @@ export function zzxBackfillAddresses(project: any) {
     for (const page of pages) {
         const visit = (components: any[]) => {
             for (const component of components || []) {
-                if (typeof component.addr !== "number") {
+                if (isZzxUserWidgetWidget(component)) {
+                    // 模板改了以后号段可能不够用 —— 重新给一段
+                    if (
+                        typeof component.addr !== "number" ||
+                        zzxUserWidgetBlockClash(page, component)
+                    ) {
+                        zzxAssignComponentAddr(component);
+                    }
+                } else if (typeof component.addr !== "number") {
                     zzxAssignComponentAddr(component);
                 }
                 if (component.children) {
@@ -253,4 +382,21 @@ export function zzxBackfillAddresses(project: any) {
             }
         }
     }
+}
+
+/** 实例的号段是不是被别的控件占了 */
+function zzxUserWidgetBlockClash(page: Page, instance: any): boolean {
+    const size = zzxUserWidgetInstanceBlockSize(instance);
+    const used = zzxUsedPageLocalAddrs(page);
+
+    for (let i = 0; i < size; i++) {
+        used.delete(instance.addr + i);
+    }
+    for (let i = 0; i < size; i++) {
+        if (used.has(instance.addr + i)) {
+            return true;
+        }
+    }
+
+    return false;
 }

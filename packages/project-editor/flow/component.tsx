@@ -113,7 +113,11 @@ import {
 import { expressionBuilder } from "./expression/ExpressionBuilder";
 import { getComponentName } from "project-editor/flow/components/components-registry";
 import { ProjectEditor } from "project-editor/project-editor-interface";
-import { zzxAssignComponentAddr } from "project-editor/zzx/zzx-addresses";
+import {
+    zzxAssignComponentAddr,
+    zzxFmtAddr
+} from "project-editor/zzx/zzx-addresses";
+import { ZzxAddrProperty } from "project-editor/zzx/addr-property";
 import { FLOW_ITERATOR_INDEX_VARIABLE } from "project-editor/features/variable/defs";
 import type {
     EnumItems,
@@ -1764,7 +1768,7 @@ export class Component extends EezObject {
                             className="font-monospace"
                             style={{ opacity: 0.5, marginLeft: 8 }}
                         >
-                            #{component.addr}
+                            #{zzxFmtAddr(component.addr)}
                         </em>
                     )}
                 </>
@@ -1781,6 +1785,7 @@ export class Component extends EezObject {
                 type: PropertyType.Number,
                 isOptional: true,
                 disabled: () => true,
+                propertyGridRowComponent: ZzxAddrProperty,
                 hideInPropertyGrid: (component: Component) =>
                     !(isZzxWidget(component)),
                 hideInDocumentation: "all"

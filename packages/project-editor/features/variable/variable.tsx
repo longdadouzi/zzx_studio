@@ -80,8 +80,10 @@ import {
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import {
     isZzxProject,
-    zzxAssignVariableAddr
+    zzxAssignVariableAddr,
+    zzxFmtAddr
 } from "project-editor/zzx/zzx-addresses";
+import { ZzxAddrProperty } from "project-editor/zzx/addr-property";
 import { generalGroup } from "project-editor/ui-components/PropertyGrid/groups";
 import { RenderVariableStatusPropertyUI } from "project-editor/features/variable/global-variable-status";
 import { VARIABLE_ICON } from "project-editor/ui-components/icons";
@@ -400,6 +402,7 @@ export class Variable extends EezObject {
                 type: PropertyType.Number,
                 isOptional: true,
                 disabled: () => true,
+                propertyGridRowComponent: ZzxAddrProperty,
                 hideInPropertyGrid: (variable: Variable) =>
                     !isZzxProject(variable),
                 hideInDocumentation: "all"
@@ -560,7 +563,7 @@ export class Variable extends EezObject {
                             className="font-monospace"
                             style={{ opacity: 0.5, marginLeft: 8 }}
                         >
-                            @{variable.addr}
+                            @{zzxFmtAddr(variable.addr)}
                         </em>
                     )}
                     <em

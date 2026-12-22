@@ -67,7 +67,12 @@ import type { Assets, DataBuffer } from "project-editor/build/assets";
 import { buildWidget } from "project-editor/build/widgets";
 import { WIDGET_TYPE_CONTAINER } from "project-editor/flow/components/component-types";
 import { ProjectEditor } from "project-editor/project-editor-interface";
-import { zzxPageAddr } from "project-editor/zzx/zzx-addresses";
+import {
+    isZzxUserWidget,
+    zzxFmtAddr,
+    zzxPageAddr,
+    zzxUserWidgetAddr
+} from "project-editor/zzx/zzx-addresses";
 import { showGenericDialog } from "eez-studio-ui/generic-dialog";
 import { validators } from "eez-studio-shared/validation";
 import * as eezGuiDraw from "project-editor/flow/editor/eez-gui-draw";
@@ -536,7 +541,9 @@ export class Page extends Flow {
             if (page.isRuntimePageWithoutFlowState) {
                 label = <span style={{ opacity: 0.5 }}>{label}</span>;
             }
-            const addr = zzxPageAddr(page);
+            const addr = isZzxUserWidget(page)
+                ? zzxUserWidgetAddr(page)
+                : zzxPageAddr(page);
             return (
                 <>
                     {label}
@@ -545,7 +552,7 @@ export class Page extends Flow {
                             className="font-monospace"
                             style={{ opacity: 0.5, marginLeft: 8 }}
                         >
-                            #{addr}
+                            #{zzxFmtAddr(addr)}
                         </em>
                     )}
                 </>
