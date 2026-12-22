@@ -26,6 +26,7 @@ import {
 import { Toolbar } from "eez-studio-ui/toolbar";
 import { visitObjects } from "project-editor/core/search";
 import { CommentActionComponent } from "project-editor/flow/components/actions";
+import { isZzxUserWidgetChild } from "project-editor/zzx/user-widget-tree";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -108,7 +109,10 @@ export const PageStructure = observer(
                 this.componentContainerDisplayItem,
                 undefined,
                 (object: IEezObject) => {
-                    return object instanceof ProjectEditor.WidgetClass;
+                    return (
+                        object instanceof ProjectEditor.WidgetClass ||
+                        isZzxUserWidgetChild(object)
+                    );
                 },
                 true,
                 undefined,

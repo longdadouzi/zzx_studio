@@ -470,6 +470,9 @@ export interface ClassInfo {
 
     showTreeCollapseIcon?: "always" | "has-children" | "never";
 
+    /** 树里的虚拟子节点：对象模型里没有，但要在树里列出来 */
+    getTreeChildren?: (object: any) => IEezObject[] | undefined;
+
     getAdditionalFlowProperties?: (object: IEezObject) => PropertyInfo[];
 
     execute?: (context: IDashboardComponentContext) => void;

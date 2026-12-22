@@ -123,6 +123,16 @@ export class TreeObjectAdapter {
             return this.object.map(child => this.transformer(child));
         }
 
+        const classInfo = getClassInfo(this.object);
+
+        /* 虚拟子节点：对象模型里没有，但要在树里列出来 */
+        if (classInfo.getTreeChildren) {
+            const virtualChildren = classInfo.getTreeChildren(this.object);
+            if (virtualChildren) {
+                return virtualChildren.map(child => this.transformer(child));
+            }
+        }
+
         let properties = getClassInfo(this.object).properties.filter(
             propertyInfo =>
                 (propertyInfo.type === PropertyType.Object ||

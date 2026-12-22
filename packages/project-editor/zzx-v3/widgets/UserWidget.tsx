@@ -61,6 +61,7 @@ import type {
     SimulatorLVGLCode
 } from "project-editor/lvgl/to-lvgl-code";
 import { _ } from "eez-studio-shared/i18n";
+import { zzxUserWidgetTreeChildren } from "project-editor/zzx/user-widget-tree";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -113,6 +114,9 @@ export class ZzxV3UserWidgetWidget extends ZzxV3Widget {
 
         componentPaletteGroupName: "!1Basic",
         componentPaletteLabel: _("lvgl.widget.userwidget"),
+
+        getTreeChildren: (widget: ZzxV3UserWidgetWidget) =>
+            zzxUserWidgetTreeChildren(widget),
 
         label: (widget: ZzxV3UserWidgetWidget) => {
             let name = getComponentName(widget.type);
