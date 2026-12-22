@@ -300,7 +300,7 @@ export function zzxAssignVariableAddr(variable: Variable) {
 /** 给页分配地址：普通页 1 起，user_widget 模板 0x7000 起
  *
  *  地址写死在页对象上，删页不动别的页 —— MCU 那边的协议不用重写。
- *  分配只增不减：拿当前最大的号 + 1，删掉的号留洞。
+ *  分配和控件一样取最小空闲号：删掉的号空出来，新页接着用。
  */
 export function zzxAssignPageAddr(page: Page) {
     if (!isZzxProject(page)) {
@@ -333,19 +333,16 @@ export function zzxAssignPageAddr(page: Page) {
         return;
     }
 
+    /* 最小空闲号 */
     let next = min;
-    for (const p of pages) {
-        if (p === page) {
-            continue;
+    while (next <= max) {
+        const used = pages.some(
+            (p: any) => p !== page && p.addr === next
+        );
+        if (!used) {
+            break;
         }
-        if (
-            typeof p.addr === "number" &&
-            p.addr >= min &&
-            p.addr <= max &&
-            p.addr + 1 > next
-        ) {
-            next = p.addr + 1;
-        }
+        next++;
     }
 
     if (next > max) {
