@@ -20,6 +20,9 @@ import type { Variable } from "project-editor/features/variable/variable";
 
 export const ZZX_PAGE_ADDR_MIN = 1;
 
+/** 普通页地址段上限（user_widget 模板段从 0x7000 起） */
+export const ZZX_PAGE_ADDR_MAX = 0x6fff;
+
 export const ZZX_PAGE_LOCAL_ADDR_MIN = 0;
 export const ZZX_PAGE_LOCAL_ADDR_MAX = 0x0fff;
 
@@ -294,21 +297,70 @@ export function zzxAssignVariableAddr(variable: Variable) {
     variable.addr = addr;
 }
 
-/** 页地址：页在工程页列表里的序号 + 1 */
+/** 给页分配地址：普通页 1 起，user_widget 模板 0x7000 起
+ *
+ *  地址写死在页对象上，删页不动别的页 —— MCU 那边的协议不用重写。
+ *  分配只增不减：拿当前最大的号 + 1，删掉的号留洞。
+ */
+export function zzxAssignPageAddr(page: Page) {
+    if (!isZzxProject(page)) {
+        return;
+    }
+
+    let project: any;
+    try {
+        project = ProjectEditor.getProject(page);
+    } catch (err) {
+        return;
+    }
+
+    const isTemplate = (project.userWidgets || []).indexOf(page) >= 0;
+    const min = isTemplate ? ZZX_USER_WIDGET_ADDR_MIN : ZZX_PAGE_ADDR_MIN;
+    const max = isTemplate ? ZZX_USER_WIDGET_ADDR_MAX : ZZX_PAGE_ADDR_MAX;
+
+    const pages: any[] = [
+        ...(project.userPages || []),
+        ...(project.userWidgets || [])
+    ];
+
+    /* 已有地址且不跟别人撞 —— 保留不动 */
+    if (
+        typeof page.addr === "number" &&
+        page.addr >= min &&
+        page.addr <= max &&
+        !pages.some((p: any) => p !== page && p.addr === page.addr)
+    ) {
+        return;
+    }
+
+    let next = min;
+    for (const p of pages) {
+        if (p === page) {
+            continue;
+        }
+        if (
+            typeof p.addr === "number" &&
+            p.addr >= min &&
+            p.addr <= max &&
+            p.addr + 1 > next
+        ) {
+            next = p.addr + 1;
+        }
+    }
+
+    if (next > max) {
+        return;
+    }
+
+    page.addr = next;
+}
+
+/** 页地址：普通页 1 起，user_widget 模板 0x7000 起 */
 export function zzxPageAddr(page: Page): number | undefined {
     if (!isZzxProject(page)) {
         return undefined;
     }
-    try {
-        const project = ProjectEditor.getProject(page);
-        const index = project.userPages.indexOf(page);
-        if (index < 0) {
-            return undefined;
-        }
-        return index + ZZX_PAGE_ADDR_MIN;
-    } catch (err) {
-        return undefined;
-    }
+    return typeof page.addr === "number" ? page.addr : undefined;
 }
 
 /** 是不是 user_widget 模板页 */
@@ -320,21 +372,12 @@ export function isZzxUserWidget(object: any): boolean {
     }
 }
 
-/** user_widget 模板地址：模板在工程 userWidgets 里的序号 + 0x7000 */
+/** user_widget 模板地址：模板页自己的 addr（0x7000 段） */
 export function zzxUserWidgetAddr(userWidget: any): number | undefined {
     if (!isZzxProject(userWidget)) {
         return undefined;
     }
-    try {
-        const project = ProjectEditor.getProject(userWidget);
-        const index = project.userWidgets.indexOf(userWidget);
-        if (index < 0) {
-            return undefined;
-        }
-        return index + ZZX_USER_WIDGET_ADDR_MIN;
-    } catch (err) {
-        return undefined;
-    }
+    return typeof userWidget.addr === "number" ? userWidget.addr : undefined;
 }
 
 /** 老工程没有地址字段 —— 打开工程时补一遍
@@ -356,6 +399,8 @@ export function zzxBackfillAddresses(project: any) {
     const pages = [...(project.userPages || []), ...(project.userWidgets || [])];
 
     for (const page of pages) {
+        zzxAssignPageAddr(page);
+
         const visit = (components: any[]) => {
             for (const component of components || []) {
                 if (isZzxUserWidgetWidget(component)) {

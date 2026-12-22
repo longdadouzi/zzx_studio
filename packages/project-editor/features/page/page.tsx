@@ -68,11 +68,14 @@ import { buildWidget } from "project-editor/build/widgets";
 import { WIDGET_TYPE_CONTAINER } from "project-editor/flow/components/component-types";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import {
+    isZzxProject,
     isZzxUserWidget,
+    zzxAssignPageAddr,
     zzxFmtAddr,
     zzxPageAddr,
     zzxUserWidgetAddr
 } from "project-editor/zzx/zzx-addresses";
+import { ZzxAddrProperty } from "project-editor/zzx/addr-property";
 import { showGenericDialog } from "eez-studio-ui/generic-dialog";
 import { validators } from "eez-studio-shared/validation";
 import * as eezGuiDraw from "project-editor/flow/editor/eez-gui-draw";
@@ -282,6 +285,9 @@ export class Page extends Flow {
     usedIn?: string[];
     closePageIfTouchedOutside: boolean;
 
+    /** ZZX 页地址：普通页 1 起，user_widget 模板 0x7000 起 */
+    addr?: number;
+
     left: number;
     top: number;
     width: number;
@@ -342,6 +348,7 @@ export class Page extends Flow {
             style: observable,
             usedIn: observable,
             closePageIfTouchedOutside: observable,
+            addr: observable,
             left: observable,
             top: observable,
             width: observable,
@@ -359,6 +366,15 @@ export class Page extends Flow {
 
     static classInfo = makeDerivedClassInfo(Flow.classInfo, {
         properties: [
+            {
+                name: "addr",
+                type: PropertyType.Number,
+                isOptional: true,
+                disabled: () => true,
+                propertyGridRowComponent: ZzxAddrProperty,
+                hideInPropertyGrid: (page: Page) => !isZzxProject(page),
+                hideInDocumentation: "all"
+            },
             {
                 name: "id",
                 type: PropertyType.Number,
@@ -809,6 +825,7 @@ export class Page extends Flow {
         addObjectHook: (page: Page, parent: IEezObject) => {
             page.isUsedAsUserWidget =
                 parent == ProjectEditor.getProject(parent).userWidgets;
+            zzxAssignPageAddr(page);
         },
 
         getIcon: (page: Page) =>
