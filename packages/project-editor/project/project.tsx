@@ -1706,6 +1706,25 @@ function getProjectClassInfo() {
                     projectJs.zzxCommands = { commands: [] };
                 }
 
+                // lvglStyles / lvglGroups 必须是对象，外部生成的文件可能写成数组
+                if (Array.isArray(projectJs.lvglStyles)) {
+                    projectJs.lvglStyles = { styles: [], defaultStyles: {} };
+                } else if (projectJs.lvglStyles) {
+                    if (!projectJs.lvglStyles.styles) {
+                        projectJs.lvglStyles.styles = [];
+                    }
+                    if (!projectJs.lvglStyles.defaultStyles) {
+                        projectJs.lvglStyles.defaultStyles = {};
+                    }
+                }
+                if (Array.isArray(projectJs.lvglGroups)) {
+                    projectJs.lvglGroups = { groups: [] };
+                } else if (projectJs.lvglGroups) {
+                    if (!projectJs.lvglGroups.groups) {
+                        projectJs.lvglGroups.groups = [];
+                    }
+                }
+
                 if (
                     projectJs.settings.general.projectType == ProjectType.LVGL
                 ) {
