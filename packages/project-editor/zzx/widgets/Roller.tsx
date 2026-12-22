@@ -95,6 +95,9 @@ export class ZzxRollerWidget extends ZzxWidget {
     /** 选中带圆角（像素），0 = 跟样式里的选中带圆角 */
     bandRadius: number;
 
+    /** 可见行数：直线排布时是同时显示几项，弧形排布时是弧上摆几项 */
+    visibleRows: number;
+
     /** 每项未选中的图片（位图资源，成员按选项顺序排） */
     itemImages: string;
 
@@ -219,6 +222,11 @@ export class ZzxRollerWidget extends ZzxWidget {
                 propertyGridGroup: specificGroup
             },
             {
+                name: "visibleRows",
+                type: PropertyType.Number,
+                propertyGridGroup: specificGroup
+            },
+            {
                 name: "itemImages",
                 type: PropertyType.ObjectReference,
                 referencedObjectCollectionPath: "bitmaps",
@@ -254,7 +262,8 @@ export class ZzxRollerWidget extends ZzxWidget {
             selectedBgMode: "COVER",
             arc: 0,
             arcRadius: 0,
-            bandRadius: 0
+            bandRadius: 0,
+            visibleRows: 3
         },
 
         beforeLoadHook: (
@@ -293,6 +302,9 @@ export class ZzxRollerWidget extends ZzxWidget {
             }
             if (jsObject.bandRadius == undefined) {
                 jsObject.bandRadius = 0;
+            }
+            if (jsObject.visibleRows == undefined) {
+                jsObject.visibleRows = 3;
             }
         },
 
@@ -342,6 +354,7 @@ export class ZzxRollerWidget extends ZzxWidget {
             arc: observable,
             arcRadius: observable,
             bandRadius: observable,
+            visibleRows: observable,
             itemImages: observable,
             itemImagesSelected: observable
         });
