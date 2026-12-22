@@ -552,6 +552,17 @@ async function runZzxTask(
                     onLog("[download] 数据已发完，设备正在复位，后台继续确认");
                     resolveStageDone?.(result);
                 }
+            },
+            () => {
+                // 任务收尾了（成功或失败），放退出文件让 ZZXHMI 自己走，别在后台挂着
+                if (operation != "download") {
+                    return;
+                }
+                try {
+                    fs.writeFileSync(exitFilePath, "exit", "utf8");
+                } catch (err) {
+                    // 写不进去就靠 ZZXHMI 自己的常驻超时兜底
+                }
             }
         );
 
