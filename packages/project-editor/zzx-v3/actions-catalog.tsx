@@ -1988,3 +1988,31 @@ registerAction({
     ),
     helpText: "Send data to the host MCU over the serial port"
 });
+
+registerAction({
+    id: 68,
+    name: "timer",
+    group: _("zzx.action.timer", "Timer"),
+    properties: [
+        {
+            name: "interval",
+            type: "integer",
+            helpText: "Timer period in milliseconds"
+        },
+        {
+            name: "count",
+            type: "integer",
+            helpText: "How many times to fire; 0 = keep firing"
+        }
+    ],
+    defaults: {
+        interval: 1000,
+        count: 0
+    },
+    label: ([interval, count], [intervalLabel, countLabel]) => (
+        <>
+            <i>{intervalLabel}</i>={interval} <i>{countLabel}</i>={count}
+        </>
+    ),
+    helpText: "Fire an output every interval milliseconds"
+});
