@@ -25,6 +25,40 @@ export const WIDGET_SELECTED_STYLE_DEFAULTS: {
     }
 };
 
+// INDICATOR 部件单独一份默认值（进度段 / 进度弧）
+export const WIDGET_INDICATOR_STYLE_DEFAULTS: {
+    [widgetType: string]: ZzxWidgetStyleDefaults;
+} = {
+    ZzxArcWidget: {
+        bg_color: "#2196F3",
+        bg_opa: 255
+    },
+    ZzxBarWidget: {
+        bg_color: "#2196F3",
+        bg_opa: 255,
+        // 分段格子的指示器默认不带圆角
+        radius: 0
+    },
+    ZzxSliderWidget: {
+        bg_color: "#2196F3",
+        bg_opa: 255
+    }
+};
+
+// KNOB 部件单独一份默认值（旋钮）
+export const WIDGET_KNOB_STYLE_DEFAULTS: {
+    [widgetType: string]: ZzxWidgetStyleDefaults;
+} = {
+    ZzxArcWidget: {
+        bg_color: "#2196F3",
+        bg_opa: 255
+    },
+    ZzxSliderWidget: {
+        bg_color: "#2196F3",
+        bg_opa: 255
+    }
+};
+
 export const WIDGET_STYLE_DEFAULTS: {
     [widgetType: string]: ZzxWidgetStyleDefaults;
 } = {
@@ -89,6 +123,17 @@ export const WIDGET_STYLE_DEFAULTS: {
         pad_right: 0,
         pad_top: 0,
         pad_bottom: 0
+    },
+    // 进度条：MAIN 是轨道（20% 不透明的蓝），进度色在 INDICATOR 部件
+    ZzxBarWidget: {
+        bg_color: "#2196F3",
+        bg_opa: 51,
+        border_color: { dark: "#2F3237", light: "#E0E0E0" },
+        border_width: 0
+    },
+    ZzxSliderWidget: {
+        bg_color: "#2196F3",
+        bg_opa: 51
     }
 };
 
@@ -103,10 +148,16 @@ export function getWidgetStyleDefault(
     }
     // 表按 V1 的控件名写；V3 的控件名带 V3 中缀，归一后再查
     const name = zzxRenderTypeName(widgetType);
-    const table =
-        part == "SELECTED"
-            ? WIDGET_SELECTED_STYLE_DEFAULTS[name]
-            : WIDGET_STYLE_DEFAULTS[name];
+    let table: ZzxWidgetStyleDefaults | undefined;
+    if (part == "SELECTED") {
+        table = WIDGET_SELECTED_STYLE_DEFAULTS[name];
+    } else if (part == "INDICATOR") {
+        table = WIDGET_INDICATOR_STYLE_DEFAULTS[name];
+    } else if (part == "KNOB") {
+        table = WIDGET_KNOB_STYLE_DEFAULTS[name];
+    } else {
+        table = WIDGET_STYLE_DEFAULTS[name];
+    }
     const value = table ? table[propertyName] : undefined;
     if (value == undefined) {
         return undefined;

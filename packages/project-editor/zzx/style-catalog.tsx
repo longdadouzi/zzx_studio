@@ -99,7 +99,8 @@ export function makeEnumPropertyInfo(
     enumItemToCodeOrStringArray: { [key: string]: number } | string[],
     buildPrefix: string,
     propertyGridColumnComponent?: React.ComponentType<PropertyProps>,
-    widgetTypes?: string[]
+    widgetTypes?: string[],
+    partScopes?: ZzxPropertyPartScope[]
 ): ZzxPropertyInfo {
     let enumItemToCode: { [key: string]: number };
     if (isArray(enumItemToCodeOrStringArray)) {
@@ -134,6 +135,7 @@ export function makeEnumPropertyInfo(
         displayName,
         type: PropertyType.Enum,
         widgetTypes,
+        partScopes,
         enumItems: Object.keys(enumItemToCode).map(id => ({
             id,
             label: id
@@ -333,6 +335,23 @@ const ARC_INDICATOR_SCOPE: ZzxPropertyPartScope = {
     widgetTypes: ["ZzxArcWidget"]
 };
 
+// Bar 的指示器（进度段 / 分段格子）
+const BAR_INDICATOR_SCOPE: ZzxPropertyPartScope = {
+    part: "INDICATOR",
+    widgetTypes: ["ZzxBarWidget"]
+};
+
+// 滑块的指示器（进度段）与旋钮
+const SLIDER_INDICATOR_SCOPE: ZzxPropertyPartScope = {
+    part: "INDICATOR",
+    widgetTypes: ["ZzxSliderWidget"]
+};
+
+const SLIDER_KNOB_SCOPE: ZzxPropertyPartScope = {
+    part: "KNOB",
+    widgetTypes: ["ZzxSliderWidget"]
+};
+
 const ARC_KNOB_SCOPE: ZzxPropertyPartScope = {
     part: "KNOB",
     widgetTypes: ["ZzxArcWidget"]
@@ -503,7 +522,7 @@ export const radius_property_info: ZzxPropertyInfo = {
     displayName: _("style.radius", "Radius"),
     type: PropertyType.Number,
     widgetTypes: RADIUS_WIDGETS,
-    partScopes: [KNOB_SCOPE, ROLLER_SELECTED_SCOPE],
+    partScopes: [KNOB_SCOPE, ROLLER_SELECTED_SCOPE, BAR_INDICATOR_SCOPE],
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_RADIUS,
         description:
@@ -523,7 +542,10 @@ const bg_color_property_info: ZzxPropertyInfo = {
     partScopes: [
         ARC_INDICATOR_SCOPE,
         ARC_KNOB_SCOPE,
-        ROLLER_SELECTED_SCOPE
+        ROLLER_SELECTED_SCOPE,
+        BAR_INDICATOR_SCOPE,
+        SLIDER_INDICATOR_SCOPE,
+        SLIDER_KNOB_SCOPE
     ],
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_BG_COLOR,
@@ -543,7 +565,10 @@ export const bg_opa_property_info: ZzxPropertyInfo = {
     partScopes: [
         ARC_INDICATOR_SCOPE,
         ARC_KNOB_SCOPE,
-        ROLLER_SELECTED_SCOPE
+        ROLLER_SELECTED_SCOPE,
+        BAR_INDICATOR_SCOPE,
+        SLIDER_INDICATOR_SCOPE,
+        SLIDER_KNOB_SCOPE
     ],
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_BG_OPA,
@@ -577,7 +602,8 @@ const bg_grad_dir_property_info = makeEnumPropertyInfo(
     ],
     "LV_GRAD_DIR_",
     undefined,
-    GRADIENT_WIDGETS
+    GRADIENT_WIDGETS,
+    [BAR_INDICATOR_SCOPE]
 );
 
 // 渐变开始色：设了它就不看背景颜色（用起止色时背景颜色无效）
@@ -586,6 +612,7 @@ const bg_grad_start_color_property_info: ZzxPropertyInfo = {
     displayName: _("style.bgGradStartColor", "Bg Grad. Start Color"),
     type: PropertyType.ThemedColor,
     widgetTypes: GRADIENT_WIDGETS,
+    partScopes: [BAR_INDICATOR_SCOPE],
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_BG_COLOR,
         description:
@@ -602,6 +629,7 @@ const bg_grad_color_property_info: ZzxPropertyInfo = {
     displayName: _("style.bgGradEndColor", "Bg Grad. End Color"),
     type: PropertyType.ThemedColor,
     widgetTypes: GRADIENT_WIDGETS,
+    partScopes: [BAR_INDICATOR_SCOPE],
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_BG_GRAD_COLOR,
         description:
@@ -618,6 +646,7 @@ const bg_main_stop_property_info: ZzxPropertyInfo = {
     displayName: _("style.bgMainStop", "Bg Main Stop"),
     type: PropertyType.Number,
     widgetTypes: GRADIENT_WIDGETS,
+    partScopes: [BAR_INDICATOR_SCOPE],
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_BG_MAIN_STOP,
         description:
@@ -634,6 +663,7 @@ const bg_grad_stop_property_info: ZzxPropertyInfo = {
     displayName: _("style.bgGradientStop", "Bg Gradient Stop"),
     type: PropertyType.Number,
     widgetTypes: GRADIENT_WIDGETS,
+    partScopes: [BAR_INDICATOR_SCOPE],
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_BG_GRAD_STOP,
         description:
