@@ -530,7 +530,12 @@ export const radius_property_info: ZzxPropertyInfo = {
     displayName: _("style.radius", "Radius"),
     type: PropertyType.Number,
     widgetTypes: RADIUS_WIDGETS,
-    partScopes: [KNOB_SCOPE, ROLLER_SELECTED_SCOPE, BAR_INDICATOR_SCOPE],
+    partScopes: [
+        KNOB_SCOPE,
+        ROLLER_SELECTED_SCOPE,
+        BAR_INDICATOR_SCOPE,
+        STATUSIND_SELECTED_SCOPE
+    ],
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_RADIUS,
         description:
@@ -901,29 +906,6 @@ const knob_width_property_info: ZzxPropertyInfo = {
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// STATUS INDICATOR
-//
-
-// 条目形状：圆形 / 横条
-const item_shape_property_info = makeEnumPropertyInfo(
-    "item_shape",
-    _("style.itemShape", "Item Shape"),
-    {
-        code: LVGL_STYLE_PROP_CODES.LV_STYLE_ZZX_ITEM_SHAPE,
-        description: "Set the shape of the status indicator items.",
-        defaultValue: "CIRCLE",
-        inherited: false,
-        layout: false,
-        extDraw: false
-    },
-    ["CIRCLE", "BAR"],
-    "ZZX_ITEM_SHAPE_",
-    undefined,
-    ["ZzxStatusIndicatorWidget"]
-);
-
-////////////////////////////////////////////////////////////////////////////////
-//
 // TEXT
 //
 
@@ -1184,15 +1166,6 @@ export const lvglProperties: ZzxPropertiesGroup[] = [
         groupName: _("style.arc", "ARC"),
         groupDescription: _("style.arcDesc", "Properties to describe the arc-like objects"),
         properties: [arc_width_property_info, knob_width_property_info]
-    },
-
-    {
-        groupName: _("style.statusIndicator", "STATUS INDICATOR"),
-        groupDescription: _(
-            "style.statusIndicatorDesc",
-            "Properties to describe the status indicator items"
-        ),
-        properties: [item_shape_property_info]
     },
 
     {

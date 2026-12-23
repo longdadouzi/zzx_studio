@@ -4,10 +4,10 @@ import { fillCircle, fillRect, strokeCircle, strokeRect } from "../draw";
 import { ZzxPainter, ZzxRect } from "../types";
 
 ////////////////////////////////////////////////////////////////////////////////
-// 状态指示器：一排条目，只有当前选中的那个用高亮色
+// 状态指示器：一排条目，当前选中的那个用高亮色
 // 设备端画在 SGL 的 sgl_statusindicator 里，这里按同一套几何与配色画
 //
-// 样式分工：MAIN 部件 = 未选中项（底色 / 边框 / 圆角 / 形状），SELECTED 部件 = 选中项
+// 样式分工：MAIN 部件 = 未选中项（底色 / 边框 / 圆角），SELECTED 部件 = 选中项
 ////////////////////////////////////////////////////////////////////////////////
 
 function num(value: any, fallback: number) {
@@ -43,7 +43,7 @@ export const paintStatusIndicator: ZzxPainter = (
 ) => {
     const w = widget as any;
 
-    const shape = readLocalStyle(w, "item_shape") == "BAR" ? "BAR" : "CIRCLE";
+    const shape = w.itemShape == "RECT" ? "RECT" : "CIRCLE";
     const layout = w.itemLayout == "CENTER" ? "CENTER" : "EVEN";
 
     const count = clamp(Math.round(num(w.itemCount, 5)), 1, 64);
@@ -56,8 +56,9 @@ export const paintStatusIndicator: ZzxPainter = (
         if (itemW > rect.h) itemW = rect.h;
         itemH = itemW;
     } else {
-        if (itemH <= 0) itemH = Math.floor(itemW / 3);
-        if (itemH < 2) itemH = 2;
+        /* 高度没设就与宽度一样 —— 正方形 */
+        if (itemH <= 0) itemH = itemW;
+        if (itemH < 1) itemH = 1;
         if (itemH > rect.h) itemH = rect.h;
     }
 
@@ -86,7 +87,12 @@ export const paintStatusIndicator: ZzxPainter = (
     const unselectedAlpha = style.bgOpa;
 
     const borderWidth = Math.max(0, style.borderWidth);
-    const radius = Math.max(0, style.radius);
+    const mainRadius = Math.max(0, style.radius);
+
+    /* 选中项圆角：SELECTED 部件设了就用它，没设就跟未选中项 */
+    const selectedRadiusRaw = readLocalStyle(w, "radius", "SELECTED");
+    const selectedRadius =
+        typeof selectedRadiusRaw == "number" ? selectedRadiusRaw : mainRadius;
 
     const drawItem = (x: number, index: number) => {
         const isSelected = index == selected;
@@ -115,7 +121,13 @@ export const paintStatusIndicator: ZzxPainter = (
             return;
         }
 
-        /* 横条：先填内框，再描边，跟设备端的 sgl_draw_rect 一致 */
+        /* 矩形：圆角矩形，先填内框再描边，跟设备端的 sgl_draw_rect 一致 */
+        const radius = clamp(
+            isSelected ? selectedRadius : mainRadius,
+            0,
+            Math.floor(Math.min(itemW, itemH) / 2)
+        );
+
         const inner: ZzxRect = {
             x: item.x + borderWidth,
             y: item.y + borderWidth,

@@ -13,12 +13,13 @@ import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 // 状态指示器：一排条目，当前选中的那个用高亮色，用来表示「现在是第几个」
-// 形状（圆形 / 横条）在样式面板的 MAIN 部件里设，颜色分 MAIN（未选中）与 SELECTED（选中）
+// 形状在属性面板里设，颜色分 MAIN（未选中）与 SELECTED（选中）
 ////////////////////////////////////////////////////////////////////////////////
 
 export class ZzxStatusIndicatorWidget extends ZzxWidget {
     itemCount: number;
     itemLayout: "EVEN" | "CENTER";
+    itemShape: "CIRCLE" | "RECT";
     itemSize: number;
     itemHeight: number;
     itemGap: number;
@@ -49,6 +50,22 @@ export class ZzxStatusIndicatorWidget extends ZzxWidget {
                     {
                         id: "CENTER",
                         label: _("zzx.statusIndicator.layout.center", "Grouped In Center")
+                    }
+                ],
+                enumDisallowUndefined: true,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "itemShape",
+                type: PropertyType.Enum,
+                enumItems: [
+                    {
+                        id: "CIRCLE",
+                        label: _("zzx.statusIndicator.shape.circle", "Circle")
+                    },
+                    {
+                        id: "RECT",
+                        label: _("zzx.statusIndicator.shape.rect", "Rectangle")
                     }
                 ],
                 enumDisallowUndefined: true,
@@ -88,6 +105,7 @@ export class ZzxStatusIndicatorWidget extends ZzxWidget {
             clickableFlag: true,
             itemCount: 5,
             itemLayout: "EVEN",
+            itemShape: "CIRCLE",
             itemSize: 10,
             itemHeight: 0,
             itemGap: 0,
@@ -116,6 +134,7 @@ export class ZzxStatusIndicatorWidget extends ZzxWidget {
         makeObservable(this, {
             itemCount: observable,
             itemLayout: observable,
+            itemShape: observable,
             itemSize: observable,
             itemHeight: observable,
             itemGap: observable,
