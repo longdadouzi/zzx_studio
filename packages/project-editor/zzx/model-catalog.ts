@@ -1,4 +1,5 @@
 import { _ } from "eez-studio-shared/i18n";
+import type { ProjectStore } from "project-editor/store";
 
 ////////////////////////////////////////////////////////////////////////////////
 // ZZX 型号目录：大类（超值型 / 通用型 / 性能型）→ 具体型号
@@ -140,6 +141,16 @@ export function zzxTierById(id: string): ZzxTier | undefined {
 
 export function zzxModelById(id: string): ZzxModel | undefined {
     return ZZX_MODELS.find(model => model.id === id);
+}
+
+/** 工程档次：绑了型号看型号的档次；没绑型号的调试工程按超值型算 */
+export function zzxTierOfProject(
+    projectStore: ProjectStore | undefined
+): ZzxTierId {
+    const model = projectStore
+        ? zzxModelById(projectStore.project.settings.general.zzxModel)
+        : undefined;
+    return model ? model.tier : "value";
 }
 
 /** 型号的分辨率文本：圆屏按实际可见高度写 */

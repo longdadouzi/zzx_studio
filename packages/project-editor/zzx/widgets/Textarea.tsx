@@ -6,7 +6,7 @@ import { PropertyType, makeDerivedClassInfo } from "project-editor/core/object";
 
 import { Project, ProjectType } from "project-editor/project/project";
 import type { ProjectStore } from "project-editor/store";
-import { zzxModelById } from "project-editor/zzx/model-catalog";
+import { zzxTierOfProject } from "project-editor/zzx/model-catalog";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
@@ -37,11 +37,8 @@ export class ZzxTextareaWidget extends ZzxWidget {
             if (projectType !== ProjectType.ZZX) {
                 return false;
             }
-            const model = projectStore
-                ? zzxModelById(projectStore.project.settings.general.zzxModel)
-                : undefined;
-            // 超值型不提供这个控件
-            return model?.tier !== "value";
+            // 超值型不提供这个控件；没绑型号的调试工程也按超值型算
+            return zzxTierOfProject(projectStore) !== "value";
         },
 
         componentPaletteGroupName: "!1Basic",

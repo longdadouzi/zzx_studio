@@ -8,7 +8,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import type { ProjectStore } from "project-editor/store";
-import { zzxModelById } from "project-editor/zzx/model-catalog";
+import { zzxTierOfProject } from "project-editor/zzx/model-catalog";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -22,11 +22,8 @@ export class ZzxPanelWidget extends ZzxWidget {
             if (projectType !== ProjectType.ZZX) {
                 return false;
             }
-            const model = projectStore
-                ? zzxModelById(projectStore.project.settings.general.zzxModel)
-                : undefined;
-            // 超值型不提供这个控件
-            return model?.tier !== "value";
+            // 超值型不提供这个控件；没绑型号的调试工程也按超值型算
+            return zzxTierOfProject(projectStore) !== "value";
         },
 
         componentPaletteGroupName: "!1Basic",
