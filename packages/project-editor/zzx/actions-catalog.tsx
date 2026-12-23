@@ -2061,15 +2061,23 @@ registerAction({
             type: "integer",
             displayName: _("zzx.timer.count", "Count"),
             helpText: "How many times to fire; 0 = keep firing"
+        },
+        {
+            name: "delay",
+            type: "integer",
+            displayName: _("zzx.timer.delay", "Delay (ms)"),
+            helpText: "Wait this long before the timer starts"
         }
     ],
     defaults: {
         interval: 1000,
-        count: 0
+        count: 0,
+        delay: 0
     },
-    label: ([interval, count], [intervalLabel, countLabel]) => (
+    label: ([interval, count, delay], [intervalLabel, countLabel, delayLabel]) => (
         <>
-            <i>{intervalLabel}</i>={interval} <i>{countLabel}</i>={count}
+            <i>{intervalLabel}</i>={interval} <i>{countLabel}</i>={count}{" "}
+            <i>{delayLabel}</i>={delay}
         </>
     ),
     helpText: "Fire an output every interval milliseconds"

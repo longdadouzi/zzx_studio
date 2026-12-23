@@ -615,6 +615,7 @@
     "zzx.action.timer": "定时器",
     "zzx.timer.interval": "周期(ms)",
     "zzx.timer.count": "触发次数",
+    "zzx.timer.delay": "延时启动(ms)",
     "zzx.anim.object": "目标控件",
     "zzx.anim.start": "起点值",
     "zzx.anim.end": "终点值",
