@@ -57,6 +57,9 @@ import {
     ZzxWindowWidget
 } from "./internal";
 
+import * as zzxWidgets from "./internal";
+import { applyZzxPropertyTranslations } from "project-editor/zzx/property-names";
+
 import { registerSystemEnum } from "project-editor/features/variable/value-type";
 import {
     LV_SCR_LOAD_ANIM_FADE_IN,
@@ -352,3 +355,13 @@ registerLvglEnum(LV_PART_ENUM_NAME, {
 
     ANY: LVGL_PARTS_9.ANY
 }, ["9.2.2", "9.3.0", "9.4.0", "9.5.0"]);
+
+////////////////////////////////////////////////////////////////////////////////
+
+// 给没有 displayName 的属性补中文标签
+for (const name of Object.keys(zzxWidgets)) {
+    const widgetClass = (zzxWidgets as any)[name];
+    if (typeof widgetClass === "function" && widgetClass.classInfo) {
+        applyZzxPropertyTranslations(widgetClass);
+    }
+}
