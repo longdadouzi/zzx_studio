@@ -1,6 +1,8 @@
 import React from "react";
 import { IActionPropertyDefinition, registerAction } from "./actions";
 import { _ } from "eez-studio-shared/i18n";
+import { ProjectType } from "project-editor/core/object";
+import { registerSystemEnum } from "project-editor/features/variable/value-type";
 import {
     LV_BUTTONMATRIX_CTRL_ENUM_NAME,
     LV_OBJ_FLAG_ENUM_NAME,
@@ -1812,48 +1814,81 @@ registerLvglEnum(LV_ANIM_PATH_ENUM_NAME, {
     BOUNCE: 5
 });
 
+const ANIM_DIRECTION_ENUM_NAME = "ZZX_ANIM_DIRECTION";
+
+registerSystemEnum({
+    name: ANIM_DIRECTION_ENUM_NAME,
+    members: [
+        {
+            name: "FORWARD",
+            value: 0,
+            label: _("zzx.anim.direction.forward", "Forward")
+        },
+        {
+            name: "REVERSE",
+            value: 1,
+            label: _("zzx.anim.direction.reverse", "Reverse")
+        }
+    ],
+    projectTypes: [ProjectType.ZZX]
+});
+
 const ANIM_PROPERTIES: IActionPropertyDefinition[] = [
     {
         name: "object",
         type: "widget",
+        displayName: _("zzx.anim.object", "Object"),
         helpText: "The object to animate"
     },
     {
         name: "start",
         type: "integer",
+        displayName: _("zzx.anim.start", "Start"),
         helpText: "The start value of the animation"
     },
     {
         name: "end",
         type: "integer",
+        displayName: _("zzx.anim.end", "End"),
         helpText: "The end value of the animation"
     },
     {
         name: "delay",
         type: "integer",
+        displayName: _("zzx.anim.delay", "Delay (ms)"),
         helpText: "Delay in milliseconds before the animation starts"
     },
     {
         name: "time",
         type: "integer",
-        helpText: "Animation duration in milliseconds"
+        displayName: _("zzx.anim.time", "Time (ms)"),
+        helpText: "Total duration of the animation in milliseconds"
     },
     {
         name: "relative",
         type: "boolean",
+        displayName: _("zzx.anim.relative", "Relative"),
         helpText:
             "Determines whether `Start` and `End` values are relative to the current value or are absolute values."
     },
     {
         name: "instant",
         type: "boolean",
+        displayName: _("zzx.anim.instant", "Instant"),
         helpText:
             "If checked apply the start value immediately, otherwise apply the start value after a delay when the animation really starts"
     },
     {
         name: "path",
         type: `enum:${LV_ANIM_PATH_ENUM_NAME}`,
+        displayName: _("zzx.anim.path", "Path"),
         helpText: "The animation path"
+    },
+    {
+        name: "direction",
+        type: `enum:${ANIM_DIRECTION_ENUM_NAME}`,
+        displayName: _("zzx.anim.direction", "Direction"),
+        helpText: "Forward: start to end; Reverse: end to start"
     }
 ];
 
@@ -1861,14 +1896,25 @@ const ANIM_DEFAULTS = {
     start: 0,
     end: 100,
     delay: 0,
-    time: 1000,
+    time: 100,
     relative: true,
     instant: false,
-    path: "LINEAR"
+    path: "LINEAR",
+    direction: "FORWARD"
 };
 
 const animLabel = (
-    [object, start, end, delay, time, relative, instant, path]: string[],
+    [
+        object,
+        start,
+        end,
+        delay,
+        time,
+        relative,
+        instant,
+        path,
+        direction
+    ]: string[],
     [
         _1,
         startLabel,
@@ -1877,14 +1923,15 @@ const animLabel = (
         timeLabel,
         relativeLabel,
         instantLabel,
-        _2
+        _2,
+        _3
     ]: string[]
 ) => (
     <>
         {object} <i>{startLabel}</i>={start} <i>{endLabel}</i>={end}{" "}
         <i>{delayLabel}</i>={delay} <i>{timeLabel}</i>={time}
         {relative == "ON" ? " RELATIVE" : ""}
-        {instant == "ON" ? " INSTANT" : ""} {path}
+        {instant == "ON" ? " INSTANT" : ""} {path} {direction}
     </>
 );
 
@@ -1926,36 +1973,6 @@ registerAction({
     defaults: ANIM_DEFAULTS,
     label: animLabel,
     helpText: "Animate the height of the object"
-});
-
-registerAction({
-    id: 44,
-    name: "animOpacity",
-    group: _("lvgl.action.animation", "Animation"),
-    properties: ANIM_PROPERTIES,
-    defaults: ANIM_DEFAULTS,
-    label: animLabel,
-    helpText: "Animate the opacity of the object"
-});
-
-registerAction({
-    id: 45,
-    name: "animImageZoom",
-    group: _("lvgl.action.animation", "Animation"),
-    properties: ANIM_PROPERTIES,
-    defaults: ANIM_DEFAULTS,
-    label: animLabel,
-    helpText: "Animate the zoom of the image"
-});
-
-registerAction({
-    id: 46,
-    name: "animImageAngle",
-    group: _("lvgl.action.animation", "Animation"),
-    properties: ANIM_PROPERTIES,
-    defaults: ANIM_DEFAULTS,
-    label: animLabel,
-    helpText: "Animate the angle of the image"
 });
 
 registerAction({
