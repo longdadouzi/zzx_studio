@@ -14,6 +14,17 @@ export type ZzxWidgetStyleDefaults = {
     [propertyName: string]: ZzxWidgetStyleDefaultValue;
 };
 
+// SELECTED 部件单独一份默认值
+export const WIDGET_SELECTED_STYLE_DEFAULTS: {
+    [widgetType: string]: ZzxWidgetStyleDefaults;
+} = {
+    ZzxRollerWidget: {
+        bg_color: { dark: "#00B0F0", light: "#CCE5FF" },
+        bg_opa: 255,
+        text_color: { dark: "#FFFFFF", light: "#202020" }
+    }
+};
+
 export const WIDGET_STYLE_DEFAULTS: {
     [widgetType: string]: ZzxWidgetStyleDefaults;
 } = {
@@ -66,20 +77,33 @@ export const WIDGET_STYLE_DEFAULTS: {
         border_width: 0,
         radius: 0,
         text_color: { dark: "#FAFAFA", light: "#212121" }
+    },
+    // 滚轮：底色 / 文字 / 边框跟 ZZX 色板一致
+    ZzxRollerWidget: {
+        bg_color: { dark: "#262626", light: "#FFFFFF" },
+        bg_opa: 255,
+        border_color: { dark: "#5A5A5A", light: "#9A9A9A" },
+        border_width: 0,
+        text_color: { dark: "#E8E8E8", light: "#202020" }
     }
 };
 
 export function getWidgetStyleDefault(
     widgetType: string | undefined,
     propertyName: string,
-    dark: boolean = true
+    dark: boolean = true,
+    part?: string
 ): string | number | undefined {
     if (!widgetType) {
         return undefined;
     }
     // 表按 V1 的控件名写；V3 的控件名带 V3 中缀，归一后再查
-    const defaults = WIDGET_STYLE_DEFAULTS[zzxRenderTypeName(widgetType)];
-    const value = defaults ? defaults[propertyName] : undefined;
+    const name = zzxRenderTypeName(widgetType);
+    const table =
+        part == "SELECTED"
+            ? WIDGET_SELECTED_STYLE_DEFAULTS[name]
+            : WIDGET_STYLE_DEFAULTS[name];
+    const value = table ? table[propertyName] : undefined;
     if (value == undefined) {
         return undefined;
     }

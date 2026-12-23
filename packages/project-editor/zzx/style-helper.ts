@@ -140,11 +140,12 @@ export function getStylePropDefaultValue(
     widgetType?: string
 ) {
     // 控件自己的默认值优先（面板与画布共用同一张表）
-    if (part == "MAIN" && state == "DEFAULT") {
+    if (state == "DEFAULT") {
         const widgetDefault = getWidgetStyleDefault(
             widgetType,
             propertyInfo.name,
-            !!project.settings.general.darkTheme
+            !!project.settings.general.darkTheme,
+            part
         );
         if (widgetDefault !== undefined) {
             return widgetDefault;
