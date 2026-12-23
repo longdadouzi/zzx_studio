@@ -23,7 +23,8 @@ import {
     MessageType,
     getId,
     IMessage,
-    IObjectClassInfo
+    IObjectClassInfo,
+    EnumItem
 } from "project-editor/core/object";
 import {
     getChildOfObject,
@@ -43,6 +44,7 @@ import type {
 } from "project-editor/flow/flow-interfaces";
 
 import { guid } from "eez-studio-shared/guid";
+import { _ } from "eez-studio-shared/i18n";
 
 import {
     ActionComponent,
@@ -151,6 +153,7 @@ import { ZZX_ICON_LOOP } from "project-editor/zzx/action-icons";
 import { ZZX_ICON_COMPARE } from "project-editor/zzx/action-icons";
 import { ZZX_ICON_SET_VARIABLE } from "project-editor/zzx/action-icons";
 import { isLvglOrZzxProjectType } from "project-editor/zzx/zzx-family";
+import { isZZXProject } from "project-editor/project/project-type-traits";
 
 const NOT_NAMED_LABEL = "";
 
@@ -2831,6 +2834,29 @@ export class LoopActionComponent extends ActionComponent {
                 expressionType: "integer"
             },
             {
+                name: "mode",
+                displayName: _("zzx.loop.mode", "Direction"),
+                type: PropertyType.Enum,
+                enumItems: (): EnumItem[] => [
+                    {
+                        id: "forward",
+                        label: _("zzx.loop.forward", "From to")
+                    },
+                    {
+                        id: "reverse",
+                        label: _("zzx.loop.reverse", "To from")
+                    },
+                    {
+                        id: "pingpong",
+                        label: _("zzx.loop.pingpong", "There and back")
+                    }
+                ],
+                enumDisallowUndefined: true,
+                propertyGridGroup: specificGroup,
+                hideInPropertyGrid: (component: LoopActionComponent) =>
+                    !isZZXProject(component)
+            },
+            {
                 name: "version",
                 type: PropertyType.Number,
                 hideInDocumentation: "all",
@@ -2872,6 +2898,7 @@ export class LoopActionComponent extends ActionComponent {
             from: "0",
             step: "1",
             intervalMs: 100,
+            mode: "forward",
             version: 1
         }
     });
@@ -2881,6 +2908,7 @@ export class LoopActionComponent extends ActionComponent {
     to: string;
     step: string;
     intervalMs: number;
+    mode: string;
 
     override makeEditable() {
         super.makeEditable();
@@ -2890,7 +2918,8 @@ export class LoopActionComponent extends ActionComponent {
             from: observable,
             to: observable,
             step: observable,
-            intervalMs: observable
+            intervalMs: observable,
+            mode: observable
         });
     }
 
