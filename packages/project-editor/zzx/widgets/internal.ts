@@ -4,7 +4,6 @@ export * from "./AnalogClock";
 export * from "./AnimationImage";
 export * from "./Arc";
 export * from "./Bar";
-export * from "./Battery";
 export * from "./Box";
 export * from "./Label";
 export * from "./Button";

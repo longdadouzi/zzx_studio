@@ -13,7 +13,6 @@ export const SELF_DRAWN_WIDGET_TYPES = [
     "ZzxCircleWidget",
     "ZzxRingWidget",
     "ZzxPolygonWidget",
-    "ZzxBatteryWidget",
     "ZzxAnalogClockWidget",
     "ZzxStatusBarWidget",
     "ZzxTextBoxWidget",

@@ -1,5 +1,5 @@
 import { ZzxPainter } from "../types";
-import { paintAnalogClock, paintBattery } from "./gauges";
+import { paintAnalogClock } from "./gauges";
 import { paintNumberKbd } from "./panels";
 import { paintList } from "./list";
 import { paintMessageBox } from "./msgbox";
@@ -26,7 +26,6 @@ export const PAINTERS: { [widgetType: string]: ZzxPainter } = {
     ZzxCircleWidget: paintCircle,
     ZzxRingWidget: paintRing,
     ZzxPolygonWidget: paintPolygon,
-    ZzxBatteryWidget: paintBattery,
     ZzxAnalogClockWidget: paintAnalogClock,
     ZzxStatusBarWidget: paintStatusBar,
     ZzxTextBoxWidget: paintTextBox,
@@ -42,7 +41,7 @@ export const PAINTERS: { [widgetType: string]: ZzxPainter } = {
 };
 
 export { paintCircle, paintRing, paintPolygon };
-export { paintBattery, paintAnalogClock };
+export { paintAnalogClock };
 export { paintLabel, paintStatusBar, paintTextBox, paintTextEdit, paintTextList };
 export { paintNumberKbd };
 export { paintMessageBox };

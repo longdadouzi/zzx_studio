@@ -6,7 +6,6 @@ import {
     ZzxAnimationImageWidget,
     ZzxArcWidget,
     ZzxBarWidget,
-    ZzxBatteryWidget,
     ZzxBoxWidget,
     ZzxButtonMatrixWidget,
     ZzxButtonWidget,
@@ -100,7 +99,6 @@ export {
     ZzxAnalogClockWidget,
     ZzxArcWidget,
     ZzxBarWidget,
-    ZzxBatteryWidget,
     ZzxBoxWidget,
     ZzxButtonMatrixWidget,
     ZzxCircleWidget,
@@ -136,7 +134,6 @@ registerClass("ZzxAnalogClockWidget", ZzxAnalogClockWidget);
 registerClass("ZzxAnimationImageWidget", ZzxAnimationImageWidget);
 registerClass("ZzxArcWidget", ZzxArcWidget);
 registerClass("ZzxBarWidget", ZzxBarWidget);
-registerClass("ZzxBatteryWidget", ZzxBatteryWidget);
 registerClass("ZzxBoxWidget", ZzxBoxWidget);
 registerClass("ZzxButtonWidget", ZzxButtonWidget);
 registerClass("ZzxButtonMatrixWidget", ZzxButtonMatrixWidget);

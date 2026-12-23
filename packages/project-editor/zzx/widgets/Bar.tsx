@@ -36,6 +36,11 @@ export class ZzxBarWidget extends ZzxWidget {
     previewValueStart: string;
     enableAnimation: boolean;
 
+    direction: "HORIZONTAL" | "VERTICAL";
+    barType: "NORMAL" | "SEGMENTED";
+    segmentCount: number;
+    segmentSize: number;
+
     static classInfo = makeDerivedClassInfo(ZzxWidget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
             projectType === ProjectType.ZZX,
@@ -112,6 +117,52 @@ export class ZzxBarWidget extends ZzxWidget {
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true,
                 propertyGridGroup: specificGroup
+            },
+            {
+                name: "direction",
+                type: PropertyType.Enum,
+                enumItems: [
+                    {
+                        id: "HORIZONTAL",
+                        label: _("zzx.bar.direction.horizontal", "Horizontal")
+                    },
+                    {
+                        id: "VERTICAL",
+                        label: _("zzx.bar.direction.vertical", "Vertical")
+                    }
+                ],
+                enumDisallowUndefined: true,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "barType",
+                type: PropertyType.Enum,
+                enumItems: [
+                    {
+                        id: "NORMAL",
+                        label: _("zzx.bar.type.normal", "Normal")
+                    },
+                    {
+                        id: "SEGMENTED",
+                        label: _("zzx.bar.type.segmented", "Segmented")
+                    }
+                ],
+                enumDisallowUndefined: true,
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "segmentCount",
+                type: PropertyType.Number,
+                displayName: _("zzx.bar.segmentCount", "Segment Count"),
+                disabled: (widget: ZzxBarWidget) => widget.barType != "SEGMENTED",
+                propertyGridGroup: specificGroup
+            },
+            {
+                name: "segmentSize",
+                type: PropertyType.Number,
+                displayName: _("zzx.bar.segmentSize", "Segment Size (px)"),
+                disabled: (widget: ZzxBarWidget) => widget.barType != "SEGMENTED",
+                propertyGridGroup: specificGroup
             }
         ],
 
@@ -132,7 +183,11 @@ export class ZzxBarWidget extends ZzxWidget {
             valueStart: 0,
             valueStartType: "literal",
             previewValueStart: "0",
-            enableAnimation: false
+            enableAnimation: false,
+            direction: "HORIZONTAL",
+            barType: "NORMAL",
+            segmentCount: 5,
+            segmentSize: 0
         },
 
         beforeLoadHook: (
@@ -216,7 +271,11 @@ export class ZzxBarWidget extends ZzxWidget {
             valueStart: observable,
             valueStartType: observable,
             previewValueStart: observable,
-            enableAnimation: observable
+            enableAnimation: observable,
+            direction: observable,
+            barType: observable,
+            segmentCount: observable,
+            segmentSize: observable
         });
     }
 

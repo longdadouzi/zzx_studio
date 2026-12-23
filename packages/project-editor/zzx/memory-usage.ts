@@ -76,7 +76,6 @@ const SUPPORTED_WIDGET_TYPES = new Set([
     "ZzxCircleWidget",
     "ZzxRingWidget",
     "ZzxPolygonWidget",
-    "ZzxBatteryWidget",
     "ZzxAnalogClockWidget",
     "ZzxStatusBarWidget",
     "ZzxTextBoxWidget",
