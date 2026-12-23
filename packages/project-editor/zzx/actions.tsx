@@ -94,6 +94,7 @@ export interface IActionPropertyDefinition {
     name: string;
     type: LvglActionPropertyType;
     isAssignable?: boolean;
+    displayName?: string;
     helpText: string;
 }
 
@@ -381,7 +382,8 @@ export function registerAction(actionDefinition: IActionDefinition) {
                         }
                         return referencedObjectCollectionPath;
                     },
-                    lvglActionPropertyType: actionProperty.type
+                    lvglActionPropertyType: actionProperty.type,
+                    displayName: actionProperty.displayName
                 }
             );
 

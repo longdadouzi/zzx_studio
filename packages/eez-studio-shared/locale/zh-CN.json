@@ -610,6 +610,8 @@
     "zzx.loop.forward": "正向（起始 → 终止）",
     "zzx.loop.reverse": "反向（终止 → 起始）",
     "zzx.loop.pingpong": "往复（呼吸）",
+    "zzx.action.animationTime": "动画时长(ms)",
+    "zzx.action.animationPath": "动画路径",
     "zzx.eventTrigger": "事件触发器",
     "zzx.eventTrigger.target": "目标控件",
     "zzx.eventTrigger.event": "事件",

@@ -12,6 +12,8 @@ import { registerLvglEnum } from "./widgets";
 import { RightArrow } from "project-editor/ui-components/icons";
 import type { Project } from "project-editor/project/project";
 
+const LV_ANIM_PATH_ENUM_NAME = "LV_ANIM_PATH";
+
 ////////////////////////////////////////////////////////////////////////////////
 
 registerAction({
@@ -1438,14 +1440,28 @@ registerAction({
             name: "animated",
             type: "boolean",
             helpText: "Use animation when setting the selected item"
+        },
+        {
+            name: "animationTime",
+            type: "integer",
+            displayName: _("zzx.action.animationTime", "Animation Time (ms)"),
+            helpText: "Animation duration in milliseconds, 0 = default"
+        },
+        {
+            name: "animationPath",
+            type: `enum:${LV_ANIM_PATH_ENUM_NAME}`,
+            displayName: _("zzx.action.animationPath", "Animation Path"),
+            helpText: "The animation path"
         }
     ],
     defaults: {
-        animated: true
+        animated: true,
+        animationTime: 0,
+        animationPath: "EASE_OUT"
     },
-    label: ([object, selected, animated], [_1, _2, animatedLabel]) => (
+    label: ([object, selected, animated, animationTime, animationPath], [_1, _2, animatedLabel, _3, _4]) => (
         <>
-            {object} {selected} <i>{animatedLabel}</i>={animated}
+            {object} {selected} <i>{animatedLabel}</i>={animated} {animationTime}ms {animationPath}
         </>
     ),
     helpText: "Set the selected item of the roller"
@@ -1786,8 +1802,6 @@ registerAction({
 });
 
 ////////////////////////////////////////////////////////////////////////////////
-
-const LV_ANIM_PATH_ENUM_NAME = "LV_ANIM_PATH";
 
 registerLvglEnum(LV_ANIM_PATH_ENUM_NAME, {
     LINEAR: 0,
