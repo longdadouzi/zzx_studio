@@ -61,7 +61,7 @@ export function strokeRect(
     ctx.restore();
 }
 
-function roundRectPath(
+export function roundRectPath(
     ctx: CanvasRenderingContext2D,
     rect: ZzxRect,
     radius: number

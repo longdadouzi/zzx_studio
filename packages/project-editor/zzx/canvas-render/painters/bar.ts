@@ -1,6 +1,11 @@
 import { getWidgetStyleDefault } from "project-editor/zzx/widget-style-defaults";
 import { readLocalStyle, resolveColor } from "../style";
-import { fillRect, fillRectGradient, strokeRect } from "../draw";
+import {
+    fillRect,
+    fillRectGradient,
+    roundRectPath,
+    strokeRect
+} from "../draw";
 import { ZzxPainter, ZzxRect } from "../types";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -167,6 +172,18 @@ export const paintBar: ZzxPainter = (
         h: rect.h - 2 * border
     };
 
+    /* 整条填充：横向从左边长，纵向从底部长 —— 渐变按这一段算 */
+    let fill: ZzxRect;
+    if (horiz) {
+        const wEnd = rect.x + (rect.w * percent) / 100 - border;
+        const width = Math.min(wEnd - inner.x, inner.w);
+        fill = { x: inner.x, y: inner.y, w: Math.max(0, width), h: inner.h };
+    } else {
+        const wTop = rect.y + rect.h - (rect.h * percent) / 100 + border;
+        const height = Math.min(inner.y + inner.h - wTop, inner.h);
+        fill = { x: inner.x, y: wTop, w: inner.w, h: Math.max(0, height) };
+    }
+
     if (segmented && segments > 0) {
         /* 分段：每格长度指定了就用指定的，放不下就按格子数均分 */
         const total = horiz ? inner.w : inner.h;
@@ -204,22 +221,31 @@ export const paintBar: ZzxPainter = (
             if (r.w <= 0 || r.h <= 0) {
                 continue;
             }
-            drawFill(r, radius);
+            if (gradOn) {
+                // 渐变按整条进度算，每格只显示自己那一段
+                ctx.save();
+                ctx.beginPath();
+                roundRectPath(ctx, r, radius);
+                ctx.clip();
+                fillRectGradient(
+                    ctx,
+                    fill,
+                    0,
+                    gradStart,
+                    gradEnd,
+                    gradDir,
+                    mainStop,
+                    gradStop,
+                    indAlpha
+                );
+                ctx.restore();
+            } else {
+                drawFill(r, radius);
+            }
         }
         return;
     }
 
-    /* 整条填充：横向从左边长，纵向从底部长 */
-    let fill: ZzxRect;
-    if (horiz) {
-        const wEnd = rect.x + (rect.w * percent) / 100 - border;
-        const width = Math.min(wEnd - inner.x, inner.w);
-        fill = { x: inner.x, y: inner.y, w: Math.max(0, width), h: inner.h };
-    } else {
-        const wTop = rect.y + rect.h - (rect.h * percent) / 100 + border;
-        const height = Math.min(inner.y + inner.h - wTop, inner.h);
-        fill = { x: inner.x, y: wTop, w: inner.w, h: Math.max(0, height) };
-    }
     if (fill.w <= 0 || fill.h <= 0) {
         return;
     }
