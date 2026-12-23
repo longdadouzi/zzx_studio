@@ -904,12 +904,14 @@ export const text_font_property_info: ZzxPropertyInfo = {
     type: PropertyType.Enum,
     widgetTypes: TEXT_FONT_WIDGETS,
     referencedObjectCollectionPath: "fonts",
+    enumDisallowUndefined: true,
     enumItems: (propertyValueHolder: PropertyValueHolder) => {
         let project = propertyValueHolder.projectStore?.project;
         if (!project) {
             project = ProjectEditor.getProject(propertyValueHolder);
         }
         return [
+            { id: "", label: _("style.defaultFont", "Default Font") },
             ...project.fonts.map(font => ({
                 id: font.name,
                 label: font.name
@@ -920,7 +922,7 @@ export const text_font_property_info: ZzxPropertyInfo = {
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_TEXT_FONT,
         description: "Set the font of the text.",
-        defaultValue: "LV_FONT_DEFAULT",
+        defaultValue: "",
         inherited: true,
         layout: true,
         extDraw: false
@@ -948,12 +950,14 @@ export const title_font_property_info: ZzxPropertyInfo = {
     type: PropertyType.Enum,
     widgetTypes: ["ZzxMessageBoxWidget"],
     referencedObjectCollectionPath: "fonts",
+    enumDisallowUndefined: true,
     enumItems: (propertyValueHolder: PropertyValueHolder) => {
         let project = propertyValueHolder.projectStore?.project;
         if (!project) {
             project = ProjectEditor.getProject(propertyValueHolder);
         }
         return [
+            { id: "", label: _("style.defaultFont", "Default Font") },
             ...project.fonts.map(font => ({
                 id: font.name,
                 label: font.name
@@ -964,7 +968,7 @@ export const title_font_property_info: ZzxPropertyInfo = {
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_TEXT_FONT,
         description: "Set the font of the message box title.",
-        defaultValue: "LV_FONT_DEFAULT",
+        defaultValue: "",
         inherited: true,
         layout: true,
         extDraw: false

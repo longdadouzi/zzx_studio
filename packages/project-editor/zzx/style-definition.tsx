@@ -344,12 +344,16 @@ export class ZzxStylesDefinition extends EezObject {
                                 const value =
                                     this.definition[part][state][propertyName];
 
-                                const font = findFont(
-                                    ProjectEditor.getProject(this),
-                                    value
-                                );
+                                const font = value
+                                    ? findFont(
+                                          ProjectEditor.getProject(this),
+                                          value
+                                      )
+                                    : undefined;
 
+                                // 空 = 跟随默认字体，不算错误
                                 if (
+                                    value &&
                                     !font &&
                                     BUILT_IN_FONTS.indexOf(value) == -1
                                 ) {

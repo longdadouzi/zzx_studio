@@ -437,6 +437,7 @@
     "style.textColor": "文字颜色",
     "style.textOpacity": "文字不透明度",
     "style.textFont": "文字字体",
+    "style.defaultFont": "默认字体",
     "style.msgboxTitleColor": "标题颜色",
     "style.msgboxTitleFont": "标题字体",
     "style.textLetterSpace": "字符间距",

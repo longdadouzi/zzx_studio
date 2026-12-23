@@ -6,6 +6,7 @@ import {
 
 import {
     lvglPropertiesMap,
+    PropertyValueHolder,
     ZzxPropertyInfo
 } from "project-editor/zzx/style-catalog";
 import { getWidgetStyleDefault } from "project-editor/zzx/widget-style-defaults";
@@ -176,11 +177,23 @@ export function getStylePropDefaultValue(
             value = value.substring(buildPrefix.length);
         }
         const enumItems = propertyInfo.enumItems;
+        let items: any[] = [];
         if (Array.isArray(enumItems)) {
-            for (const enumItem of enumItems) {
-                if (enumItem.id == value) {
-                    return value;
-                }
+            items = enumItems;
+        } else if (typeof enumItems == "function") {
+            // 项目字体这类动态选项：先算出选项表，才能比对默认值
+            items =
+                enumItems(
+                    new PropertyValueHolder(
+                        project._store,
+                        propertyInfo.name,
+                        value
+                    )
+                ) || [];
+        }
+        for (const enumItem of items) {
+            if (enumItem.id == value) {
+                return value;
             }
         }
         return undefined;
