@@ -28,10 +28,18 @@ async function getExtraResource() {
         to: "docker-build/" + file
     }));
 
+    let builtInFonts = (
+        await fs.promises.readdir("./resources/fonts")
+    ).map(file => ({
+        from: "./resources/fonts/" + file,
+        to: "fonts/" + file
+    }));
+
     return [
         ...extraResources,
         ...eezFrameworkAmalgamation,
         ...dockerBuild,
+        ...builtInFonts,
         ...[
             {
                 from: "./LICENSE.TXT",

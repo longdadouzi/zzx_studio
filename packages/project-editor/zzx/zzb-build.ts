@@ -3,6 +3,8 @@ import os from "os";
 import path from "path";
 import { ChildProcess, spawn } from "child_process";
 
+import { injectBuiltInFonts } from "project-editor/zzx/builtin-fonts";
+
 ////////////////////////////////////////////////////////////////////////////////
 // ZZX 编译：把工程导出成 .zzx-project，交给 ZZXHMI 打成 .zzb
 // ZZX 的产物是 .zzb 二进制（MCU 上的 zx_unpack_v1 直接读），不生成 LVGL 那套 C 代码
@@ -540,7 +542,7 @@ async function runZzxTask(
     };
 
     try {
-        fs.writeFileSync(tempProjectPath, projectJson, "utf8");
+        fs.writeFileSync(tempProjectPath, injectBuiltInFonts(projectJson), "utf8");
 
         onLog(
             `ZZX ${operation == "download" ? "下载" : "编译"}：${baseName}.zzx-project → ${baseName}.zzb`

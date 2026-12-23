@@ -16,7 +16,7 @@ export function createTheme(dark: boolean): ZzxTheme {
         line: "#9E9E9E",
         scrollFg: "#9E9E9E",
         scrollBg: dark ? "#616161" : "#9E9E9E",
-        font: "14px Consolas, Menlo, monospace"
+        font: "14px Montserrat, sans-serif"
     };
 }
 

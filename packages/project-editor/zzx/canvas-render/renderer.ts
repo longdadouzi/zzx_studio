@@ -7,6 +7,7 @@ import { drawScreenMask } from "./screen-mask";
 import { resolveStyle } from "./style";
 import { createTheme } from "./theme";
 import { zzxRenderTypeName } from "project-editor/zzx/zzx-family";
+import { ensureBuiltInFontFace } from "project-editor/zzx/builtin-fonts";
 
 ////////////////////////////////////////////////////////////////////////////////
 // 画布自绘：图形引擎没有的控件按 ZZX 控件语义画在画布上
@@ -21,6 +22,8 @@ export function renderZzxCanvas(
     if (!root) {
         return;
     }
+
+    ensureBuiltInFontFace();
 
     const theme = createTheme(!!runtime.project.settings.general.darkTheme);
 

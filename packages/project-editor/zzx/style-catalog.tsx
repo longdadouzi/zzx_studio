@@ -913,7 +913,6 @@ export const text_font_property_info: ZzxPropertyInfo = {
             project = ProjectEditor.getProject(propertyValueHolder);
         }
         return [
-            { id: "", label: _("style.defaultFont", "Default Font") },
             ...project.fonts.map(font => ({
                 id: font.name,
                 label: font.name
@@ -924,7 +923,7 @@ export const text_font_property_info: ZzxPropertyInfo = {
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_TEXT_FONT,
         description: "Set the font of the text.",
-        defaultValue: "",
+        defaultValue: "MONTSERRAT_14",
         inherited: true,
         layout: true,
         extDraw: false
@@ -959,7 +958,6 @@ export const title_font_property_info: ZzxPropertyInfo = {
             project = ProjectEditor.getProject(propertyValueHolder);
         }
         return [
-            { id: "", label: _("style.defaultFont", "Default Font") },
             ...project.fonts.map(font => ({
                 id: font.name,
                 label: font.name
@@ -970,7 +968,7 @@ export const title_font_property_info: ZzxPropertyInfo = {
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_TEXT_FONT,
         description: "Set the font of the message box title.",
-        defaultValue: "",
+        defaultValue: "MONTSERRAT_14",
         inherited: true,
         layout: true,
         extDraw: false

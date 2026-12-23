@@ -2101,7 +2101,7 @@ export const text_font_property_info: LVGLPropertyInfo = {
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_TEXT_FONT,
         description: "Set the font of the text (a pointer lv_font_t *).",
-        defaultValue: "LV_FONT_DEFAULT",
+        defaultValue: "MONTSERRAT_14",
         inherited: true,
         layout: true,
         extDraw: false
