@@ -78,13 +78,17 @@ export const WIDGET_STYLE_DEFAULTS: {
         radius: 0,
         text_color: { dark: "#FAFAFA", light: "#212121" }
     },
-    // 滚轮：底色 / 文字 / 边框跟 ZZX 色板一致
+    // 滚轮：底色 / 文字 / 边框跟 ZZX 色板一致，内边距默认 0
     ZzxRollerWidget: {
         bg_color: { dark: "#262626", light: "#FFFFFF" },
         bg_opa: 255,
         border_color: { dark: "#5A5A5A", light: "#9A9A9A" },
         border_width: 0,
-        text_color: { dark: "#E8E8E8", light: "#202020" }
+        text_color: { dark: "#E8E8E8", light: "#202020" },
+        pad_left: 0,
+        pad_right: 0,
+        pad_top: 0,
+        pad_bottom: 0
     }
 };
 
