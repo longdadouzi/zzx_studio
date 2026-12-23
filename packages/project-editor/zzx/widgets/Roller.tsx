@@ -2,12 +2,17 @@ import React from "react";
 import { _ } from "eez-studio-shared/i18n";
 import { observable, makeObservable } from "mobx";
 
-import { PropertyType, makeDerivedClassInfo } from "project-editor/core/object";
+import {
+    IEezObject,
+    PropertyType,
+    makeDerivedClassInfo
+} from "project-editor/core/object";
 
 import { ProjectType } from "project-editor/project/project";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
+import { clampVisibleRows } from "project-editor/zzx/roller-rows";
 
 import {
     lvglStates,
@@ -305,7 +310,17 @@ export class ZzxRollerWidget extends ZzxWidget {
             }
             if (jsObject.visibleRows == undefined) {
                 jsObject.visibleRows = 3;
+            } else {
+                jsObject.visibleRows = clampVisibleRows(jsObject.visibleRows);
             }
+        },
+
+        // 可见行数只允许奇数：填了偶数就向下取整
+        updateObjectValueHook: (widget: IEezObject, values: any) => {
+            if (values.visibleRows === undefined) {
+                return;
+            }
+            values.visibleRows = clampVisibleRows(values.visibleRows);
         },
 
         icon: (
