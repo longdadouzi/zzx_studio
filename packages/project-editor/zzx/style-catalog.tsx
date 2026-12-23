@@ -199,7 +199,8 @@ const BG_COLOR_WIDGETS = [
     "ZzxBoxWidget",
     "ZzxScrollViewWidget",
     "ZzxWindowWidget",
-    "ZzxSpectrumWidget"
+    "ZzxSpectrumWidget",
+    "ZzxStatusIndicatorWidget"
 ];
 
 // 背景透明度：Slider 没有单独的背景 alpha
@@ -241,7 +242,8 @@ const BORDER_COLOR_WIDGETS = [
     "ZzxBoxWidget",
     "ZzxScrollViewWidget",
     "ZzxWindowWidget",
-    "ZzxSpectrumWidget"
+    "ZzxSpectrumWidget",
+    "ZzxStatusIndicatorWidget"
 ];
 
 // 边框透明度只有这四个控件有独立接口
@@ -365,6 +367,12 @@ const KNOB_SCOPE: ZzxPropertyPartScope = {
 const ROLLER_SELECTED_SCOPE: ZzxPropertyPartScope = {
     part: "SELECTED",
     widgetTypes: ["ZzxRollerWidget"]
+};
+
+// 状态指示器的选中项（高亮的那一个）
+const STATUSIND_SELECTED_SCOPE: ZzxPropertyPartScope = {
+    part: "SELECTED",
+    widgetTypes: ["ZzxStatusIndicatorWidget"]
 };
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -543,6 +551,7 @@ const bg_color_property_info: ZzxPropertyInfo = {
         ARC_INDICATOR_SCOPE,
         ARC_KNOB_SCOPE,
         ROLLER_SELECTED_SCOPE,
+        STATUSIND_SELECTED_SCOPE,
         BAR_INDICATOR_SCOPE,
         SLIDER_INDICATOR_SCOPE,
         SLIDER_KNOB_SCOPE
@@ -566,6 +575,7 @@ export const bg_opa_property_info: ZzxPropertyInfo = {
         ARC_INDICATOR_SCOPE,
         ARC_KNOB_SCOPE,
         ROLLER_SELECTED_SCOPE,
+        STATUSIND_SELECTED_SCOPE,
         BAR_INDICATOR_SCOPE,
         SLIDER_INDICATOR_SCOPE,
         SLIDER_KNOB_SCOPE
@@ -891,6 +901,29 @@ const knob_width_property_info: ZzxPropertyInfo = {
 
 ////////////////////////////////////////////////////////////////////////////////
 //
+// STATUS INDICATOR
+//
+
+// 条目形状：圆形 / 横条
+const item_shape_property_info = makeEnumPropertyInfo(
+    "item_shape",
+    _("style.itemShape", "Item Shape"),
+    {
+        code: LVGL_STYLE_PROP_CODES.LV_STYLE_ZZX_ITEM_SHAPE,
+        description: "Set the shape of the status indicator items.",
+        defaultValue: "CIRCLE",
+        inherited: false,
+        layout: false,
+        extDraw: false
+    },
+    ["CIRCLE", "BAR"],
+    "ZZX_ITEM_SHAPE_",
+    undefined,
+    ["ZzxStatusIndicatorWidget"]
+);
+
+////////////////////////////////////////////////////////////////////////////////
+//
 // TEXT
 //
 
@@ -1151,6 +1184,15 @@ export const lvglProperties: ZzxPropertiesGroup[] = [
         groupName: _("style.arc", "ARC"),
         groupDescription: _("style.arcDesc", "Properties to describe the arc-like objects"),
         properties: [arc_width_property_info, knob_width_property_info]
+    },
+
+    {
+        groupName: _("style.statusIndicator", "STATUS INDICATOR"),
+        groupDescription: _(
+            "style.statusIndicatorDesc",
+            "Properties to describe the status indicator items"
+        ),
+        properties: [item_shape_property_info]
     },
 
     {

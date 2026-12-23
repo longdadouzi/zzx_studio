@@ -22,6 +22,10 @@ export const WIDGET_SELECTED_STYLE_DEFAULTS: {
         bg_color: { dark: "#00B0F0", light: "#CCE5FF" },
         bg_opa: 255,
         text_color: { dark: "#FFFFFF", light: "#202020" }
+    },
+    ZzxStatusIndicatorWidget: {
+        bg_color: "#2196F3",
+        bg_opa: 255
     }
 };
 
@@ -134,6 +138,14 @@ export const WIDGET_STYLE_DEFAULTS: {
     ZzxSliderWidget: {
         bg_color: "#2196F3",
         bg_opa: 51
+    },
+    // 状态指示器：底色是未选中项的颜色，选中项的颜色在 SELECTED 部件
+    ZzxStatusIndicatorWidget: {
+        bg_color: { dark: "#9E9E9E", light: "#BDBDBD" },
+        bg_opa: 255,
+        border_color: { dark: "#2F3237", light: "#E0E0E0" },
+        border_width: 0,
+        radius: 0
     }
 };
 

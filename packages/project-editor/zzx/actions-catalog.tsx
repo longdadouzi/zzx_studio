@@ -2019,3 +2019,28 @@ registerAction({
     ),
     helpText: "Send data to the host MCU over the serial port"
 });
+
+registerAction({
+    id: 67,
+    name: "statusIndicatorSetSelected",
+    group: "Status Indicator",
+    properties: [
+        {
+            name: "object",
+            type: "widget:StatusIndicator",
+            helpText: "The status indicator to set the selected item"
+        },
+        {
+            name: "selected",
+            type: "integer",
+            helpText: "The index of the selected item"
+        }
+    ],
+    defaults: {},
+    label: ([object, selected]) => (
+        <>
+            {object} {selected}
+        </>
+    ),
+    helpText: "Set the selected item of the status indicator"
+});

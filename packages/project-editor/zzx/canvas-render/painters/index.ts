@@ -9,6 +9,7 @@ import { paintColorwheel } from "./colorwheel";
 import { paintAnimImage } from "./animgif";
 import { paintSpectrum } from "./spectrum";
 import { paintBar } from "./bar";
+import { paintStatusIndicator } from "./statusindicator";
 import {
     paintLabel,
     paintStatusBar,
@@ -39,7 +40,8 @@ export const PAINTERS: { [widgetType: string]: ZzxPainter } = {
     ZzxColorwheelWidget: paintColorwheel,
     ZzxAnimationImageWidget: paintAnimImage,
     ZzxSpectrumWidget: paintSpectrum,
-    ZzxBarWidget: paintBar
+    ZzxBarWidget: paintBar,
+    ZzxStatusIndicatorWidget: paintStatusIndicator
 };
 
 export { paintCircle, paintRing, paintPolygon };
@@ -52,3 +54,4 @@ export { paintColorwheel };
 export { paintAnimImage };
 export { paintSpectrum };
 export { paintBar };
+export { paintStatusIndicator };

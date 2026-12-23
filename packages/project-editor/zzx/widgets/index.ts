@@ -43,6 +43,7 @@ import {
     ZzxSpinboxWidget,
     ZzxSpinnerWidget,
     ZzxStatusBarWidget,
+    ZzxStatusIndicatorWidget,
     ZzxSwitchWidget,
     ZzxTableWidget,
     ZzxTabviewWidget,
@@ -118,6 +119,7 @@ export {
     ZzxScrollViewWidget,
     ZzxSliderWidget,
     ZzxStatusBarWidget,
+    ZzxStatusIndicatorWidget,
     ZzxTabviewWidget,
     ZzxTabWidget,
     ZzxTextareaWidget,
@@ -171,6 +173,7 @@ registerClass("ZzxSpectrumWidget", ZzxSpectrumWidget);
 registerClass("ZzxSpinboxWidget", ZzxSpinboxWidget);
 registerClass("ZzxSpinnerWidget", ZzxSpinnerWidget);
 registerClass("ZzxStatusBarWidget", ZzxStatusBarWidget);
+registerClass("ZzxStatusIndicatorWidget", ZzxStatusIndicatorWidget);
 registerClass("ZzxSwitchWidget", ZzxSwitchWidget);
 registerClass("ZzxTableWidget", ZzxTableWidget);
 registerClass("ZzxTabviewWidget", ZzxTabviewWidget);
