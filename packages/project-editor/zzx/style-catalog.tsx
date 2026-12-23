@@ -872,6 +872,7 @@ const text_color_property_info: ZzxPropertyInfo = {
     displayName: _("style.textColor", "Text Color"),
     type: PropertyType.ThemedColor,
     widgetTypes: TEXT_COLOR_WIDGETS,
+    partScopes: [ROLLER_SELECTED_SCOPE],
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_TEXT_COLOR,
         description: "Sets the color of the text.",
@@ -905,6 +906,7 @@ export const text_font_property_info: ZzxPropertyInfo = {
     widgetTypes: TEXT_FONT_WIDGETS,
     referencedObjectCollectionPath: "fonts",
     enumDisallowUndefined: true,
+    partScopes: [ROLLER_SELECTED_SCOPE],
     enumItems: (propertyValueHolder: PropertyValueHolder) => {
         let project = propertyValueHolder.projectStore?.project;
         if (!project) {
