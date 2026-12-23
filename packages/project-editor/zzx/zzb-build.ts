@@ -9,11 +9,16 @@ import { ChildProcess, spawn } from "child_process";
 ////////////////////////////////////////////////////////////////////////////////
 
 // ZZXHMI 的位置：开发模式用 Debug 版，打包版用 Release 版
+const ZZXHMI_TRIED: string[] = [];
 const ZZXHMI_EXE = resolveZzxHmiExe();
 
 /** 开发模式（npm start）还是打包出来的正式版 */
 function isDevStudio(): boolean {
-    return process.env.NODE_ENV === "development";
+    if (process.env.NODE_ENV === "development") {
+        return true;
+    }
+    // 从源码跑时进程是 electron.exe，打包后是 ZZX Studio.exe
+    return path.basename(process.execPath).toLowerCase() === "electron.exe";
 }
 
 function resolveZzxHmiExe(): string {
@@ -24,9 +29,14 @@ function resolveZzxHmiExe(): string {
 
     for (const name of envNames) {
         const value = (process.env[name] || "").trim();
-        if (value) {
+        if (!value) {
+            continue;
+        }
+        if (fs.existsSync(value)) {
             return value;
         }
+        // 环境变量指着的老路径没有文件，继续往下找
+        ZZXHMI_TRIED.push(`${name}=${value}`);
     }
 
     // 装在同一目录下的 ZZXHMI（发布包布局）
@@ -34,6 +44,7 @@ function resolveZzxHmiExe(): string {
     if (fs.existsSync(beside)) {
         return beside;
     }
+    ZZXHMI_TRIED.push(beside);
 
     // 合并安装包布局：<根>\Studio\ZZX Studio.exe 与 <根>\HMI\ZzxHmi.exe
     const sibling = path.join(
@@ -45,16 +56,17 @@ function resolveZzxHmiExe(): string {
     if (fs.existsSync(sibling)) {
         return path.resolve(sibling);
     }
+    ZZXHMI_TRIED.push(sibling);
 
     // 找不到就交回空串，调用方会提示「找不到 ZZXHMI」。
     // 开发机上把环境变量 ZZXHMI_EXE_DEBUG 指到本机的 ZzxHmi.exe 即可。
     return "";
 }
 
-/** 找不到 ZZXHMI 时的提示：路径为空就说清楚怎么配 */
+/** 找不到 ZZXHMI 时的提示：把试过的路径都列出来 */
 function missingZzxHmiMessage(): string {
-    if (ZZXHMI_EXE) {
-        return `找不到 ZZXHMI：${ZZXHMI_EXE}`;
+    if (ZZXHMI_TRIED.length > 0) {
+        return `找不到 ZZXHMI，试过：${ZZXHMI_TRIED.join("、")}`;
     }
     const name = isDevStudio() ? "ZZXHMI_EXE_DEBUG" : "ZZXHMI_EXE";
     return `找不到 ZZXHMI：请把环境变量 ${name} 指到 ZzxHmi.exe`;
