@@ -8,7 +8,8 @@ import {
     IEezObject,
     makeDerivedClassInfo,
     PropertyInfo,
-    PropertyProps
+    PropertyProps,
+    PropertyType
 } from "project-editor/core/object";
 
 import { ProjectType } from "project-editor/project/project";
@@ -114,7 +115,25 @@ export class ZzxButtonWidget extends ZzxWidget {
         componentPaletteGroupName: "!1Basic",
         componentPaletteLabel: _("lvgl.widget.button"),
 
-        properties: makeLabelProxyProperties(),
+        properties: [
+            ...makeLabelProxyProperties(),
+            {
+                name: "uploadMode",
+                type: PropertyType.Enum,
+                enumItems: [
+                    {
+                        id: "NONE",
+                        label: _("zzx.button.uploadMode.none", "No Upload")
+                    },
+                    {
+                        id: "KEY",
+                        label: _("zzx.button.uploadMode.key", "Key Upload")
+                    }
+                ],
+                enumDisallowUndefined: true,
+                propertyGridGroup: specificGroup
+            }
+        ],
 
         defaultValue: {
             left: 0,

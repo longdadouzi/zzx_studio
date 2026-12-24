@@ -695,16 +695,20 @@ const bg_img_src_property_info: ZzxPropertyInfo = {
     displayName: _("style.bgImageSource", "Bg Image Source"),
     type: PropertyType.ObjectReference,
     referencedObjectCollectionPath: "bitmaps",
-    // 弧的部件背景可以用位图：MAIN = 轨道图，INDICATOR = 进度弧图。
+    // 部件背景可以用位图：MAIN = 轨道图，INDICATOR = 进度段图，KNOB = 旋钮图。
     // 圆形的背景位图由 ZZX 的圆形控件自己按需读着画。
-    // 旋钮在底层是纯色块，没有位图通道，所以不开这个入口。
     widgetTypes: [
         "ZzxArcWidget",
+        "ZzxBarWidget",
         "ZzxCircleWidget",
         "ZzxListWidget",
+        "ZzxSliderWidget",
         "ZzxSpectrumWidget"
     ],
-    partScopes: [{ part: "INDICATOR", widgetTypes: ["ZzxArcWidget"] }],
+    partScopes: [
+        { part: "INDICATOR", widgetTypes: ["ZzxArcWidget", "ZzxBarWidget", "ZzxSliderWidget"] },
+        { part: "KNOB", widgetTypes: ["ZzxSliderWidget"] }
+    ],
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_BG_IMG_SRC,
         description: "Set a background image.",
@@ -791,6 +795,37 @@ const img_opa_property_info: ZzxPropertyInfo = {
 //
 // LINE
 //
+
+const img_recolor_property_info: ZzxPropertyInfo = {
+    name: "img_recolor",
+    displayName: _("style.imageRecolor", "Image Recolor"),
+    type: PropertyType.ThemedColor,
+    widgetTypes: IMG_OPA_WIDGETS,
+    lvglStyleProp: {
+        code: LVGL_STYLE_PROP_CODES.LV_STYLE_IMG_RECOLOR,
+        description: "Set color to mix to the image.",
+        defaultValue: "0x000000",
+        inherited: false,
+        layout: false,
+        extDraw: false
+    }
+};
+
+const img_recolor_opa_property_info: ZzxPropertyInfo = {
+    name: "img_recolor_opa",
+    displayName: _("style.imageRecolorOpacity", "Image Recolor Opa."),
+    type: PropertyType.Number,
+    widgetTypes: IMG_OPA_WIDGETS,
+    lvglStyleProp: {
+        code: LVGL_STYLE_PROP_CODES.LV_STYLE_IMG_RECOLOR_OPA,
+        description:
+            "Set the intensity of the color mixing. Value 0 means fully transparent, 255 means fully covering.",
+        defaultValue: "0",
+        inherited: false,
+        layout: false,
+        extDraw: false
+    }
+};
 
 const line_width_property_info: ZzxPropertyInfo = {
     name: "line_width",
@@ -1147,7 +1182,11 @@ export const lvglProperties: ZzxPropertiesGroup[] = [
     {
         groupName: _("style.image", "IMAGE"),
         groupDescription: _("style.imageDesc", "Properties to describe the images"),
-        properties: [img_opa_property_info]
+        properties: [
+            img_opa_property_info,
+            img_recolor_property_info,
+            img_recolor_opa_property_info
+        ]
     },
 
     {

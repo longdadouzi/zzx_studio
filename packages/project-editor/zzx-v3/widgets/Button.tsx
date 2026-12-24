@@ -4,10 +4,13 @@ import { makeObservable } from "mobx";
 
 import {
     getDefaultValue,
-    makeDerivedClassInfo
+    makeDerivedClassInfo,
+    PropertyType
 } from "project-editor/core/object";
 
 import { ProjectType } from "project-editor/project/project";
+
+import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
 import { ZzxV3LabelWidget, ZzxV3Widget } from "./internal";
 import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
@@ -22,7 +25,24 @@ export class ZzxV3ButtonWidget extends ZzxV3Widget {
         componentPaletteGroupName: "!1Basic",
         componentPaletteLabel: _("lvgl.widget.button"),
 
-        properties: [],
+        properties: [
+            {
+                name: "uploadMode",
+                type: PropertyType.Enum,
+                enumItems: [
+                    {
+                        id: "NONE",
+                        label: _("zzx.button.uploadMode.none", "No Upload")
+                    },
+                    {
+                        id: "KEY",
+                        label: _("zzx.button.uploadMode.key", "Key Upload")
+                    }
+                ],
+                enumDisallowUndefined: true,
+                propertyGridGroup: specificGroup
+            }
+        ],
 
         defaultValue: {
             left: 0,

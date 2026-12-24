@@ -110,7 +110,7 @@ const ZzxCommandDialog = observer(
             this.fields.push({
                 name: "",
                 type: "u8",
-                bigEndian: false,
+                bigEndian: true,
                 source: "const",
                 value: "",
                 variable: "",

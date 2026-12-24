@@ -1,7 +1,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { ChildProcess, spawn } from "child_process";
+import { ChildProcess, execFileSync, spawn } from "child_process";
 
 import { injectBuiltInFonts } from "project-editor/zzx/builtin-fonts";
 
@@ -19,19 +19,67 @@ function isDevStudio(): boolean {
     if (process.env.NODE_ENV === "development") {
         return true;
     }
+    try {
+        // 渲染进程里通过 @electron/remote 拿主进程的 app
+        const { app } = require("@electron/remote");
+        if (app && typeof app.isPackaged === "boolean") {
+            return !app.isPackaged;
+        }
+    } catch (err) {
+        // 拿不到就按进程名猜
+    }
     // 从源码跑时进程是 electron.exe，打包后是 ZZX Studio.exe
-    return path.basename(process.execPath).toLowerCase() === "electron.exe";
+    return path.basename(process.execPath).toLowerCase().startsWith("electron");
+}
+
+/**
+ * 读 Windows 的用户 / 系统环境变量。
+ * 终端开得比设置变量早时，进程环境里没有，但注册表里有。
+ */
+function readWindowsEnv(name: string): string {
+    if (process.platform !== "win32") {
+        return "";
+    }
+
+    const scopes = [
+        "HKCU\\Environment",
+        "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment"
+    ];
+
+    for (const scope of scopes) {
+        try {
+            const out = execFileSync("reg", ["query", scope, "/v", name], {
+                encoding: "utf8",
+                windowsHide: true,
+                stdio: ["ignore", "pipe", "ignore"]
+            });
+            const matched = out.match(/REG_SZ\s+(.+)/);
+            if (matched) {
+                const value = matched[1].trim();
+                if (value) {
+                    return value;
+                }
+            }
+        } catch (err) {
+            // 没这个变量就当没有
+        }
+    }
+
+    return "";
 }
 
 function resolveZzxHmiExe(): string {
     // 开发模式用 Debug 版，打包版用 Release 版
     const envNames = isDevStudio()
         ? ["ZZXHMI_EXE_DEBUG", "ZZXHMI_EXE"]
-        : ["ZZXHMI_EXE"];
+        : ["ZZXHMI_EXE", "ZZXHMI_EXE_DEBUG"];
 
     for (const name of envNames) {
-        const value = (process.env[name] || "").trim();
+        const value = (
+            process.env[name] || readWindowsEnv(name) || ""
+        ).trim();
         if (!value) {
+            ZZXHMI_TRIED.push(`${name}（未设置）`);
             continue;
         }
         if (fs.existsSync(value)) {

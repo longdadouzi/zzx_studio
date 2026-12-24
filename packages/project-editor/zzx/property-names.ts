@@ -58,6 +58,8 @@ export const ZZX_PROPERTY_NAMES: { [name: string]: string } = {
 
     image: "图像",
     images: "图像",
+    img_recolor: "图片重新着色",
+    img_recolor_opa: "图片重新着色不透明度",
     sizeMode: "尺寸模式",
     innerAlign: "内部对齐",
     pivotX: "旋转中心X",
@@ -117,7 +119,8 @@ export const ZZX_PROPERTY_NAMES: { [name: string]: string } = {
 
     points: "坐标点",
     customUI: "自定义界面",
-    containerVersion: "容器版本"
+    containerVersion: "容器版本",
+    uploadMode: "上送方式"
 };
 
 // 属性对象与基类共用，改的时候克隆一份，不影响 lvgl/ 那份副本

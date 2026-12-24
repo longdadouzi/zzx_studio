@@ -1090,10 +1090,7 @@
     "zzx.tier.performance": "性能型",
     "zzx.tier.performance.description": "高分辨率 / 多媒体 / 强运算",
     "zzx.protocol.Z2": "Z2（帧头 + CRC）",
-    "zzx.protocol.Z1": "Z1（仅 CRC）",
-    "zzx.protocol.Z0": "Z0（无校验）",
     "zzx.protocol.M0": "Modbus RTU",
-    "zzx.protocol.custom": "自定义",
     "settings.zzxModel": "屏幕型号",
     "settings.zzxBaudRate": "设备波特率",
     "settings.zzxBacklight": "默认背光亮度（%）",
@@ -1105,9 +1102,6 @@
     "zzx.checksum.sum": "字节累加和",
     "zzx.checksum.xor": "字节异或",
     "zzx.checksum.custom": "自定义表达式",
-    "settings.zzxFrameHeaderEnabled": "携带帧头",
-    "settings.zzxFrameHeader": "帧头字节",
-    "settings.zzxFrameHeader.formText": "十六进制字节，空格分隔，最多 2 字节，例如：5A A5",
     "settings.zzxChecksum": "校验方式",
     "settings.zzxChecksumExpr": "校验表达式",
     "settings.zzxChecksumExpr.formText": "字节访问 b[i]、聚合 sum(b[a..b]) / xor(b[a..b]) 加运算符，例如：xor(b[0..3]) + b[4]",
@@ -1144,5 +1138,7 @@
     "zzx.v3.projectName": "zZX V3",
     "zzx.v3.description": "zZX 工程，渲染后端是 LVGL 8",
     "zzx.v3.version": "zZX V3 版本",
-    "zzx.v3.debugTooltip": "用 ZZXHMI 的 LVGL 运行时渲染预览（Ctrl+F5）"
+    "zzx.v3.debugTooltip": "用 ZZXHMI 的 LVGL 运行时渲染预览（Ctrl+F5）",
+    "zzx.button.uploadMode.none": "不上送",
+    "zzx.button.uploadMode.key": "按键上送"
 }
