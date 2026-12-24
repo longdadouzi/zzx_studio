@@ -5,11 +5,13 @@ import { IMessage, MessageType, PropertyType, makeDerivedClassInfo } from "proje
 import { getChildOfObject, Message } from "project-editor/store";
 import { _ } from "eez-studio-shared/i18n";
 
-import { ProjectType } from "project-editor/project/project";
+import { ProjectType, findLvglStyle } from "project-editor/project/project";
 
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
 
 import { BAR_MODES } from "project-editor/lvgl/lvgl-constants";
+import { lvglPropertiesMap } from "project-editor/lvgl/style-catalog";
+import { ProjectEditor } from "project-editor/project-editor-interface";
 
 import { ZzxV3Widget } from "./internal";
 import {
@@ -19,6 +21,10 @@ import {
 import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
+
+// LVGL 8.4 的渐变方向：0=NONE 1=VER（上→下） 2=HOR（左→右）
+const LV_GRAD_DIR_NONE = 0;
+const LV_GRAD_DIR_HOR = 2;
 
 export class ZzxV3BarWidget extends ZzxV3Widget {
     min: number | string;
@@ -218,6 +224,34 @@ export class ZzxV3BarWidget extends ZzxV3Widget {
             previewValueStart: observable,
             enableAnimation: observable
         });
+    }
+
+    /** 指示器有没有渐变：设了渐变结束色就算有（跟打包端一个口径） */
+    hasIndicatorGradient() {
+        const gradColorInfo = lvglPropertiesMap.get("bg_grad_color");
+        if (gradColorInfo == undefined) {
+            return false;
+        }
+        if (
+            this.localStyles.getPropertyValue(gradColorInfo, "INDICATOR", "DEFAULT") !=
+            undefined
+        ) {
+            return true;
+        }
+        if (this.styleTemplate) {
+            const lvglStyle = findLvglStyle(
+                ProjectEditor.getProject(this),
+                this.styleTemplate
+            );
+            if (
+                lvglStyle?.fullDefinition?.["INDICATOR"]?.["DEFAULT"]?.[
+                    "bg_grad_color"
+                ] != undefined
+            ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     override toLVGLCode(code: LVGLCode) {
@@ -426,6 +460,18 @@ export class ZzxV3BarWidget extends ZzxV3Widget {
                     });
                 });
             }
+        }
+
+        /* 指示器渐变：方向跟随条（V3 的 Bar 只有横向），设了渐变结束色才生效
+           放在最后执行，盖掉通用样式里用户自己选的方向 */
+        if (code.isLVGLVersion(["8."])) {
+            code.postWidgetExecute(() => {
+                code.callObjectFunction(
+                    "lv_obj_set_style_bg_grad_dir",
+                    this.hasIndicatorGradient() ? LV_GRAD_DIR_HOR : LV_GRAD_DIR_NONE,
+                    code.constant("LV_PART_INDICATOR")
+                );
+            });
         }
     }
 }

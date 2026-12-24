@@ -125,15 +125,14 @@ export const paintBar: ZzxPainter = (
     const radiusValue = readLocalStyle(w, "radius", "INDICATOR");
     const hasIndicatorRadius = typeof radiusValue == "number";
 
-    /* 进度色渐变：方向 / 起止色 / 两个停点 */
-    const gradDir = readLocalStyle(w, "bg_grad_dir", "INDICATOR");
-    const gradOn = typeof gradDir == "string" && gradDir.length > 0 && gradDir != "NONE";
+    /* 进度色渐变：渐变轴跟随条自身方向，横条左→右、竖条底→顶 */
+    const gradEndRaw = partValue(w, "bg_grad_color", "INDICATOR", theme.dark);
+    const gradOn = typeof gradEndRaw == "string" && gradEndRaw.length > 0;
     const gradStartRaw = partValue(w, "bg_grad_start_color", "INDICATOR", theme.dark);
     const gradStart =
         typeof gradStartRaw == "string" && gradStartRaw.length > 0
             ? resolveColor(runtime, gradStartRaw)
             : indColor;
-    const gradEndRaw = partValue(w, "bg_grad_color", "INDICATOR", theme.dark);
     const gradEnd =
         typeof gradEndRaw == "string" && gradEndRaw.length > 0
             ? resolveColor(runtime, gradEndRaw)
@@ -146,6 +145,7 @@ export const paintBar: ZzxPainter = (
         partValue(w, "bg_grad_stop", "INDICATOR", theme.dark),
         255
     );
+    const gradDir = horiz ? "HORIZONTAL" : "VERTICAL";
 
     const drawFill = (r: ZzxRect, radius: number) => {
         if (gradOn) {
@@ -158,7 +158,8 @@ export const paintBar: ZzxPainter = (
                 gradDir,
                 mainStop,
                 gradStop,
-                indAlpha
+                indAlpha,
+                !horiz
             );
         } else {
             fillRect(ctx, r, radius, indColor, indAlpha);
@@ -236,7 +237,8 @@ export const paintBar: ZzxPainter = (
                     gradDir,
                     mainStop,
                     gradStop,
-                    indAlpha
+                    indAlpha,
+                    !horiz
                 );
                 ctx.restore();
             } else {

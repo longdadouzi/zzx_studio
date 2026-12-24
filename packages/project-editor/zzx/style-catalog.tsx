@@ -618,7 +618,7 @@ const bg_grad_dir_property_info = makeEnumPropertyInfo(
     "LV_GRAD_DIR_",
     undefined,
     GRADIENT_WIDGETS,
-    [BAR_INDICATOR_SCOPE]
+    undefined
 );
 
 // 渐变开始色：设了它就不看背景颜色（用起止色时背景颜色无效）
@@ -648,7 +648,7 @@ const bg_grad_color_property_info: ZzxPropertyInfo = {
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_BG_GRAD_COLOR,
         description:
-            "Set the gradient color of the background. Used only if the gradient direction is not NONE.",
+            "Set the gradient color of the background. Bar 的指示器：设了它就有渐变，渐变轴跟随进度条方向（横条左→右、竖条底→顶）。",
         defaultValue: "0x000000",
         inherited: false,
         layout: false,

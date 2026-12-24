@@ -254,7 +254,7 @@ export function fontSize(font: string): number {
     return match ? parseInt(match[1]) : 14;
 }
 
-/** 渐变填充：起点前全开始色、终点后全结束色 */
+/** 渐变填充：起点前全开始色、终点后全结束色；reverse = 竖向时从下往上走 */
 export function fillRectGradient(
     ctx: CanvasRenderingContext2D,
     rect: ZzxRect,
@@ -264,7 +264,8 @@ export function fillRectGradient(
     dir: string,
     startOffset: number,
     endOffset: number,
-    alpha: number
+    alpha: number,
+    reverse = false
 ) {
     if (alpha <= 0 || rect.w <= 0 || rect.h <= 0) {
         return;
@@ -277,7 +278,9 @@ export function fillRectGradient(
     const centerOut = dir == "VERTICAL_CENTER" || dir == "HORIZONTAL_CENTER";
 
     const grad = vertical
-        ? ctx.createLinearGradient(0, rect.y, 0, rect.y + rect.h)
+        ? reverse
+            ? ctx.createLinearGradient(0, rect.y + rect.h, 0, rect.y)
+            : ctx.createLinearGradient(0, rect.y, 0, rect.y + rect.h)
         : ctx.createLinearGradient(rect.x, 0, rect.x + rect.w, 0);
 
     // d 是沿渐变轴的位置（0..1）；中心向外时 d 是离中心的距离
