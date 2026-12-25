@@ -168,6 +168,7 @@ export const ZZX_BUILTIN_COMMANDS: ZzxBuiltinCommand[] = [
     { code: 0x12, name: "PAGE_PREV", direction: "input" },
     { code: 0x14, name: "PAGE_STACK_PUSH", direction: "input" },
     { code: 0x15, name: "PAGE_STACK_POP", direction: "input" },
+    { code: 0x16, name: "PAGE_CREATE", direction: "input" },
 
     { code: 0x20, name: "WIDGET_SET_TEXT", direction: "input" },
     { code: 0x21, name: "WIDGET_GET_TEXT", direction: "input" },
@@ -206,6 +207,7 @@ export const ZZX_BUILTIN_COMMANDS: ZzxBuiltinCommand[] = [
     { code: 0x46, name: "WIDGET_CLOCK_SET", direction: "input" },
     { code: 0x47, name: "WIDGET_CLOCK_GET", direction: "input" },
     { code: 0x48, name: "WIDGET_STATUSBAR_SET_SLOT", direction: "input" },
+    { code: 0x49, name: "WIDGET_STEP", direction: "input" },
 
     { code: 0x60, name: "IMG_SHOW", direction: "input" },
     { code: 0x61, name: "DRAW_RECT", direction: "input" },
