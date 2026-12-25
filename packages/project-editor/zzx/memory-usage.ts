@@ -66,11 +66,9 @@ const SUPPORTED_WIDGET_TYPES = new Set([
     "ZzxSpinboxWidget",
     "ZzxCalendarWidget",
     "ZzxLedWidget",
-    "ZzxProgressWidget",
     "ZzxKeyboardWidget",
     "ZzxDialogWidget",
     "ZzxImageButtonWidget",
-    "ZzxListButtonWidget",
     "ZzxLineWidget",
     "ZzxQRCodeWidget",
     "ZzxCircleWidget",
@@ -84,7 +82,6 @@ const SUPPORTED_WIDGET_TYPES = new Set([
     "ZzxTextListWidget",
     "ZzxBoxWidget",
     "ZzxScrollViewWidget",
-    "ZzxWindowWidget",
     "ZzxSpectrumWidget"
 ]);
 

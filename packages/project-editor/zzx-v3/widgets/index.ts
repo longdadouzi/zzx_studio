@@ -41,8 +41,7 @@ import {
     ZzxV3TabWidget,
     ZzxV3TextareaWidget,
     ZzxV3TileViewWidget,
-    ZzxV3UserWidgetWidget,
-    ZzxV3WindowWidget
+    ZzxV3UserWidgetWidget
 } from "./internal";
 
 import { registerSystemEnum } from "project-editor/features/variable/value-type";
@@ -168,7 +167,6 @@ registerClass("ZzxV3TabWidget", ZzxV3TabWidget);
 registerClass("ZzxV3TextareaWidget", ZzxV3TextareaWidget);
 registerClass("ZzxV3TileViewWidget", ZzxV3TileViewWidget);
 registerClass("ZzxV3UserWidgetWidget", ZzxV3UserWidgetWidget);
-registerClass("ZzxV3WindowWidget", ZzxV3WindowWidget);
 
 ////////////////////////////////////////////////////////////////////////////////
 

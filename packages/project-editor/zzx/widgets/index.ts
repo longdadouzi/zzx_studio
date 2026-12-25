@@ -53,8 +53,7 @@ import {
     ZzxTextEditWidget,
     ZzxTextListWidget,
     ZzxTileViewWidget,
-    ZzxUserWidgetWidget,
-    ZzxWindowWidget
+    ZzxUserWidgetWidget
 } from "./internal";
 
 import * as zzxWidgets from "./internal";
@@ -184,7 +183,6 @@ registerClass("ZzxTextEditWidget", ZzxTextEditWidget);
 registerClass("ZzxTextListWidget", ZzxTextListWidget);
 registerClass("ZzxTileViewWidget", ZzxTileViewWidget);
 registerClass("ZzxUserWidgetWidget", ZzxUserWidgetWidget);
-registerClass("ZzxWindowWidget", ZzxWindowWidget);
 
 ////////////////////////////////////////////////////////////////////////////////
 

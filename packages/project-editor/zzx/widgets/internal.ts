@@ -52,4 +52,3 @@ export * from "./TextEdit";
 export * from "./TextList";
 export * from "./TileView";
 export * from "./UserWidget";
-export * from "./Window";

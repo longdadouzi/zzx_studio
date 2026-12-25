@@ -40,4 +40,3 @@ export * from "./Tab";
 export * from "./Textarea";
 export * from "./TileView";
 export * from "./UserWidget";
-export * from "./Window";

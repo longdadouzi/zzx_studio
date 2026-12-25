@@ -28,12 +28,10 @@ export const WIDGET_RAM_BYTES: { [type: string]: number } = {
     "ZzxLabelWidget": 144,
     "ZzxLedWidget": 120,
     "ZzxLineWidget": 144,
-    "ZzxListButtonWidget": 136,
     "ZzxListWidget": 184,
     "ZzxMeterWidget": 176,
     "ZzxNumberKbdWidget": 192,
     "ZzxPolygonWidget": 216,
-    "ZzxProgressWidget": 168,
     "ZzxQRCodeWidget": 276,
     "ZzxRingWidget": 192,
     "ZzxRollerWidget": 200,
@@ -65,12 +63,10 @@ export const WIDGET_FLASH_BYTES: { [type: string]: number } = {
     "ZzxLabelWidget": 58,
     "ZzxLedWidget": 46,
     "ZzxLineWidget": 46,
-    "ZzxListButtonWidget": 46,
     "ZzxListWidget": 46,
     "ZzxMeterWidget": 46,
     "ZzxNumberKbdWidget": 58,
     "ZzxPolygonWidget": 46,
-    "ZzxProgressWidget": 68,
     "ZzxQRCodeWidget": 70,
     "ZzxRingWidget": 66,
     "ZzxRollerWidget": 59,
@@ -152,4 +148,4 @@ export const DEFAULT_WIDGET_FLASH_BYTES = 127;
 export const DEFAULT_ACTION_RAM_BYTES = 192;
 export const DEFAULT_ACTION_FLASH_BYTES = 43;
 
-// 实测失败的类型（渲染卡死），按兜底值算：ZzxDialogWidget / ZzxKeyboardWidget / ZzxWindowWidget
+// 实测失败的类型（渲染卡死），按兜底值算：ZzxDialogWidget / ZzxKeyboardWidget

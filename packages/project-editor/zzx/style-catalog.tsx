@@ -183,10 +183,8 @@ const BG_COLOR_WIDGETS = [
     "ZzxDropdownWidget",
     "ZzxSpinboxWidget",
     "ZzxLedWidget",
-    "ZzxProgressWidget",
     "ZzxKeyboardWidget",
     "ZzxMessageBoxWidget",
-    "ZzxListButtonWidget",
     "ZzxCircleWidget",
     "ZzxRingWidget",
     "ZzxPolygonWidget",
@@ -198,7 +196,6 @@ const BG_COLOR_WIDGETS = [
     "ZzxTextListWidget",
     "ZzxBoxWidget",
     "ZzxScrollViewWidget",
-    "ZzxWindowWidget",
     "ZzxSpectrumWidget",
     "ZzxStatusIndicatorWidget"
 ];
@@ -229,7 +226,6 @@ const BORDER_COLOR_WIDGETS = [
     "ZzxTabWidget",
     "ZzxDropdownWidget",
     "ZzxSpinboxWidget",
-    "ZzxProgressWidget",
     "ZzxKeyboardWidget",
     "ZzxMessageBoxWidget",
     "ZzxCircleWidget",
@@ -241,7 +237,6 @@ const BORDER_COLOR_WIDGETS = [
     "ZzxTextListWidget",
     "ZzxBoxWidget",
     "ZzxScrollViewWidget",
-    "ZzxWindowWidget",
     "ZzxSpectrumWidget",
     "ZzxStatusIndicatorWidget"
 ];
@@ -276,7 +271,6 @@ const TEXT_COLOR_WIDGETS = [
     "ZzxSpinboxWidget",
     "ZzxKeyboardWidget",
     "ZzxMessageBoxWidget",
-    "ZzxListButtonWidget",
     "ZzxPolygonWidget",
     "ZzxAnalogClockWidget",
     "ZzxTextBoxWidget",
@@ -298,13 +292,11 @@ const TEXT_FONT_WIDGETS = [
     "ZzxTabWidget",
     "ZzxCheckboxWidget",
     "ZzxDropdownWidget",
-    "ZzxListButtonWidget",
     "ZzxSpinboxWidget",
     "ZzxPolygonWidget",
     "ZzxTextBoxWidget",
     "ZzxTextEditWidget",
     "ZzxTextListWidget",
-    "ZzxWindowWidget",
     "ZzxMessageBoxWidget",
     "ZzxSpectrumWidget"
 ];
@@ -313,8 +305,7 @@ const TEXT_FONT_WIDGETS = [
 const TEXT_ALIGN_WIDGETS = [
     "ZzxLabelWidget",
     "ZzxButtonWidget",
-    "ZzxRollerWidget",
-    "ZzxWindowWidget"
+    "ZzxRollerWidget"
 ];
 
 // 画布上 LVGL 的文字对齐只有水平一档：九向取水平分量，AUTO 按居中

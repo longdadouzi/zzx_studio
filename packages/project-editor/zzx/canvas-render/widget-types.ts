@@ -32,12 +32,12 @@ export function isSelfDrawnWidgetType(type: string): boolean {
     return SELF_DRAWN_WIDGET_TYPES.indexOf(zzxRenderTypeName(type)) != -1;
 }
 
-/** Button / ListButton 的 Label 子控件由按钮自己画（设备侧也是收进按钮当专属 Label） */
+/** Button 的 Label 子控件由按钮自己画（设备侧也是收进按钮当专属 Label） */
 function isAbsorbedByButton(widget: any): boolean {
     const parentChildren = getParent(widget);
     const parentWidget = parentChildren ? getParent(parentChildren) : undefined;
     const type = zzxRenderTypeName((parentWidget as any)?.type || "");
-    return type == "ZzxButtonWidget" || type == "ZzxListButtonWidget";
+    return type == "ZzxButtonWidget";
 }
 
 /** 动画图像只有第一张是 GIF 时才自绘；帧序列仍交给图形引擎出图 */
