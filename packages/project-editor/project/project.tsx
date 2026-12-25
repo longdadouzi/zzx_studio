@@ -22,7 +22,8 @@ import {
     ProjectType,
     MessageType,
     IMessage,
-    PropertyProps
+    PropertyProps,
+    EnumItem
 } from "project-editor/core/object";
 import {
     getChildOfObject,
@@ -79,6 +80,7 @@ import {
     ZzxVersionPartPropertyUI,
     normalizeZzxVersionPart
 } from "project-editor/zzx/version-property";
+import { zzxPageAddr } from "project-editor/zzx/zzx-addresses";
 import { Texts } from "project-editor/features/texts";
 import { Readme } from "project-editor/features/readme";
 import { Changes } from "project-editor/features/changes";
@@ -817,6 +819,7 @@ export class General extends EezObject {
     zzxChecksumExpr: string;
     zzxTouchUpload: boolean;
     zzxPageEventUpload: boolean;
+    zzxStartPage?: string;
     commandsDocFolder?: string;
     masterProject: string;
     extensions: ExtensionDirective[];
@@ -1036,6 +1039,43 @@ export class General extends EezObject {
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true,
                 defaultValue: false,
+                disabled: (general: General) =>
+                    !isZzxProjectType(general.projectType)
+            },
+            {
+                name: "zzxStartPage",
+                displayName: _("settings.zzxStartPage", "Start page"),
+                type: PropertyType.Enum,
+                enumItems: (general: General) => {
+                    const items: EnumItem[] = [
+                        {
+                            id: "",
+                            label: _(
+                                "settings.zzxStartPage.default",
+                                "Default (smallest page address)"
+                            )
+                        },
+                        {
+                            id: "none",
+                            label: _("settings.zzxStartPage.none", "No start page")
+                        }
+                    ];
+                    let project: any;
+                    try {
+                        project = ProjectEditor.getProject(general);
+                    } catch (err) {
+                        return items;
+                    }
+                    for (const page of project?.userPages || []) {
+                        const addr = zzxPageAddr(page);
+                        if (addr === undefined) continue;
+                        items.push({
+                            id: String(addr),
+                            label: `${page.name}  ${addr}`
+                        });
+                    }
+                    return items;
+                },
                 disabled: (general: General) =>
                     !isZzxProjectType(general.projectType)
             },
@@ -1553,6 +1593,7 @@ export class General extends EezObject {
         (this as any).zzxChecksumExpr = undefined;
         (this as any).zzxTouchUpload = undefined;
         (this as any).zzxPageEventUpload = undefined;
+        (this as any).zzxStartPage = undefined;
 
         makeObservable(this, {
             projectVersion: observable,
@@ -1568,6 +1609,7 @@ export class General extends EezObject {
             zzxChecksumExpr: observable,
             zzxTouchUpload: observable,
             zzxPageEventUpload: observable,
+            zzxStartPage: observable,
             commandsDocFolder: observable,
             masterProject: observable,
             extensions: observable,
