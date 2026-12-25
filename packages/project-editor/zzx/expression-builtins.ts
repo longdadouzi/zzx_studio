@@ -74,6 +74,42 @@ export const ZZX_SYSTEM_VARIABLES: ZzxSystemVariable[] = [
         id: "meterMaxPower",
         label: "Meter max power (read-only)",
         type: "integer"
+    },
+    {
+        name: "Zzx.rtcYear",
+        id: "rtcYear",
+        label: "RTC year (read-write)",
+        type: "integer"
+    },
+    {
+        name: "Zzx.rtcMonth",
+        id: "rtcMonth",
+        label: "RTC month (read-write)",
+        type: "integer"
+    },
+    {
+        name: "Zzx.rtcDay",
+        id: "rtcDay",
+        label: "RTC day (read-write)",
+        type: "integer"
+    },
+    {
+        name: "Zzx.rtcHour",
+        id: "rtcHour",
+        label: "RTC hour (read-write)",
+        type: "integer"
+    },
+    {
+        name: "Zzx.rtcMinute",
+        id: "rtcMinute",
+        label: "RTC minute (read-write)",
+        type: "integer"
+    },
+    {
+        name: "Zzx.rtcSecond",
+        id: "rtcSecond",
+        label: "RTC second (read-write)",
+        type: "integer"
     }
 ];
 
