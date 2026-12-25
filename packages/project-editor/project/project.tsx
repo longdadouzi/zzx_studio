@@ -73,8 +73,7 @@ import {
     ZZX_CHECKSUM_IDS,
     zzxProtocolLabel,
     zzxChecksumLabel,
-    zzxFrameDefaults,
-    checkZzxFrameHeader
+    zzxChecksumDefaults
 } from "project-editor/zzx/device-config";
 import {
     ZzxVersionPartPropertyUI,
@@ -814,10 +813,10 @@ export class General extends EezObject {
     zzxVersionMajor: string;
     zzxVersionMinor: string;
     zzxProtocol: string;
-    zzxFrameHeaderEnabled: boolean;
-    zzxFrameHeader: string;
     zzxChecksum: string;
     zzxChecksumExpr: string;
+    zzxTouchUpload: boolean;
+    zzxPageEventUpload: boolean;
     commandsDocFolder?: string;
     masterProject: string;
     extensions: ExtensionDirective[];
@@ -885,12 +884,9 @@ export class General extends EezObject {
                 }
             }
 
-            // 换档位时帧头 / 校验回到该档位的默认值，之后用户再改就是覆盖
+            // 换档位时校验回到该档位的默认值，之后用户再改就是覆盖
             if (values.zzxProtocol !== undefined) {
-                const defaults = zzxFrameDefaults(values.zzxProtocol);
-                values.zzxFrameHeaderEnabled = defaults.headerEnabled;
-                values.zzxFrameHeader = defaults.header;
-                values.zzxChecksum = defaults.checksum;
+                values.zzxChecksum = zzxChecksumDefaults(values.zzxProtocol);
             }
         },
         properties: [
@@ -1026,6 +1022,24 @@ export class General extends EezObject {
                     !isZzxProjectType(general.projectType)
             },
             {
+                name: "zzxTouchUpload",
+                displayName: _("settings.zzxTouchUpload", "Send touch position to MCU"),
+                type: PropertyType.Boolean,
+                checkboxStyleSwitch: true,
+                defaultValue: false,
+                disabled: (general: General) =>
+                    !isZzxProjectType(general.projectType)
+            },
+            {
+                name: "zzxPageEventUpload",
+                displayName: _("settings.zzxPageEventUpload", "Report page change to MCU"),
+                type: PropertyType.Boolean,
+                checkboxStyleSwitch: true,
+                defaultValue: false,
+                disabled: (general: General) =>
+                    !isZzxProjectType(general.projectType)
+            },
+            {
                 name: "zzxVersionMajor",
                 displayName: _("settings.zzxVersionMajor", "Version (major)"),
                 type: PropertyType.String,
@@ -1054,28 +1068,6 @@ export class General extends EezObject {
                 enumDisallowUndefined: true,
                 disabled: (general: General) =>
                     !isZzxProjectType(general.projectType)
-            },
-            {
-                name: "zzxFrameHeaderEnabled",
-                displayName: _("settings.zzxFrameHeaderEnabled", "Frame header"),
-                type: PropertyType.Boolean,
-                checkboxStyleSwitch: true,
-                disabled: (general: General) =>
-                    !isZzxProjectType(general.projectType) ||
-                    general.zzxProtocol == "M0"
-            },
-            {
-                name: "zzxFrameHeader",
-                displayName: _("settings.zzxFrameHeader", "Frame header bytes"),
-                type: PropertyType.String,
-                formText: _(
-                    "settings.zzxFrameHeader.formText",
-                    "Hex bytes separated by space, max. 2 bytes, for example: 5A A5"
-                ),
-                disabled: (general: General) =>
-                    !isZzxProjectType(general.projectType) ||
-                    general.zzxProtocol == "M0" ||
-                    !general.zzxFrameHeaderEnabled
             },
             {
                 name: "zzxChecksum",
@@ -1346,19 +1338,6 @@ export class General extends EezObject {
         ],
         check: (general: General, messages: IMessage[]) => {
             if (isZzxProjectType(general.projectType)) {
-                if (general.zzxFrameHeaderEnabled) {
-                    const error = checkZzxFrameHeader(general.zzxFrameHeader || "");
-                    if (error) {
-                        messages.push(
-                            new Message(
-                                MessageType.ERROR,
-                                error,
-                                getChildOfObject(general, "zzxFrameHeader")
-                            )
-                        );
-                    }
-                }
-
                 if (general.zzxChecksum == "custom" && !general.zzxChecksumExpr) {
                     messages.push(
                         new Message(
@@ -1545,16 +1524,16 @@ export class General extends EezObject {
                     jsObject.zzxProtocol = "Z2";
                 }
 
-                // 老工程没有帧头 / 校验字段，按档位默认值补齐
-                const frameDefaults = zzxFrameDefaults(jsObject.zzxProtocol);
-                if (jsObject.zzxFrameHeaderEnabled == undefined) {
-                    jsObject.zzxFrameHeaderEnabled = frameDefaults.headerEnabled;
+                if (jsObject.zzxTouchUpload == undefined) {
+                    jsObject.zzxTouchUpload = false;
                 }
-                if (jsObject.zzxFrameHeader == undefined) {
-                    jsObject.zzxFrameHeader = frameDefaults.header;
+                if (jsObject.zzxPageEventUpload == undefined) {
+                    jsObject.zzxPageEventUpload = false;
                 }
+
+                // 老工程没有校验字段，按档位默认值补齐
                 if (!jsObject.zzxChecksum) {
-                    jsObject.zzxChecksum = frameDefaults.checksum;
+                    jsObject.zzxChecksum = zzxChecksumDefaults(jsObject.zzxProtocol);
                 }
             }
         }
@@ -1570,10 +1549,10 @@ export class General extends EezObject {
         (this as any).zzxVersionMajor = undefined;
         (this as any).zzxVersionMinor = undefined;
         (this as any).zzxProtocol = undefined;
-        (this as any).zzxFrameHeaderEnabled = undefined;
-        (this as any).zzxFrameHeader = undefined;
         (this as any).zzxChecksum = undefined;
         (this as any).zzxChecksumExpr = undefined;
+        (this as any).zzxTouchUpload = undefined;
+        (this as any).zzxPageEventUpload = undefined;
 
         makeObservable(this, {
             projectVersion: observable,
@@ -1585,10 +1564,10 @@ export class General extends EezObject {
             zzxVersionMajor: observable,
             zzxVersionMinor: observable,
             zzxProtocol: observable,
-            zzxFrameHeaderEnabled: observable,
-            zzxFrameHeader: observable,
             zzxChecksum: observable,
             zzxChecksumExpr: observable,
+            zzxTouchUpload: observable,
+            zzxPageEventUpload: observable,
             commandsDocFolder: observable,
             masterProject: observable,
             extensions: observable,

@@ -220,14 +220,17 @@ export const ZZX_BUILTIN_COMMANDS: ZzxBuiltinCommand[] = [
     { code: 0x73, name: "RTC_GET", direction: "input" },
 
     { code: 0x80, name: "EVT_TOUCH", direction: "output" },
-    { code: 0x81, name: "EVT_BUTTON", direction: "output" },
+    { code: 0x81, name: "EVT_WIDGET", direction: "output" },
     { code: 0x82, name: "EVT_VAR_CHANGED", direction: "output" },
     { code: 0x83, name: "EVT_PAGE_CHANGED", direction: "output" },
     { code: 0x84, name: "EVT_KEY", direction: "input" },
     { code: 0x85, name: "EVT_USER_DATA", direction: "output" },
+    { code: 0x86, name: "EVT_ENCODER", direction: "output" },
 
     { code: 0x90, name: "ECHO", direction: "input" },
-    { code: 0x91, name: "DUMP_PAGE", direction: "input" }
+    { code: 0x91, name: "DUMP_PAGE", direction: "input" },
+    { code: 0x92, name: "EVENT_PULL", direction: "input" },
+    { code: 0x93, name: "EVENT_STATUS", direction: "input" }
 ];
 
 const ZZX_BUILTIN_REF_PREFIX = "@builtin:";

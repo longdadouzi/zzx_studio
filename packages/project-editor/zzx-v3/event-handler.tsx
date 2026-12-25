@@ -12,6 +12,7 @@ import { ProjectEditor } from "project-editor/project-editor-interface";
 import { createObject } from "project-editor/store";
 import { showGenericDialog } from "eez-studio-ui/generic-dialog";
 import { _ } from "eez-studio-shared/i18n";
+import { makeObservable, observable } from "mobx";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -89,6 +90,18 @@ function getZzxEventEnumItems(
 
 /** 控件上的一条事件：加上去，控件右边就多一个输出点，从那儿往动作组件拉线 */
 export class ZzxV3EventHandler extends EventHandler {
+    uploadToMcu: boolean;
+
+    override makeEditable() {
+        super.makeEditable();
+
+        (this as any).uploadToMcu = undefined;
+
+        makeObservable(this, {
+            uploadToMcu: observable
+        });
+    }
+
     static classInfo = makeDerivedClassInfo(EventHandler.classInfo, {
         label: () => "ZZX Event",
         properties: [
@@ -120,9 +133,18 @@ export class ZzxV3EventHandler extends EventHandler {
                 name: "userData",
                 type: PropertyType.Number,
                 hideInPropertyGrid: () => true
+            },
+            {
+                name: "uploadToMcu",
+                displayName: _("zzx.event.uploadToMcu", "Send to MCU"),
+                type: PropertyType.Boolean,
+                defaultValue: false
             }
         ],
-        listLabel: (eventHandler: ZzxV3EventHandler) => eventHandler.eventName,
+        listLabel: (eventHandler: ZzxV3EventHandler) =>
+            eventHandler.uploadToMcu
+                ? `${eventHandler.eventName} → MCU`
+                : eventHandler.eventName,
         newItem: async (eventHandlers: ZzxV3EventHandler[]) => {
             const project = ProjectEditor.getProject(eventHandlers);
 
@@ -151,7 +173,8 @@ export class ZzxV3EventHandler extends EventHandler {
                     eventName: result.values.eventName,
                     handlerType: "flow",
                     action: "",
-                    userData: 0
+                    userData: 0,
+                    uploadToMcu: false
                 },
                 ZzxV3EventHandler
             );

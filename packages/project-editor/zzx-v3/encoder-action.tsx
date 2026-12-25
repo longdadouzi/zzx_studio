@@ -3,6 +3,7 @@ import React from "react";
 import {
     IMessage,
     MessageType,
+    PropertyType,
     makeDerivedClassInfo,
     registerClass
 } from "project-editor/core/object";
@@ -18,11 +19,24 @@ import { _ } from "eez-studio-shared/i18n";
 import { ZZX_ICON_ENCODER } from "project-editor/zzx/action-icons";
 import { currentFlowHasSource } from "project-editor/zzx/source-limit";
 import type { ProjectStore } from "project-editor/store";
+import { makeObservable, observable } from "mobx";
 
 ////////////////////////////////////////////////////////////////////////////////
 
 /** 编码器：事件源。四个输出端口各对应一个事件，一个端口可以拉多条线。 */
 export class ZzxV3EncoderActionComponent extends ActionComponent {
+    uploadToMcu: boolean;
+
+    override makeEditable() {
+        super.makeEditable();
+
+        (this as any).uploadToMcu = undefined;
+
+        makeObservable(this, {
+            uploadToMcu: observable
+        });
+    }
+
     static classInfo = makeDerivedClassInfo(ActionComponent.classInfo, {
         flowComponentId: COMPONENT_TYPE_ENCODER_ACTION,
         componentPaletteGroupName: "!2ZZX",
@@ -34,7 +48,14 @@ export class ZzxV3EncoderActionComponent extends ActionComponent {
             projectType === ProjectType.ZZX_V3 &&
             !currentFlowHasSource(projectStore, ZzxV3EncoderActionComponent),
 
-        properties: [],
+        properties: [
+            {
+                name: "uploadToMcu",
+                displayName: _("zzx.event.uploadToMcu", "Send to MCU"),
+                type: PropertyType.Boolean,
+                defaultValue: false
+            }
+        ],
 
         check: (object: ZzxV3EncoderActionComponent, messages: IMessage[]) => {
             const flow = ProjectEditor.getFlow(object);
