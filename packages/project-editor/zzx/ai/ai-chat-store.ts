@@ -237,7 +237,7 @@ export class AiChatStore {
     get systemPrompt() {
         const parts = [
             getAiSystemPrompt(this.providerConfig.model),
-            getZzxKnowledge()
+            getZzxKnowledge(this.projectStore)
         ];
 
         const conventions = getProjectConventions(this.projectStore.filePath);

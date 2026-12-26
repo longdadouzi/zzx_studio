@@ -13,6 +13,7 @@ import * as notification from "eez-studio-ui/notification";
 import { showAboutBox } from "eez-studio-ui/about-box";
 
 import { handleDragAndDrop } from "home/drag-and-drop";
+import { startZzxMcp } from "home/mcp/zzx-mcp";
 import { loadTabs, ProjectEditorTab, tabs } from "home/tabs-store";
 import { settingsController } from "home/settings";
 import { App } from "home/app";
@@ -158,6 +159,8 @@ async function main() {
 
     if (!buildProject) {
         loadTabs();
+
+        startZzxMcp();
 
         const root = createRoot(document.getElementById("EezStudio_Content")!);
         root.render(

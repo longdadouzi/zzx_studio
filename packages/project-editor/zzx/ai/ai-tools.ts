@@ -4,6 +4,7 @@ import {
     getAllClasses,
     eezClassToClassNameMap,
     getDefaultValue,
+    getClassInfoLvglParts,
     PropertyType
 } from "project-editor/core/object";
 import { createObject } from "project-editor/store/serialization";
@@ -18,6 +19,11 @@ import {
     ZzxCommandField
 } from "project-editor/features/zzx-commands/zzx-commands";
 import { actionDefinitions } from "project-editor/zzx/actions";
+import { ZzxStylesDefinition } from "project-editor/zzx/style-definition";
+import {
+    lvglPropertiesMap,
+    isZzxStylePropertyVisible
+} from "project-editor/zzx/style-catalog";
 
 import type { AiToolDef } from "./ai-client";
 
@@ -31,6 +37,14 @@ export interface AiToolContext {
     projectStore: ProjectStore;
     /** 当前正在编辑的页面（Flow） */
     flow: Flow;
+    /** 会话状态：切页后记住当前页，后续工具都作用在它上面 */
+    session?: AiToolSession;
+}
+
+/** 一次会话里的可变状态 */
+export interface AiToolSession {
+    /** 切页工具指定的页面，优先于画布当前打开的页 */
+    flow?: Flow;
 }
 
 /** 工具返回值 */
@@ -55,8 +69,7 @@ export function normalizeZzxWidgetClassName(name: string): string {
 }
 
 /** 把 "ZzxArcWidget" 变成给模型看的 "Arc" */
-export function toDisplayWidgetName(className: string): string {
-    if (!className) return "";
+export function toDisplayWidgetName(className: string): string {    if (!className) return "";
 
     // ZzxActionComponent -> ZZX 动作
     if (className == "ZzxActionComponent") {
@@ -81,6 +94,69 @@ export function toDisplayWidgetName(className: string): string {
     }
 
     return name;
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// 控件族：V1 工程用 Zzx*，V3 工程用 ZzxV3*，两套不能混
+////////////////////////////////////////////////////////////////////////////////
+
+/** 当前工程是 V3（LVGL 后端）还是 V1（SGL 后端） */
+export function isV3Project(projectStore: ProjectStore): boolean {
+    return !!projectStore.projectTypeTraits?.isZZXV3;
+}
+
+/** 控件类名属于哪一族 */
+function isV3WidgetClassName(className: string): boolean {
+    return !!className && className.startsWith("ZzxV3");
+}
+
+/** 换成另一族的同名控件（ZzxArcWidget ↔ ZzxV3ArcWidget） */
+function switchWidgetClassFamily(className: string, wantV3: boolean): string {
+    const rest = isV3WidgetClassName(className)
+        ? className.substring("ZzxV3".length)
+        : className.substring("Zzx".length);
+    return (wantV3 ? "ZzxV3" : "Zzx") + rest;
+}
+
+export type WidgetClassResolution =
+    | { ok: true; className: string; switched: boolean }
+    | { ok: false; error: string };
+
+/** 按工程类型解析控件类名：V1 工程不收 V3 控件，反之亦然 */
+function resolveWidgetClassName(
+    context: AiToolContext,
+    typeName: string
+): WidgetClassResolution {
+    const className = normalizeZzxWidgetClassName(typeName);
+    const wantV3 = isV3Project(context.projectStore);
+
+    if (isV3WidgetClassName(className) == wantV3) {
+        return { ok: true, className, switched: false };
+    }
+
+    // 名字是另一族的：换成本工程这一族的同名控件
+    const switched = switchWidgetClassFamily(className, wantV3);
+    if (getClassByName(context.projectStore, switched)) {
+        return { ok: true, className: switched, switched: true };
+    }
+
+    return {
+        ok: false,
+        error:
+            `「${typeName}」是${isV3WidgetClassName(className) ? "V3" : "V1"} 控件，` +
+            `当前工程是 ${wantV3 ? "ZZX-V3" : "ZZX"}，用不了它。` +
+            "当前工程支持的控件类型用 list_widget_types 查。"
+    };
+}
+
+/** 页面根控件（ZzxScreenWidget / ZzxV3ScreenWidget） */
+function isScreenWidget(typeName: string): boolean {
+    return !!typeName && typeName.endsWith("ScreenWidget");
+}
+
+/** 标题 Label（ZzxLabelWidget / ZzxV3LabelWidget） */
+function isLabelWidget(typeName: string): boolean {
+    return !!typeName && typeName.endsWith("LabelWidget");
 }
 
 /** 找出当前页面里所有 ZZX 控件（含嵌套，不含页面根控件） */
@@ -161,7 +237,9 @@ function readLayout(context: AiToolContext): AiToolResult {
         return {
             result:
                 `当前页面还没有控件。\n${header}\n` +
-                `可用的控件类型：${getAvailableWidgetTypes().join("、")}`
+                `可用的控件类型：${getAvailableWidgetTypes(
+                    context.projectStore
+                ).join("、")}`
         };
     }
 
@@ -214,14 +292,16 @@ function readLayout(context: AiToolContext): AiToolResult {
             `当前页面有 ${widgets.length} 个控件：\n` +
             lines.join("\n") +
             `\n\n${header}` +
-            `\n可用的控件类型：${getAvailableWidgetTypes().join("、")}`
+            `\n可用的控件类型：${getAvailableWidgetTypes(
+                context.projectStore
+            ).join("、")}`
     };
 }
 
 /** 屏幕尺寸，AI 布局时要用 */
 function getScreenSize(context: AiToolContext): string {
     const root = (context.flow as any).components?.find(
-        (c: any) => c && c.type == "ZzxScreenWidget"
+        (c: any) => c && isScreenWidget(c.type)
     );
     const width = root?.width ?? (context.flow as any).width;
     const height = root?.height ?? (context.flow as any).height;
@@ -269,7 +349,9 @@ function withLayoutSummary(
 
 // 列出可用的 ZZX 控件类型（简短名）
 // 从注册的类里动态取，加了新控件自动跟上
-export function getAvailableWidgetTypes(): string[] {
+// EEZ 自带控件和 LVGL 那一套都不算，只留 ZZX 自己的
+export function getAvailableWidgetTypes(projectStore?: ProjectStore): string[] {
+    const isV3 = projectStore ? isV3Project(projectStore) : false;
     const types: string[] = [];
 
     for (const eezClass of getAllClasses()) {
@@ -280,12 +362,17 @@ export function getAvailableWidgetTypes(): string[] {
             continue;
         }
 
+        // V1 和 V3 是两套控件，按工程类型分开
+        if (className.startsWith("ZzxV3") != isV3) {
+            continue;
+        }
+
         const classInfo = eezClass.classInfo;
         if (!classInfo.enabledInComponentPalette) continue;
 
         // 页面根控件不放到画布上
         const display = toDisplayWidgetName(className);
-        if (!display || display == "Screen") continue;
+        if (!display || display == "Screen" || display == "V3Screen") continue;
 
         types.push(display);
     }
@@ -300,7 +387,13 @@ function addWidget(context: AiToolContext, input: any): AiToolResult {
         return { result: "缺少 type 参数", isError: true };
     }
 
-    const className = normalizeZzxWidgetClassName(typeName);
+    // 控件族按工程类型来：V1 工程不收 V3 控件，反之亦然
+    const resolution = resolveWidgetClassName(context, typeName);
+    if (!resolution.ok) {
+        return { result: resolution.error, isError: true };
+    }
+
+    const className = resolution.className;
     const eezClass = getClassByName(context.projectStore, className);
 
     if (!eezClass) {
@@ -310,9 +403,9 @@ function addWidget(context: AiToolContext, input: any): AiToolResult {
         };
     }
 
-    // 父控件：不给就挂到页面根上（ZzxScreenWidget）
+    // 父控件：不给就挂到页面根上（ZzxScreenWidget / ZzxV3ScreenWidget）
     const rootWidget = (context.flow as any).components?.find(
-        (c: any) => c && c.type == "ZzxScreenWidget"
+        (c: any) => c && isScreenWidget(c.type)
     );
 
     if (!rootWidget) {
@@ -434,6 +527,11 @@ function addWidget(context: AiToolContext, input: any): AiToolResult {
         result += `\n${textNotes.join("；")}。`;
     }
 
+    if (resolution.switched) {
+        result +=
+            `\n「${typeName}」是另一套控件，按当前工程类型换成了 ${display}。`;
+    }
+
     if (rejected.length > 0) {
         result +=
             `\n注意：${rejected.join("、")} 不是 ${display} 的属性，已忽略。` +
@@ -507,7 +605,7 @@ function getTextHint(classInfo: any): string | undefined {
     const defaultChildren = classInfo.defaultValue?.children;
     if (
         Array.isArray(defaultChildren) &&
-        defaultChildren.some((c: any) => c && c.type == "ZzxLabelWidget")
+        defaultChildren.some((c: any) => c && isLabelWidget(c.type))
     ) {
         return "这个控件自己没有文字属性，文字要写在它的子 Label 上";
     }
@@ -528,7 +626,7 @@ function getRejectedHint(
 function findChildLabel(widget: any): any | undefined {
     const children = widget?.children;
     if (!Array.isArray(children)) return undefined;
-    return children.find((c: any) => c && c.type == "ZzxLabelWidget");
+    return children.find((c: any) => c && isLabelWidget(c.type));
 }
 
 /** 控件自己没有文字属性时，文字写到它的子 Label 上 */
@@ -686,7 +784,7 @@ function listActions(context: AiToolContext): AiToolResult {
     const components = (context.flow as any).components || [];
     // 动作组件是 ActionComponent，页面根控件（ZzxScreenWidget）不算
     const actions = components.filter(
-        (c: any) => c instanceof Component && !(c.type == "ZzxScreenWidget")
+        (c: any) => c instanceof Component && !isScreenWidget(c.type)
     );
 
     if (actions.length == 0) {
@@ -722,7 +820,12 @@ function describeWidgetType(
         return { result: "缺少 type 参数", isError: true };
     }
 
-    const className = normalizeZzxWidgetClassName(typeName);
+    const resolution = resolveWidgetClassName(context, typeName);
+    if (!resolution.ok) {
+        return { result: resolution.error, isError: true };
+    }
+
+    const className = resolution.className;
     const eezClass = getClassByName(context.projectStore, className);
 
     if (!eezClass) {
@@ -754,7 +857,10 @@ function describeWidgetType(
         result:
             `${display} 的属性：${names.join("、")}` +
             (hints.length > 0 ? `\n提示：${hints.join("；")}` : "") +
-            `\n属性类型：${describePropertyTypes(eezClass.classInfo)}`
+            `\n属性类型：${describePropertyTypes(eezClass.classInfo)}` +
+            (resolution.switched
+                ? `\n「${typeName}」是另一套控件，按当前工程类型看的是 ${display}。`
+                : "")
     };
 }
 
@@ -1090,6 +1196,197 @@ function readProject(context: AiToolContext): AiToolResult {
 
 ////////////////////////////////////////////////////////////////////////////////
 
+/** 切到指定页面 */
+function switchPage(context: AiToolContext, input: any): AiToolResult {
+    const pages: any[] = (context.projectStore.project as any).userPages || [];
+    const pageName = (p: any) => p.name || p.identifier || p.objID;
+
+    if (pages.length === 0) {
+        return { result: "工程里没有页面。", isError: true };
+    }
+
+    const ref = input.page ?? input.name ?? input.index;
+    let page: any = undefined;
+
+    if (typeof ref === "number") {
+        page = pages[ref];
+    } else if (typeof ref === "string" && ref.length > 0) {
+        page = pages.find(
+            (p: any) =>
+                p.name === ref || p.identifier === ref || p.objID === ref
+        );
+    }
+
+    if (!page) {
+        const names = pages.map(pageName).join(", ");
+        if (ref === undefined || ref === null || ref === "") {
+            return {
+                result:
+                    `要切到哪一页？给 page（页面名）或 index（页序号，从 0 开始）。\n` +
+                    `工程里的页面：${names}`,
+                isError: true
+            };
+        }
+        return {
+            result: `找不到页面 "${ref}"。\n工程里的页面：${names}`,
+            isError: true
+        };
+    }
+
+    // 记住这一页：后面的工具都作用在它上面
+    if (context.session) {
+        context.session.flow = page;
+    }
+
+    // 画布也跟着切过去
+    try {
+        context.projectStore.navigationStore?.selectedUserPageObject?.set(page);
+        context.projectStore.editorsStore?.openEditor(page);
+    } catch (err) {
+        // 界面没切过去也不影响工具链
+    }
+
+    return { result: `已切到页面 ${pageName(page)}` };
+}
+
+/** 列出工程里的位图资源 */
+function listBitmaps(context: AiToolContext): AiToolResult {
+    const bitmaps: any[] = (context.projectStore.project as any).bitmaps || [];
+
+    if (bitmaps.length === 0) {
+        return { result: "工程里还没有位图资源。" };
+    }
+
+    const lines = bitmaps.map((b: any) => {
+        const name = b.name || "(未命名)";
+        const size = b.width && b.height ? ` ${b.width}×${b.height}` : "";
+        return `${name}${size}`;
+    });
+
+    return {
+        result:
+            `工程里的位图（${bitmaps.length} 个）：\n` +
+            lines.join("\n") +
+            "\n\n设背景图（bg_img_src）时用这里的资源名。"
+    };
+}
+
+/** 列出当前工程类型支持的控件类型（只列 ZZX 自己的，EEZ 和 LVGL 的不算） */
+function listWidgetTypes(context: AiToolContext, input: any): AiToolResult {
+    const isV3 = isV3Project(context.projectStore);
+
+    let types = getAvailableWidgetTypes(context.projectStore);
+
+    const filter = (input.filter || input.keyword || "").toString().trim();
+    if (filter) {
+        const kw = filter.toLowerCase();
+        types = types.filter(t => t.toLowerCase().indexOf(kw) >= 0);
+    }
+
+    if (types.length === 0) {
+        return {
+            result: filter
+                ? `没有匹配 "${filter}" 的控件类型。`
+                : "当前工程类型没有可用控件。",
+            isError: !!filter
+        };
+    }
+
+    return {
+        result:
+            `当前工程类型（${isV3 ? "ZZX-V3" : "ZZX"}）支持的控件类型（${types.length} 个）：\n` +
+            types.join("、") +
+            "\n\n放控件用 add_widget，type 传这里的名字。" +
+            "查某个类型有哪些属性用 describe_widget_type。"
+    };
+}
+
+/** 改控件的样式属性（部件级：MAIN / INDICATOR / KNOB） */
+function setWidgetStyle(context: AiToolContext, input: any): AiToolResult {
+    const ref = input.widget || input.name || input.id;
+    const widget = findWidget(context, ref);
+
+    if (!widget) {
+        return {
+            result: `找不到控件 "${ref}"。先用 read_layout 看看页面上有什么。`,
+            isError: true
+        };
+    }
+
+    const part = (input.part || "MAIN").toString().toUpperCase();
+    const state = (input.state || "DEFAULT").toString();
+
+    const parts: string[] = (getClassInfoLvglParts(widget) as any) || [];
+    if (parts.length > 0 && parts.indexOf(part) < 0) {
+        return {
+            result: `控件 "${ref}" 没有 ${part} 部件，它有：${parts.join(", ")}`,
+            isError: true
+        };
+    }
+
+    const props = input.properties || input.values || {};
+    const keys = Object.keys(props);
+    if (keys.length === 0) {
+        return { result: "没有要改的样式属性", isError: true };
+    }
+
+    const widgetType = (widget as any).type;
+
+    let stylesDefinition: any = (widget as any).localStyles;
+    if (!stylesDefinition) {
+        stylesDefinition = createObject<any>(
+            context.projectStore,
+            {},
+            ZzxStylesDefinition
+        );
+        context.projectStore.updateObject(widget as any, {
+            localStyles: stylesDefinition
+        });
+    }
+
+    let definition = stylesDefinition.definition || {};
+    const applied: string[] = [];
+    const rejected: string[] = [];
+
+    for (const key of keys) {
+        const propertyInfo = lvglPropertiesMap.get(key);
+        if (!propertyInfo) {
+            rejected.push(`${key}（不是样式属性）`);
+            continue;
+        }
+        if (!isZzxStylePropertyVisible(propertyInfo, widgetType, part)) {
+            rejected.push(`${key}（在 ${part} 部件下不生效）`);
+            continue;
+        }
+        definition = stylesDefinition.addPropertyToDefinition(
+            propertyInfo,
+            part,
+            state,
+            props[key]
+        );
+        // 每设一个属性就写回对象：addPropertyToDefinition 是从对象当前值起算的
+        context.projectStore.updateObject(stylesDefinition, { definition });
+        applied.push(`${part}.${key}`);
+    }
+
+    if (applied.length === 0) {
+        return {
+            result: `这些样式属性设不了：${rejected.join("; ")}`,
+            isError: true
+        };
+    }
+
+    return {
+        result:
+            `已设置 ${ref} 的样式：${applied.join(", ")}` +
+            (rejected.length > 0 ? `\n没设成的：${rejected.join("; ")}` : "") +
+            `\n当前部件样式定义：${JSON.stringify(definition)}` +
+            "\n改动在 Studio 内存里，要落盘请在 Studio 里 Ctrl+S。"
+    };
+}
+
+////////////////////////////////////////////////////////////////////////////////
+
 /** 工具清单，给模型看 */
 export function getAiToolDefs(): AiToolDef[] {
     return [
@@ -1101,11 +1398,44 @@ export function getAiToolDefs(): AiToolDef[] {
             input_schema: { type: "object", properties: {} }
         },
         {
+            name: "switch_page",
+            description:
+                "切换到工程里的另一页，之后的工具（read_layout / add_widget 等）都作用在那一页。" +
+                "page 给页面名，index 给页序号（从 0 开始）。",
+            input_schema: {
+                type: "object",
+                properties: {
+                    page: { type: "string", description: "页面名" },
+                    index: { type: "number", description: "页序号，从 0 开始" }
+                }
+            }
+        },
+        {
+            name: "list_bitmaps",
+            description:
+                "列出工程里的位图资源（名字 + 尺寸）。" +
+                "设背景图之前先调这个，拿资源名。",
+            input_schema: { type: "object", properties: {} }
+        },
+        {
             name: "read_layout",
             description:
                 "读当前页面上所有控件的清单：类型、名称、id、坐标(x/y)、尺寸(w/h)、文字。" +
                 "AI 不知道控件在哪的时候必须先调这个。",
             input_schema: { type: "object", properties: {} }
+        },
+        {
+            name: "list_widget_types",
+            description:
+                "列出当前工程类型支持的控件类型（只列 ZZX 自己的，EEZ 和 LVGL 的控件不在里面）。" +
+                "add_widget 之前不知道 type 该填什么时先调这个。" +
+                "filter 可以按关键字过滤，比如 filter=Bar。",
+            input_schema: {
+                type: "object",
+                properties: {
+                    filter: { type: "string", description: "关键字，只列名字里含它的类型" }
+                }
+            }
         },
         {
             name: "describe_widget_type",
@@ -1159,6 +1489,35 @@ export function getAiToolDefs(): AiToolDef[] {
                     properties: {
                         type: "object",
                         description: "要改的属性，如 {\"text\":\"温度\",\"x\":100}"
+                    }
+                },
+                required: ["widget", "properties"]
+            }
+        },
+        {
+            name: "set_widget_style",
+            description:
+                "改控件的**样式**属性（背景色 / 背景图 / 透明度 / 圆角 / 文字色等）。" +
+                "和 set_widget_props 的区别：那个改控件自己的属性（value / range / text），" +
+                "这个改部件样式。part 默认 MAIN；" +
+                "Arc / Bar / Slider 还有 INDICATOR（进度段）、Arc / Slider 还有 KNOB（旋钮）。" +
+                "背景图用 list_bitmaps 给的资源名。",
+            input_schema: {
+                type: "object",
+                properties: {
+                    widget: { type: "string", description: "控件 id 或名称" },
+                    part: {
+                        type: "string",
+                        description: "部件：MAIN / INDICATOR / KNOB，默认 MAIN"
+                    },
+                    state: {
+                        type: "string",
+                        description: "状态，默认 DEFAULT"
+                    },
+                    properties: {
+                        type: "object",
+                        description:
+                            "样式属性名 → 值，例如 bg_color、bg_opa、bg_img_src、radius、text_color"
                     }
                 },
                 required: ["widget", "properties"]
@@ -1275,6 +1634,12 @@ export async function executeAiTool(
         switch (toolName) {
             case "read_project":
                 return readProject(context);
+            case "switch_page":
+                return switchPage(context, input);
+            case "list_bitmaps":
+                return listBitmaps(context);
+            case "list_widget_types":
+                return listWidgetTypes(context, input);
             case "read_layout":
                 return readLayout(context);
             case "describe_widget_type":
@@ -1283,6 +1648,8 @@ export async function executeAiTool(
                 return addWidget(context, input);
             case "set_widget_props":
                 return setWidgetProps(context, input);
+            case "set_widget_style":
+                return setWidgetStyle(context, input);
             case "delete_widget":
                 return deleteWidget(context, input);
             case "list_actions":

@@ -1,7 +1,12 @@
 import { lvglProperties } from "project-editor/zzx/style-catalog";
 import { actionDefinitions } from "project-editor/zzx/actions";
+import type { ProjectStore } from "project-editor/store";
 
-import { getAvailableWidgetTypes, toDisplayWidgetName } from "./ai-tools";
+import {
+    getAvailableWidgetTypes,
+    isV3Project,
+    toDisplayWidgetName
+} from "./ai-tools";
 
 ////////////////////////////////////////////////////////////////////////////////
 // ZZX 领域知识：给模型看的。
@@ -57,20 +62,27 @@ function getActionCatalog(): string[] {
     );
 }
 
-let cachedKnowledge: string | undefined;
+const cachedKnowledge: { v1?: string; v3?: string } = {};
 
 /** 组装给模型的 ZZX 领域知识 */
-export function getZzxKnowledge(): string {
-    if (cachedKnowledge) {
-        return cachedKnowledge;
+export function getZzxKnowledge(projectStore?: ProjectStore): string {
+    const isV3 = projectStore ? isV3Project(projectStore) : false;
+    const cacheKey = isV3 ? "v3" : "v1";
+
+    if (cachedKnowledge[cacheKey]) {
+        return cachedKnowledge[cacheKey]!;
     }
 
-    const widgetTypes = getAvailableWidgetTypes();
+    const widgetTypes = getAvailableWidgetTypes(projectStore);
 
-    cachedKnowledge = [
+    // 控件类名按工程类型给，V1 是 Zzx*，V3 是 ZzxV3*
+    const screenClass = isV3 ? "ZzxV3ScreenWidget" : "ZzxScreenWidget";
+    const arcClass = isV3 ? "ZzxV3ArcWidget" : "ZzxArcWidget";
+
+    cachedKnowledge[cacheKey] = [
         "【ZZX 工程是什么】",
-        "嵌入式显示界面工程。页面 = 屏幕根控件 ZzxScreenWidget + 控件树（children 数组，" +
-            "type 字段是完整类名如 ZzxArcWidget）+ 动作组件图（flow.components）" +
+        "嵌入式显示界面工程。页面 = 屏幕根控件 " + screenClass + " + 控件树（children 数组，" +
+            "type 字段是完整类名如 " + arcClass + "）+ 动作组件图（flow.components）" +
             "+ 连线（ConnectionLine，字段 source/output/target/input）+ 自定义指令。" +
             "工程最终打成 .zzb，设备端由 ZZX 运行时渲染。",
         "",
@@ -119,7 +131,7 @@ export function getZzxKnowledge(): string {
         "5. 工程目录里的 .zzx-ai.md 是这个工程的规范文件，有就优先照它做。"
     ].join("\n");
 
-    return cachedKnowledge;
+    return cachedKnowledge[cacheKey]!;
 }
 
 /** 工程目录里的约定文件，用户自己写的 AI 行为规范 */
