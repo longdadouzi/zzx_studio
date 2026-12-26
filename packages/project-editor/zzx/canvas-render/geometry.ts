@@ -1,5 +1,6 @@
 import type { ZzxWidget } from "project-editor/zzx/widgets";
 import { getListParent, listItemRect } from "../list-layout";
+import { fitRectOf } from "./fit-mode";
 import { ZzxRect } from "./types";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -78,9 +79,12 @@ export function walkWidgets(
         }
 
         const list = getListParent(widget);
-        const rect = list
-            ? listChildRect(list, widget, parentRect)
-            : widgetRect(widget, parentRect);
+        const rect = fitRectOf(
+            widget,
+            list
+                ? listChildRect(list, widget, parentRect)
+                : widgetRect(widget, parentRect)
+        );
         const clip = intersectRect(rect, clipRect);
         if (!clip) {
             return;

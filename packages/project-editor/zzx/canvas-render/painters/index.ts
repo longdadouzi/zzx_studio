@@ -6,10 +6,10 @@ import { paintMessageBox } from "./msgbox";
 import { paintStepper } from "./stepper";
 import { paintCircle, paintPolygon, paintRing } from "./shapes";
 import { paintColorwheel } from "./colorwheel";
-import { paintAnimImage } from "./animgif";
 import { paintSpectrum } from "./spectrum";
 import { paintBar } from "./bar";
 import { paintStatusIndicator } from "./statusindicator";
+import { paintImage, paintAnimImage } from "./image";
 import {
     paintLabel,
     paintStatusBar,
@@ -38,6 +38,7 @@ export const PAINTERS: { [widgetType: string]: ZzxPainter } = {
     ZzxMessageBoxWidget: paintMessageBox,
     ZzxSpinboxWidget: paintStepper,
     ZzxColorwheelWidget: paintColorwheel,
+    ZzxImageWidget: paintImage,
     ZzxAnimationImageWidget: paintAnimImage,
     ZzxSpectrumWidget: paintSpectrum,
     ZzxBarWidget: paintBar,
@@ -51,7 +52,7 @@ export { paintNumberKbd };
 export { paintMessageBox };
 export { paintStepper };
 export { paintColorwheel };
-export { paintAnimImage };
+export { paintImage, paintAnimImage };
 export { paintSpectrum };
 export { paintBar };
 export { paintStatusIndicator };

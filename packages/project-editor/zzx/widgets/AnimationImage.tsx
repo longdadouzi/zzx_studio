@@ -22,6 +22,7 @@ import {
     propertyNotSetMessage
 } from "project-editor/store";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
+import { fitOverrideSize } from "project-editor/zzx/canvas-render/fit-mode";
 import { showGenericDialog } from "eez-studio-ui/generic-dialog";
 import { Bitmap } from "project-editor/features/bitmap/bitmap";
 import { _ } from "eez-studio-shared/i18n";
@@ -202,7 +203,31 @@ export class ZzxAnimationImageWidget extends ZzxWidget {
                 propertyGridGroup: specificGroup,
                 hideInPropertyGrid: (widget: ZzxAnimationImageWidget) =>
                     widget.repeatInfinite
-            }
+            },
+            {
+                name: "fitMode",
+                type: PropertyType.Enum,
+                enumItems: [
+                    {
+                        id: "AUTO",
+                        label: "自适应"
+                    },
+                    {
+                        id: "TILE",
+                        label: "平铺"
+                    },
+                    {
+                        id: "FILL",
+                        label: "拉伸铺满"
+                    },
+                    {
+                        id: "CROP",
+                        label: "裁剪"
+                    }
+                ],
+                enumDisallowUndefined: true,
+                propertyGridGroup: specificGroup
+            },
         ],
 
         defaultValue: {
@@ -212,6 +237,7 @@ export class ZzxAnimationImageWidget extends ZzxWidget {
             height: 100,
             duration: 1000,
             interval: 100,
+            fitMode: "AUTO",
             repeatInfinite: true,
             repeat: 1
         },
@@ -235,6 +261,7 @@ export class ZzxAnimationImageWidget extends ZzxWidget {
     images: ZzxAnimationImage[];
     duration: number;
     interval: number;
+    fitMode: string;
     repeatInfinite: boolean;
     repeat: number;
 
@@ -248,6 +275,7 @@ export class ZzxAnimationImageWidget extends ZzxWidget {
             images: observable,
             duration: observable,
             interval: observable,
+            fitMode: observable,
             repeatInfinite: observable,
             repeat: observable
         });
@@ -276,6 +304,19 @@ export class ZzxAnimationImageWidget extends ZzxWidget {
             .filter(image => image);
 
         if (images.length > 0) {
+            if (!code.lvglBuild) {
+                // 控件框尺寸：自适应模式 = 图片原始尺寸
+                const override = fitOverrideSize(this);
+                if (override.w != undefined || override.h != undefined) {
+                    const rect = this.getLvglCreateRect();
+                    code.callObjectFunction(
+                        "lv_obj_set_size",
+                        override.w != undefined ? override.w : rect.width,
+                        override.h != undefined ? override.h : rect.height
+                    );
+                }
+            }
+
             let imagesArg;
             if (code.lvglBuild) {
                 const build = code.lvglBuild;

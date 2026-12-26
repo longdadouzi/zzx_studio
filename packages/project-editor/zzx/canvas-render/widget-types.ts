@@ -1,6 +1,4 @@
 import { getParent } from "project-editor/core/object";
-import { findBitmap } from "project-editor/project/assets";
-import { ProjectEditor } from "project-editor/project-editor-interface";
 import { zzxRenderTypeName } from "project-editor/zzx/zzx-family";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -22,6 +20,7 @@ export const SELF_DRAWN_WIDGET_TYPES = [
     "ZzxMessageBoxWidget",
     "ZzxSpinboxWidget",
     "ZzxColorwheelWidget",
+    "ZzxImageWidget",
     "ZzxAnimationImageWidget",
     "ZzxSpectrumWidget",
     "ZzxBarWidget",
@@ -40,20 +39,11 @@ function isAbsorbedByButton(widget: any): boolean {
     return type == "ZzxButtonWidget";
 }
 
-/** 动画图像只有第一张是 GIF 时才自绘；帧序列仍交给图形引擎出图 */
-function isGifAnimationImage(widget: any): boolean {
-    const images = Array.isArray(widget.images) ? widget.images : [];
-    const name = images.length > 0 ? images[0]?.image : undefined;
-    if (typeof name != "string" || name.length == 0) {
-        return false;
-    }
-    try {
-        const bitmap: any = findBitmap(ProjectEditor.getProject(widget), name);
-        const src: string = bitmap?.image ?? bitmap?.imageSrc ?? "";
-        return /^data:image\/gif/i.test(src) || /\.gif(\?|#|$)/i.test(src);
-    } catch {
-        return false;
-    }
+/** 刻度控件的指针图：由指针自己画，不走自绘层 */
+function isScaleNeedle(widget: any): boolean {
+    const parentChildren = getParent(widget);
+    const parentWidget = getParent(parentChildren as any);
+    return zzxRenderTypeName((parentWidget as any)?.type || "") == "ZzxScaleWidget";
 }
 
 /** 这个控件实例是否由自绘渲染器画 */
@@ -66,8 +56,8 @@ export function isSelfDrawnWidget(widget: { type: string }): boolean {
     if (type == "ZzxLabelWidget" && isAbsorbedByButton(widget)) {
         return false;
     }
-    if (type == "ZzxAnimationImageWidget") {
-        return isGifAnimationImage(widget);
+    if (type == "ZzxImageWidget" && isScaleNeedle(widget)) {
+        return false;
     }
     return true;
 }

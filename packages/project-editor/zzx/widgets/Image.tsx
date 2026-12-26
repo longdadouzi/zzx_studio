@@ -27,6 +27,7 @@ import {
 } from "project-editor/store";
 import { getComponentName } from "project-editor/flow/components/components-registry";
 import { LV_IMAGE_ALIGN, LV_IMG_SIZE_MODE } from "../lvgl-constants";
+import { fitOverrideSize } from "project-editor/zzx/canvas-render/fit-mode";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 import { _ } from "eez-studio-shared/i18n";
 
@@ -58,6 +59,7 @@ export class ZzxImageWidget extends ZzxWidget {
     angle: number;
     innerAlign: keyof typeof LV_IMAGE_ALIGN;
     sizeMode: keyof typeof LV_IMG_SIZE_MODE;
+    fitMode: string;
     value: number | string;
     valueType: ZzxPropertyType;
     previewValue: string;
@@ -162,6 +164,30 @@ export class ZzxImageWidget extends ZzxWidget {
                     ProjectEditor.getProject(widget).settings.general
                         .lvglVersion.startsWith("9.")
             },
+            {
+                name: "fitMode",
+                type: PropertyType.Enum,
+                enumItems: [
+                    {
+                        id: "AUTO",
+                        label: "自适应"
+                    },
+                    {
+                        id: "TILE",
+                        label: "平铺"
+                    },
+                    {
+                        id: "FILL",
+                        label: "拉伸铺满"
+                    },
+                    {
+                        id: "CROP",
+                        label: "裁剪"
+                    }
+                ],
+                enumDisallowUndefined: true,
+                propertyGridGroup: specificGroup
+            },
             ...makeLvglExpressionProperty(
                 "value",
                 "integer",
@@ -198,6 +224,7 @@ export class ZzxImageWidget extends ZzxWidget {
             pivotY: 0,
             zoom: 256,
             angle: 0,
+            fitMode: "AUTO",
             value: 0,
             valueType: "literal",
             previewValue: 0
@@ -213,6 +240,10 @@ export class ZzxImageWidget extends ZzxWidget {
 
             if (jsObject.sizeMode == undefined) {
                 jsObject.sizeMode = "VIRTUAL";
+            }
+
+            if (jsObject.fitMode == undefined) {
+                jsObject.fitMode = "AUTO";
             }
 
             if (jsObject.setPivot == undefined) {
@@ -295,6 +326,7 @@ export class ZzxImageWidget extends ZzxWidget {
             angle: observable,
             innerAlign: observable,
             sizeMode: observable,
+            fitMode: observable,
             value: observable,
             valueType: observable,
             previewValue: observable
@@ -340,6 +372,19 @@ export class ZzxImageWidget extends ZzxWidget {
                 code.isV9 ? "lv_image_set_src" : "lv_img_set_src",
                 image
             );
+        }
+
+        if (!code.lvglBuild) {
+            // 控件框尺寸：自适应模式 = 图片原始尺寸
+            const override = fitOverrideSize(this);
+            if (override.w != undefined || override.h != undefined) {
+                const rect = this.getLvglCreateRect();
+                code.callObjectFunction(
+                    "lv_obj_set_size",
+                    override.w != undefined ? override.w : rect.width,
+                    override.h != undefined ? override.h : rect.height
+                );
+            }
         }
 
         if (this.setPivot) {

@@ -61,6 +61,7 @@ export const ZZX_PROPERTY_NAMES: { [name: string]: string } = {
     img_recolor: "图片重新着色",
     img_recolor_opa: "图片重新着色不透明度",
     sizeMode: "尺寸模式",
+    fitMode: "适配模式",
     innerAlign: "内部对齐",
     pivotX: "旋转中心X",
     pivotY: "旋转中心Y",
