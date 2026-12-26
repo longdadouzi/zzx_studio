@@ -121,7 +121,7 @@ export const PageStructure = observer(
                 undefined,
                 undefined,
                 undefined,
-                // Argument hideRootItem is true in case of LVGL/ZEX page, ie root LVGLScreenWidget/ZzxScreenWidget is hidden for the users.
+                // Argument hideRootItem is true in case of LVGL/ZEX page, ie root LVGLScreenWidget/ZexScreenWidget is hidden for the users.
                 (this.context.projectTypeTraits.isLVGL || this.context.projectTypeTraits.isZEX) &&
                 this.pageTabState?.page.lvglScreenWidget
                     ? true

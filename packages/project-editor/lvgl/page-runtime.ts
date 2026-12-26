@@ -48,7 +48,7 @@ import {
     getLvglStylePropCode,
     getLvglWasmFlowRuntimeConstructor
 } from "project-editor/lvgl/lvgl-versions";
-import { getZzxWasmFlowRuntimeConstructor } from "project-editor/zex/wasm";
+import { getZexWasmFlowRuntimeConstructor } from "project-editor/zex/wasm";
 import type { IFlowContext } from "project-editor/flow/flow-interfaces";
 import {
     LVGLStylePropCode,
@@ -176,7 +176,7 @@ export abstract class LVGLPageRuntime {
     /* ZEX 工程用自建的 zexV3 wasm，里面带 ZEX 自己的控件 */
     get wasmFlowRuntimeConstructor() {
         return this.projectStore.projectTypeTraits.isZEX
-            ? getZzxWasmFlowRuntimeConstructor()
+            ? getZexWasmFlowRuntimeConstructor()
             : getLvglWasmFlowRuntimeConstructor(this.lvglVersion);
     }
 

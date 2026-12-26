@@ -60,7 +60,7 @@ import { geometryGroup } from "project-editor/ui-components/PropertyGrid/groups"
 import { Property } from "project-editor/ui-components/PropertyGrid/Property";
 
 import { ZexStylesDefinition } from "project-editor/zex/style-definition";
-import { ZexStylesDefinitionProperty } from "project-editor/zzx/ZzxStylesDefinitionProperty";
+import { ZexStylesDefinitionProperty } from "project-editor/zex/ZexStylesDefinitionProperty";
 import { ZexPageRuntime } from "project-editor/zex/page-runtime";
 import type { ZexBuild } from "project-editor/zex/build";
 import {

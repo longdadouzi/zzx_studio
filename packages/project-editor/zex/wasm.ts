@@ -7,7 +7,7 @@ const wasmFlowRuntimeConstructors: {
     [key: string]: any;
 } = {};
 
-export function getZzxWasmFlowRuntimeConstructor() {
+export function getZexWasmFlowRuntimeConstructor() {
     let wasmFlowRuntimeConstructor =
         wasmFlowRuntimeConstructors[ZEX_WASM_FLOW_RUNTIME];
     if (!wasmFlowRuntimeConstructor) {

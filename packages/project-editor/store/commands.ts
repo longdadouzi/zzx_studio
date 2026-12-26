@@ -30,7 +30,7 @@ import { isZexWidget } from "project-editor/zex/zex-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
-// make sure LVGL/ZEX widget ends up inside LVGLScreenWidget/ZzxScreenWidget
+// make sure LVGL/ZEX widget ends up inside LVGLScreenWidget/ZexScreenWidget
 function fixParentObject(parentObject: IEezObject, object: EezObject) {
     if (object instanceof ProjectEditor.LVGLWidgetClass || isZexWidget(object)) {
         const page = ProjectEditor.getPage(parentObject);

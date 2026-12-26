@@ -66,8 +66,8 @@ import { zexUserWidgetTreeChildren } from "project-editor/zex/user-widget-tree";
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const ZzxUserWidgetWidgetPropertyGridUI = observer(
-    class ZzxUserWidgetWidgetPropertyGridUI extends React.Component<PropertyProps> {
+const ZexUserWidgetWidgetPropertyGridUI = observer(
+    class ZexUserWidgetWidgetPropertyGridUI extends React.Component<PropertyProps> {
         showUserWidgetPage = () => {
             (this.props.objects[0] as ZexUserWidgetWidget).open();
         };
@@ -147,7 +147,7 @@ export class ZexUserWidgetWidget extends ZexWidget {
                 type: PropertyType.Any,
                 propertyGridGroup: specificGroup,
                 computed: true,
-                propertyGridRowComponent: ZzxUserWidgetWidgetPropertyGridUI,
+                propertyGridRowComponent: ZexUserWidgetWidgetPropertyGridUI,
                 skipSearch: true,
                 hideInPropertyGrid: (widget: ZexUserWidgetWidget) => {
                     if (!widget.userWidgetPageName) {

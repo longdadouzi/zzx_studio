@@ -126,7 +126,7 @@ export class FlowDocument implements IDocument {
             ) {
                 let parent = getParent(editorObject.object);
 
-                // make sure we can select action components with the widgets that are immediate children of LVGLScreenWidget/ZzxScreenWidget
+                // make sure we can select action components with the widgets that are immediate children of LVGLScreenWidget/ZexScreenWidget
                 if (
                     editorObject.object instanceof ProjectEditor.LVGLWidgetClass ||
                     isZexWidget(editorObject.object)

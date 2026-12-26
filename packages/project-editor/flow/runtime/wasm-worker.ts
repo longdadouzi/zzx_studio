@@ -22,7 +22,7 @@ import { DashboardComponentContext } from "project-editor/flow/runtime/worker-da
 
 import { isArray } from "eez-studio-shared/util";
 import { getLvglWasmFlowRuntimeConstructor } from "project-editor/lvgl/lvgl-versions";
-import { getZzxWasmFlowRuntimeConstructor } from "project-editor/zex/wasm";
+import { getZexWasmFlowRuntimeConstructor } from "project-editor/zex/wasm";
 import { runInAction } from "mobx";
 import deepEqual from "fast-deep-equal";
 import { LVGLVersion } from "project-editor/project/project";
@@ -753,7 +753,7 @@ export function createWasmWorker(
 
     if (lvglVersion != undefined) {
         WasmFlowRuntime = (isZex
-            ? getZzxWasmFlowRuntimeConstructor()
+            ? getZexWasmFlowRuntimeConstructor()
             : getLvglWasmFlowRuntimeConstructor(lvglVersion))(
             postWorkerToRenderMessage
         );

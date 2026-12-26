@@ -265,7 +265,7 @@ export const ZexStylesDefinitionProperty = observer(
                                     </div>
 
                                     {expanded && (
-                                        <ZzxStylesDefinitionGroupProperties
+                                        <ZexStylesDefinitionGroupProperties
                                             objects={this.props.objects}
                                             propertiesGroup={propertiesGroup}
                                             properties={item.properties}
@@ -508,7 +508,7 @@ export const ZexStylesDefinitionTree = observer(
     }
 );
 
-export const ZzxStylesDefinitionGroupProperties = observer(
+export const ZexStylesDefinitionGroupProperties = observer(
     class GroupProperties extends React.Component<{
         objects: IEezObject[];
         propertiesGroup: ZexPropertiesGroup;

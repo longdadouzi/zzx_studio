@@ -89,7 +89,7 @@ import type {
 // The ZEX color formats don't have a direct LVGL counterpart for all the
 // formats. Map the ZEX color format to the LVGL compatible color format
 // (CF id) used by the internal bitmap pipeline (simulator and code generation)
-function getLvglColorFormatForZzxColorFormat(colorFormat: ZexColorFormat) {
+function getLvglColorFormatForZexColorFormat(colorFormat: ZexColorFormat) {
     switch (colorFormat) {
         case "RGB565":
         case "ARGB8565":
@@ -706,7 +706,7 @@ export class Bitmap extends EezObject {
 
             // keep the internal (LVGL compatible) color format in sync
             if (values.colorFormat !== undefined) {
-                values.bpp = getLvglColorFormatForZzxColorFormat(colorFormat);
+                values.bpp = getLvglColorFormatForZexColorFormat(colorFormat);
             }
         },
 
@@ -1013,7 +1013,7 @@ function makeBitmapProperties(
         bitmapProperties.rgb565Swap = zexOptions?.rgb565Swap ?? false;
 
         // keep the internal (LVGL compatible) color format in sync
-        bitmapProperties.bpp = getLvglColorFormatForZzxColorFormat(colorFormat);
+        bitmapProperties.bpp = getLvglColorFormatForZexColorFormat(colorFormat);
     }
 
     return bitmapProperties;
@@ -1159,7 +1159,7 @@ export async function createBitmapFromFile(
             bitmapProperties.compression = DEFAULT_ZEX_COMPRESSION;
             bitmapProperties.rgb565Swap = false;
 
-            bitmapProperties.bpp = getLvglColorFormatForZzxColorFormat(
+            bitmapProperties.bpp = getLvglColorFormatForZexColorFormat(
                 DEFAULT_ZEX_COLOR_FORMAT
             );
         }
@@ -1314,7 +1314,7 @@ const feature: ProjectEditorFeature = {
             }
 
             // keep the internal (LVGL compatible) color format in sync
-            bitmap.bpp = getLvglColorFormatForZzxColorFormat(
+            bitmap.bpp = getLvglColorFormatForZexColorFormat(
                 bitmap.colorFormat
             );
         }

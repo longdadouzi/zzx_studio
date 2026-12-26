@@ -43,7 +43,7 @@ import {
     getLvglEvents,
     getLvglStylePropCode
 } from "project-editor/zex/lvgl-versions";
-import { getZzxWasmFlowRuntimeConstructor } from "project-editor/zex/wasm";
+import { getZexWasmFlowRuntimeConstructor } from "project-editor/zex/wasm";
 import type { IFlowContext } from "project-editor/flow/flow-interfaces";
 import {
     ZexStylePropCode,
@@ -172,7 +172,7 @@ export abstract class ZexPageRuntime {
 
     /* ZEX 工程用自建的 zexV3 wasm，里面带 ZEX 自己的控件 */
     get wasmFlowRuntimeConstructor() {
-        return getZzxWasmFlowRuntimeConstructor();
+        return getZexWasmFlowRuntimeConstructor();
     }
 
     get isV9() {
@@ -761,7 +761,7 @@ export class ZexPageEditorRuntime extends ZexPageRuntime {
             return;
         }
 
-        const wasm = getZzxWasmFlowRuntimeConstructor()(
+        const wasm = getZexWasmFlowRuntimeConstructor()(
             async () => {
                 await this.preloadImages();
 
@@ -1001,7 +1001,7 @@ export class ZexNonActivePageViewerRuntime extends ZexPageRuntime {
     }
 
     mount() {
-        this.wasm = getZzxWasmFlowRuntimeConstructor()(
+        this.wasm = getZexWasmFlowRuntimeConstructor()(
             async () => {
                 runInAction(() => {
                     this.page._lvglRuntime = this;
@@ -1752,7 +1752,7 @@ export class ZexStylesEditorRuntime extends ZexPageRuntime {
             return;
         }
 
-        const wasm = getZzxWasmFlowRuntimeConstructor()(
+        const wasm = getZexWasmFlowRuntimeConstructor()(
             async () => {
                 if (this.wasm != wasm) {
                     return;

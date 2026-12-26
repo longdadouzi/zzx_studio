@@ -20,7 +20,7 @@ import {
     registerClass
 } from "project-editor/core/object";
 import { getZexWidgetClasses } from "project-editor/zex/zex-family";
-import { ZexStylesDefinitionProperty } from "project-editor/zzx/ZzxStylesDefinitionProperty";
+import { ZexStylesDefinitionProperty } from "project-editor/zex/ZexStylesDefinitionProperty";
 import { ProjectContext } from "project-editor/project/context";
 import { extractAnimProperties, ZexStylesDefinition } from "project-editor/zex/style-definition";
 import { ProjectEditor } from "project-editor/project-editor-interface";
@@ -31,7 +31,7 @@ import { Checkbox } from "project-editor/ui-components/PropertyGrid/Checkbox";
 import { _ } from "eez-studio-shared/i18n";
 import { Icon } from "eez-studio-ui/icon";
 import type { ProjectEditorFeature } from "project-editor/store/features";
-import { ZexStylesTreeNavigation } from "project-editor/zzx/ZzxStylesTreeNavigation";
+import { ZexStylesTreeNavigation } from "project-editor/zex/ZexStylesTreeNavigation";
 import type { ZexPageRuntime } from "project-editor/zex/page-runtime";
 import {
     findBitmap,
