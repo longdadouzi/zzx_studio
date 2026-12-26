@@ -331,10 +331,10 @@ export class Page extends Flow {
                 keepAlive: true
             }),
             _lvglWidgets: computed({ keepAlive: true }),
-            _zzxWidgetsIncludingUserWidgets: computed({
+            _zexWidgetsIncludingUserWidgets: computed({
                 keepAlive: true
             }),
-            _zzxWidgets: computed({ keepAlive: true })
+            _zexWidgets: computed({ keepAlive: true })
         });
     }
 
@@ -1432,7 +1432,7 @@ export class Page extends Flow {
     getZexGroupWidgets(groupName: string) {
         let groupWidgets: ZexWidget[][] = [];
 
-        for (const widgetPath of this._zzxWidgetsIncludingUserWidgets) {
+        for (const widgetPath of this._zexWidgetsIncludingUserWidgets) {
             if (widgetPath[widgetPath.length - 1].group == groupName) {
                 groupWidgets.push(widgetPath);
             }
@@ -1480,7 +1480,7 @@ export class Page extends Flow {
     // ZEX counterpart of _lvglWidgets. ZexWidget is a sibling of LVGLWidget
     // (both extend Widget), it is NOT a subclass, so the LVGLWidgetClass check
     // above never matches ZEX widgets and _lvglWidgets is empty for ZEX pages.
-    get _zzxWidgets() {
+    get _zexWidgets() {
         const widgets: ZexWidget[] = [];
 
         for (const widget of visitObjects(this.components)) {
@@ -1492,7 +1492,7 @@ export class Page extends Flow {
         return widgets;
     }
 
-    get _zzxWidgetsIncludingUserWidgets() {
+    get _zexWidgetsIncludingUserWidgets() {
         const allWidgets: ZexWidget[][] = [];
 
         const addWidgets = (page: Page, widgetPath: ZexWidget[]) => {

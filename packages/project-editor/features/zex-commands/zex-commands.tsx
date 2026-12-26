@@ -89,7 +89,7 @@ export function getZexProjectWidgetNames(object: IEezObject): EnumItem[] {
     for (const page of project?.userPages || []) {
         const pageName = page?.name || "";
 
-        for (const widget of page?._zzxWidgets || []) {
+        for (const widget of page?._zexWidgets || []) {
             if (
                 isZexScreenWidget(widget) ||
                 isZexUserWidgetWidget(widget)

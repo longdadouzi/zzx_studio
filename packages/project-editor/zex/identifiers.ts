@@ -89,7 +89,7 @@ export class ZexIdentifiers {
     }
 
     enumIdentifiers(page: Page, identifiers: ZexIdentifier[], prefix: string) {
-        page._zzxWidgets.forEach(widget => {
+        page._zexWidgets.forEach(widget => {
             let identifierName;
             const widgetIdentifier = widget.identifier;
 

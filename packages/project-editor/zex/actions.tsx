@@ -2550,7 +2550,7 @@ export class ZexSetPropertyActionType extends ZexActionType {
                         actionType,
                         ProjectEditor.PageClass.classInfo
                     ) as Page;
-                    return page._zzxWidgets
+                    return page._zexWidgets
                         .filter(
                             lvglWidget =>
                                 lvglWidget instanceof ZexTextareaWidget &&

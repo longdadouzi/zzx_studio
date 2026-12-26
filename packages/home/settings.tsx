@@ -175,9 +175,9 @@ class SettingsController {
     _showComponentsPaletteInProjectEditor: boolean =
         getShowComponentsPaletteInProjectEditor();
 
-    _zzxSerialPort: string = getZexSerialPort();
-    _zzxBaud: number = getZexBaud();
-    _zzxUpgradeBaud: number = getZexUpgradeBaud();
+    _zexSerialPort: string = getZexSerialPort();
+    _zexBaud: number = getZexBaud();
+    _zexUpgradeBaud: number = getZexUpgradeBaud();
 
     constructor() {
         this.pythonUseCustomPath =
@@ -213,9 +213,9 @@ class SettingsController {
             pythonCustomPath: observable,
             useLocalTemplates: observable,
             localTemplatesPath: observable,
-            _zzxSerialPort: observable,
-            _zzxBaud: observable,
-            _zzxUpgradeBaud: observable
+            _zexSerialPort: observable,
+            _zexBaud: observable,
+            _zexUpgradeBaud: observable
         });
         this.onThemeSwitched();
 
@@ -494,29 +494,29 @@ class SettingsController {
     }
 
     get zexSerialPort() {
-        return this._zzxSerialPort;
+        return this._zexSerialPort;
     }
 
     set zexSerialPort(value: string) {
-        this._zzxSerialPort = value;
+        this._zexSerialPort = value;
         setZexSerialPort(value);
     }
 
     get zexBaud() {
-        return this._zzxBaud;
+        return this._zexBaud;
     }
 
     set zexBaud(value: number) {
-        this._zzxBaud = value;
+        this._zexBaud = value;
         setZexBaud(value);
     }
 
     get zexUpgradeBaud() {
-        return this._zzxUpgradeBaud;
+        return this._zexUpgradeBaud;
     }
 
     set zexUpgradeBaud(value: number) {
-        this._zzxUpgradeBaud = value;
+        this._zexUpgradeBaud = value;
         setZexUpgradeBaud(value);
     }
 }

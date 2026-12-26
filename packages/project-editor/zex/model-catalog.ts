@@ -185,7 +185,7 @@ export function zexTierDescription(tier: ZexTier): string {
 }
 
 /** 向导左侧树用的目录 id */
-export const ZEX_TIER_FOLDER_PREFIX = "_zzxTier_";
+export const ZEX_TIER_FOLDER_PREFIX = "_zexTier_";
 
 export function zexTierFolderId(tierId: string): string {
     return ZEX_TIER_FOLDER_PREFIX + tierId;

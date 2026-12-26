@@ -78,7 +78,7 @@ export function getZexWidgetTargets(
     const result: ZexWidgetTarget[] = [];
     const usedIds = new Set<string>();
 
-    for (const widget of page._zzxWidgets) {
+    for (const widget of page._zexWidgets) {
         if (
             widget instanceof ProjectEditor.ZexScreenWidgetClass ||
             widget instanceof ProjectEditor.ZexUserWidgetWidgetClass ||

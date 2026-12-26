@@ -1644,7 +1644,7 @@ export class ZexBuild extends Build {
         build.line("");
 
         for (const page of this.pages) {
-            page._zzxWidgets.forEach(widget => {
+            page._zexWidgets.forEach(widget => {
                 const widgetEventHandlers = this.eventHandlers.get(widget);
                 if (widgetEventHandlers) {
                     if (
@@ -2395,7 +2395,7 @@ export class ZexBuild extends Build {
                 }
             );
 
-            const lvglUserWidgets = page._zzxWidgets.filter(
+            const lvglUserWidgets = page._zexWidgets.filter(
                 lvglWidget =>
                     isZexUserWidgetWidget(lvglWidget) &&
                     lvglWidget.userWidgetPage

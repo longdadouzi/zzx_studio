@@ -482,7 +482,7 @@ export abstract class ZexPageRuntime {
                 //runtime.wasm._lvglDeleteObject(page._lvglObj);
                 page._lvglObj = undefined;
 
-                page._zzxWidgets.forEach(
+                page._zexWidgets.forEach(
                     widget => (widget._lvglObj = undefined)
                 );
             }
@@ -814,7 +814,7 @@ export class ZexPageEditorRuntime extends ZexPageRuntime {
                     try {
                         // set all _lvglObj to undefined
                         runInAction(() => {
-                            this.page._zzxWidgets.forEach(
+                            this.page._zexWidgets.forEach(
                                 widget => (widget._lvglObj = undefined)
                             );
                         });
@@ -1786,7 +1786,7 @@ export class ZexStylesEditorRuntime extends ZexPageRuntime {
 
                     // set all _lvglObj to undefined
                     runInAction(() => {
-                        this.page._zzxWidgets.forEach(
+                        this.page._zexWidgets.forEach(
                             widget => (widget._lvglObj = undefined)
                         );
                     });
@@ -1940,7 +1940,7 @@ function getObjects(page: Page) {
     const objects = [];
     objects.push(page._lvglObj!);
 
-    page._zzxWidgets.forEach(widget => objects.push(widget._lvglObj!));
+    page._zexWidgets.forEach(widget => objects.push(widget._lvglObj!));
 
     return objects;
 }
@@ -1957,7 +1957,7 @@ function setObjects(
 
         page._lvglObj = objects[index++];
 
-        page._zzxWidgets.forEach(
+        page._zexWidgets.forEach(
             widget => (widget._lvglObj = objects[index++])
         );
     });
