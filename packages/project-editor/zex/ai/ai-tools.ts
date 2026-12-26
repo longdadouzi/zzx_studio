@@ -100,7 +100,7 @@ export function toDisplayWidgetName(className: string): string {    if (!classNa
 // 控件族：V1 工程用 Zex*，V3 工程用 ZexV3*，两套不能混
 ////////////////////////////////////////////////////////////////////////////////
 
-/** 当前工程是 V3（LVGL 后端）还是 V1（ZEL 后端） */
+/** 当前工程是 V3（LVGL 后端）还是 V1（SGL 后端） */
 export function isV3Project(projectStore: ProjectStore): boolean {
     return !!projectStore.projectTypeTraits?.isZEXV3;
 }

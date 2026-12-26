@@ -150,7 +150,7 @@ export const WIDGET_STYLE_DEFAULTS: {
 };
 
 // 控件专有外观属性的默认值（不进样式，走控件自己的字段）
-// 值与设备端 unpack_v1 的 zex_widget_set_theme() 用的 ZEL_DEFAULT_* 宏一致
+// 值与设备端 unpack_v1 的 zex_widget_set_theme() 用的 SGL_DEFAULT_* 宏一致
 export const WIDGET_OWN_PROPERTY_DEFAULTS: {
     [widgetType: string]: ZexWidgetStyleDefaults;
 } = {

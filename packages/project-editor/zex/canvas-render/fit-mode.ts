@@ -4,7 +4,7 @@ import { zexRenderTypeName } from "project-editor/zex/zex-family";
 import { ZexRect } from "./types";
 
 ////////////////////////////////////////////////////////////////////////////////
-// 图片适配模式 —— 跟设备端（ZEX 读端 + ZEL）同一套语义
+// 图片适配模式 —— 跟设备端（ZEX 读端 + SGL）同一套语义
 //   AUTO 自适应：控件框 = 图片原始尺寸，1:1 画
 //   TILE 平铺：图片按原尺寸重复铺满控件框
 //   FILL 拉伸：图片拉伸铺满控件框（控件比图片小的那一边改成裁剪）
