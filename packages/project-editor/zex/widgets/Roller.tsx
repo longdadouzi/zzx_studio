@@ -381,49 +381,49 @@ export class ZexRollerWidget extends ZexWidget {
         const isZexRoller = !code.lvglBuild;
 
         if (isZexRoller) {
-            code.createObject("zzxRollerCreate");
+            code.createObject("zexRollerCreate");
 
             code.callObjectFunction(
-                "zzxRollerSetVisibleRows",
+                "zexRollerSetVisibleRows",
                 this.visibleRows ?? 3
             );
             code.callObjectFunction(
-                "zzxRollerSetDirection",
+                "zexRollerSetDirection",
                 ROLLER_DIRECTIONS[this.direction] ?? 0
             );
             code.callObjectFunction(
-                "zzxRollerSetDisplayMode",
+                "zexRollerSetDisplayMode",
                 ROLLER_DISPLAY_MODES[this.displayMode] ?? 0
             );
             code.callObjectFunction(
-                "zzxRollerSetTextDir",
+                "zexRollerSetTextDir",
                 ROLLER_TEXT_DIRS[this.textDir] ?? 0
             );
             code.callObjectFunction(
-                "zzxRollerSetTextPos",
+                "zexRollerSetTextPos",
                 ROLLER_TEXT_POSITIONS[this.textPos] ?? 0
             );
             code.callObjectFunction(
-                "zzxRollerSetSelectedBgMode",
+                "zexRollerSetSelectedBgMode",
                 ROLLER_SELECTED_BG_MODES[this.selectedBgMode] ?? 0
             );
-            code.callObjectFunction("zzxRollerSetArc", this.arc ?? 0);
+            code.callObjectFunction("zexRollerSetArc", this.arc ?? 0);
             code.callObjectFunction(
-                "zzxRollerSetArcRadius",
+                "zexRollerSetArcRadius",
                 this.arcRadius ?? 0
             );
             code.callObjectFunction(
-                "zzxRollerSetBandRadius",
+                "zexRollerSetBandRadius",
                 this.bandRadius ?? 0
             );
             code.callObjectFunction(
-                "zzxRollerSetInfinite",
+                "zexRollerSetInfinite",
                 this.mode == "INFINITE" ? 1 : 0
             );
 
             // options
             code.callObjectFunction(
-                "zzxRollerSetOptions",
+                "zexRollerSetOptions",
                 code.stringProperty(this.optionsType, this.options)
             );
         } else {
@@ -449,7 +449,7 @@ export class ZexRollerWidget extends ZexWidget {
                 const cur_val = code.callObjectFunctionWithAssignment(
                     "const char *",
                     "cur_val",
-                    isZexRoller ? "zzxRollerGetOptions" : "lv_roller_get_options"
+                    isZexRoller ? "zexRollerGetOptions" : "lv_roller_get_options"
                 );
 
                 if (code.lvglBuild) {
@@ -477,7 +477,7 @@ export class ZexRollerWidget extends ZexWidget {
                 } else if (isZexRoller) {
                     code.tickChangeStart();
                     code.callObjectFunction(
-                        "zzxRollerSetOptionsIfChanged",
+                        "zexRollerSetOptionsIfChanged",
                         new_val
                     );
                     code.tickChangeEnd();
@@ -507,7 +507,7 @@ export class ZexRollerWidget extends ZexWidget {
             if (this.selected != 0) {
                 code.callObjectFunction(
                     isZexRoller
-                        ? "zzxRollerSetSelected"
+                        ? "zexRollerSetSelected"
                         : "lv_roller_set_selected",
                     this.selected,
                     code.constant("LV_ANIM_OFF")
@@ -539,7 +539,7 @@ export class ZexRollerWidget extends ZexWidget {
                     "int32_t",
                     "cur_val",
                     isZexRoller
-                        ? "zzxRollerGetSelected"
+                        ? "zexRollerGetSelected"
                         : "lv_roller_get_selected"
                 );
 
@@ -548,7 +548,7 @@ export class ZexRollerWidget extends ZexWidget {
 
                     code.callObjectFunction(
                         isZexRoller
-                            ? "zzxRollerSetSelected"
+                            ? "zexRollerSetSelected"
                             : "lv_roller_set_selected",
                         new_val,
                         code.constant("LV_ANIM_OFF")
@@ -577,7 +577,7 @@ export class ZexRollerWidget extends ZexWidget {
                             "int32_t",
                             "value",
                             isZexRoller
-                                ? "zzxRollerGetSelected"
+                                ? "zexRollerGetSelected"
                                 : "lv_roller_get_selected",
                             ta
                         );
