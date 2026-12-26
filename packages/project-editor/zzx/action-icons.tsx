@@ -191,3 +191,14 @@ export const ZZX_ICON_PID = (
         <path d="M17 12h2" />
     </svg>
 );
+
+/** 滑动：手指划过屏幕 */
+export const ZZX_ICON_SWIPE = (
+    <svg {...base}>
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M3 15c3-4 6-6 9-6" />
+        <path d="M12 9l3 0" />
+        <path d="M6 19h12" />
+        <path d="M16 16l3 3-3 3" />
+    </svg>
+);

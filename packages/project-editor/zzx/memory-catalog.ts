@@ -94,6 +94,7 @@ export const ACTION_RAM_BYTES: { [type: string]: number } = {
     "SendDataActionComponent": 192,
     "SetVariableActionComponent": 152,
     "StartActionComponent": 104,
+    "SwipeActionComponent": 104,
     "SwitchActionComponent": 152,
     "ZzxActionComponent": 120,
 };
@@ -110,6 +111,7 @@ export const ACTION_FLASH_BYTES: { [type: string]: number } = {
     "SendDataActionComponent": 23,
     "SetVariableActionComponent": 23,
     "StartActionComponent": 12,
+    "SwipeActionComponent": 12,
     "SwitchActionComponent": 23,
     "ZzxActionComponent": 23,
 };
