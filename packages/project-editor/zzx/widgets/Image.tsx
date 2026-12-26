@@ -26,7 +26,7 @@ import {
     propertyNotFoundMessage
 } from "project-editor/store";
 import { getComponentName } from "project-editor/flow/components/components-registry";
-import { LV_IMAGE_ALIGN, LV_IMG_SIZE_MODE } from "../lvgl-constants";
+import { LV_IMAGE_ALIGN } from "../lvgl-constants";
 import { fitOverrideSize } from "project-editor/zzx/canvas-render/fit-mode";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 import { _ } from "eez-studio-shared/i18n";
@@ -58,7 +58,6 @@ export class ZzxImageWidget extends ZzxWidget {
     zoom: number;
     angle: number;
     innerAlign: keyof typeof LV_IMAGE_ALIGN;
-    sizeMode: keyof typeof LV_IMG_SIZE_MODE;
     fitMode: string;
     value: number | string;
     valueType: ZzxPropertyType;
@@ -151,20 +150,6 @@ export class ZzxImageWidget extends ZzxWidget {
                         .lvglVersion.startsWith("8.")
             },
             {
-                name: "sizeMode",
-                type: PropertyType.Enum,
-                enumItems: Object.keys(LV_IMG_SIZE_MODE).map(id => ({
-                    id,
-                    label: id
-                })),
-                enumDisallowUndefined: true,
-                propertyGridGroup: specificGroup,
-                hideInPropertyGrid: (widget: ZzxImageWidget) =>
-                    widget.isScaleNeedle ||
-                    ProjectEditor.getProject(widget).settings.general
-                        .lvglVersion.startsWith("9.")
-            },
-            {
                 name: "fitMode",
                 type: PropertyType.Enum,
                 enumItems: [
@@ -236,10 +221,6 @@ export class ZzxImageWidget extends ZzxWidget {
         ) => {
             if (jsObject.innerAlign == undefined) {
                 jsObject.innerAlign = "CENTER";
-            }
-
-            if (jsObject.sizeMode == undefined) {
-                jsObject.sizeMode = "VIRTUAL";
             }
 
             if (jsObject.fitMode == undefined) {
@@ -325,7 +306,6 @@ export class ZzxImageWidget extends ZzxWidget {
             zoom: observable,
             angle: observable,
             innerAlign: observable,
-            sizeMode: observable,
             fitMode: observable,
             value: observable,
             valueType: observable,
@@ -492,13 +472,6 @@ export class ZzxImageWidget extends ZzxWidget {
                     code.callObjectFunction(
                         "lv_image_set_inner_align",
                         code.constant(`LV_IMAGE_ALIGN_${this.innerAlign}`)
-                    );
-                }
-            } else {
-                if (this.sizeMode != "VIRTUAL") {
-                    code.callObjectFunction(
-                        "lv_img_set_size_mode",
-                        code.constant(`LV_IMG_SIZE_MODE_${this.sizeMode}`)
                     );
                 }
             }
