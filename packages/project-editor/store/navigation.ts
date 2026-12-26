@@ -76,7 +76,7 @@ export class NavigationStore {
     selectedScpiCommandObject = observable.box<IEezObject>();
     selectedScpiEnumObject = observable.box<IEezObject>();
     selectedInstrumentCommandsObject = observable.box<IEezObject>();
-    selectedZzxCommandObject = observable.box<IEezObject>();
+    selectedZexCommandObject = observable.box<IEezObject>();
     selectedTextResourceObject = observable.box<IEezObject>();
     selectedLanguageObject = observable.box<IEezObject>();
     selectedLvglGroupObject = observable.box<IEezObject>();
@@ -291,10 +291,10 @@ export class NavigationStore {
                 );
             }
 
-            if (state.selectedZzxCommandObject) {
-                this.selectedZzxCommandObject.set(
+            if (state.selectedZexCommandObject) {
+                this.selectedZexCommandObject.set(
                     this.projectStore.getObjectFromStringPath(
-                        state.selectedZzxCommandObject
+                        state.selectedZexCommandObject
                     )
                 );
             }
@@ -392,8 +392,8 @@ export class NavigationStore {
                           this.selectedInstrumentCommandsObject.get()
                       )
                     : undefined,
-            selectedZzxCommandObject: this.selectedZzxCommandObject.get()
-                ? getObjectPathAsString(this.selectedZzxCommandObject.get())
+            selectedZexCommandObject: this.selectedZexCommandObject.get()
+                ? getObjectPathAsString(this.selectedZexCommandObject.get())
                 : undefined,
             selectedTextResourceObject: this.selectedTextResourceObject.get()
                 ? getObjectPathAsString(this.selectedTextResourceObject.get())

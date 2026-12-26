@@ -97,11 +97,11 @@ export const Glyphs = observer(
         };
 
         render() {
-            // ZZX projects share the LVGL font model: glyphs are produced by
+            // ZEX projects share the LVGL font model: glyphs are produced by
             // the LVGL font converter, so they can't be edited manually here.
             const isLVGL =
                 this.context.projectTypeTraits.isLVGL ||
-                this.context.projectTypeTraits.isZZX;
+                this.context.projectTypeTraits.isZEX;
 
             const glyphs: JSX.Element[] = this.props.glyphs
                 .slice()

@@ -61,7 +61,7 @@ export class LayoutModels extends AbstractLayoutModels {
     static MICRO_PYTHON_TAB_ID = "micro-python";
     static README_TAB_ID = "readme";
     static LVGL_GROUPS_TAB_ID = "lvgl-groups";
-    static ZZX_COMMANDS_TAB_ID = "zzx-commands";
+    static ZEX_COMMANDS_TAB_ID = "zex-commands";
     static DOCKER_SIMULATOR_PREVIEW_TAB_ID = "DOCKER_SIMULATOR_PREVIEW";
     static DOCKER_SIMULATOR_LOGS_TAB_ID = "DOCKER_SIMULATOR_LOGS";
     static DOCKER_SIMULATOR_PREVIEW_LOGS_TAB_ID =
@@ -191,12 +191,12 @@ export class LayoutModels extends AbstractLayoutModels {
         icon: "material:view_compact"
     };
 
-    static ZZX_COMMANDS_TAB: FlexLayout.IJsonTabNode = {
+    static ZEX_COMMANDS_TAB: FlexLayout.IJsonTabNode = {
         type: "tab",
         enableClose: false,
-        name: _("zzx.commands", "Commands"),
-        id: LayoutModels.ZZX_COMMANDS_TAB_ID,
-        component: "zzxCommands",
+        name: _("zex.commands", "Commands"),
+        id: LayoutModels.ZEX_COMMANDS_TAB_ID,
+        component: "zexCommands",
         icon: "material:send"
     };
 
@@ -283,7 +283,7 @@ export class LayoutModels extends AbstractLayoutModels {
                 LayoutModels.THEMES_TAB,
                 LayoutModels.LVGL_GROUPS_TAB,
                 LayoutModels.BREAKPOINTS_TAB,
-                LayoutModels.ZZX_COMMANDS_TAB
+                LayoutModels.ZEX_COMMANDS_TAB
             ]
         });
 

@@ -77,7 +77,7 @@ import {
     type Color,
     getProjectWithThemes
 } from "project-editor/features/style/theme";
-import { isZzxScreenWidget } from "project-editor/zzx/zzx-family";
+import { isZexScreenWidget } from "project-editor/zex/zex-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -395,8 +395,8 @@ class PasteWithDependenciesModel {
         } else if (object instanceof ProjectEditor.EnumClass) {
             addObject(projectStore.project.variables.enums, object);
         } else if (object instanceof ProjectEditor.ActionClass) {
-            // ZZX 不支持用户自定义 Action
-            if (!projectStore.projectTypeTraits.isZZX) {
+            // ZEX 不支持用户自定义 Action
+            if (!projectStore.projectTypeTraits.isZEX) {
                 addObject(projectStore.project.actions, object);
             }
         } else if (object instanceof ProjectEditor.PageClass) {
@@ -2045,13 +2045,13 @@ export function copyObjects(
             setParent(flowFragment, object);
 
             if (destinationProjectStore.projectTypeTraits.isLVGL ||
-                destinationProjectStore.projectTypeTraits.isZZX) {
+                destinationProjectStore.projectTypeTraits.isZEX) {
                 flowFragment.components = [];
 
                 object.components.forEach(component => {
                     if (
                         component instanceof ProjectEditor.LVGLScreenWidgetClass ||
-                        isZzxScreenWidget(component)
+                        isZexScreenWidget(component)
                     ) {
                         component.children.forEach(child => {
                             flowFragment.components.push(child);

@@ -26,7 +26,7 @@ import {
     PropertyValueHolder
 } from "project-editor/lvgl/style-catalog";
 import { getStylePropDefaultValue } from "project-editor/lvgl/style-helper";
-import { isLvglRuntimeWidget } from "project-editor/zzx/zzx-family";
+import { isLvglRuntimeWidget } from "project-editor/zex/zex-family";
 import { ProjectContext } from "project-editor/project/context";
 import { Icon } from "eez-studio-ui/icon";
 import {
@@ -39,7 +39,7 @@ import {
     getStyleStatesForPart,
     getStyleStatesForPartAll
 } from "project-editor/lvgl/lvgl-constants";
-import { isZzxV3ProjectType } from "project-editor/zzx/zzx-family";
+import { isZexV3ProjectType } from "project-editor/zex/zex-family";
 
 type TreeNodeData =
     | {
@@ -144,7 +144,7 @@ export const LVGLStylesDefinitionProperty = observer(
             )._store;
 
             // V3 工程给完整的状态 / 属性集，EEZ LVGL 与 V1 保持裁剪后的那份
-            const showAll = isZzxV3ProjectType(
+            const showAll = isZexV3ProjectType(
                 projectStore.project.settings.general.projectType
             );
 

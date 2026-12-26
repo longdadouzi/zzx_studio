@@ -16,7 +16,7 @@ import { strokeWidth } from "project-editor/flow/connection-line/ConnectionLineC
 import { DragAndDropManager } from "project-editor/core/dd";
 import { resizeWidget } from "./resizing-widget-property";
 import { getBooleanValue } from "project-editor/flow/helper";
-import { isZzxWidget } from "project-editor/zzx/zzx-family";
+import { isZexWidget } from "project-editor/zex/zex-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -309,14 +309,14 @@ export const ComponentEnclosure = observer(
                 width = this.props.width;
                 height = this.props.height;
             } else {
-                // LVGL/ZZX widgets get their size from the runtime, so always
+                // LVGL/ZEX widgets get their size from the runtime, so always
                 // take it from the component rect. Otherwise content-sized
                 // widgets (widthUnit/heightUnit == "content") would end up
                 // with no width/height at all and the overlay element would
                 // collapse to 0x0, making them impossible to click/select.
                 if (
                     component instanceof ProjectEditor.LVGLWidgetClass ||
-                    isZzxWidget(component) ||
+                    isZexWidget(component) ||
                     !(
                         component.autoSize == "width" ||
                         component.autoSize == "both"
@@ -327,7 +327,7 @@ export const ComponentEnclosure = observer(
 
                 if (
                     component instanceof ProjectEditor.LVGLWidgetClass ||
-                    isZzxWidget(component) ||
+                    isZexWidget(component) ||
                     !(
                         component.autoSize == "height" ||
                         component.autoSize == "both"

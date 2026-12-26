@@ -112,7 +112,7 @@ import {
     getAdditionalFlowPropertiesForUserProperties,
     UserPropertyValues
 } from "project-editor/flow/user-property";
-import { isLvglOrZzxProjectType } from "project-editor/zzx/zzx-family";
+import { isLvglOrZexProjectType } from "project-editor/zex/zex-family";
 
 const LIST_TYPE_VERTICAL = 1;
 const LIST_TYPE_HORIZONTAL = 2;
@@ -309,7 +309,7 @@ export class ContainerWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            !isLvglOrZzxProjectType(projectType),
+            !isLvglOrZexProjectType(projectType),
 
         componentPaletteGroupName: "!1Containers",
 
@@ -851,7 +851,7 @@ export class ListWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            !isLvglOrZzxProjectType(projectType) &&
+            !isLvglOrZexProjectType(projectType) &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
         componentPaletteGroupName: "!1Containers",
@@ -1061,7 +1061,7 @@ export class GridWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            !isLvglOrZzxProjectType(projectType) &&
+            !isLvglOrZexProjectType(projectType) &&
             projectType !== ProjectType.EEZ_GUI_LITE,
 
         componentPaletteGroupName: "!1Containers",
@@ -1289,7 +1289,7 @@ export class SelectWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            !isLvglOrZzxProjectType(projectType),
+            !isLvglOrZexProjectType(projectType),
 
         componentPaletteGroupName: "!1Containers",
 
@@ -1649,7 +1649,7 @@ export class UserWidgetWidget extends Widget {
 
     static classInfo = makeDerivedClassInfo(Widget.classInfo, {
         enabledInComponentPalette: (projectType: ProjectType) =>
-            !isLvglOrZzxProjectType(projectType),
+            !isLvglOrZexProjectType(projectType),
 
         componentPaletteGroupName: "!1Containers",
 

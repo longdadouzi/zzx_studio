@@ -43,15 +43,15 @@ import {
 } from "project-editor/flow/components/actions";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import type { LVGLWidget } from "project-editor/lvgl/widgets";
-import type { ZzxWidget } from "project-editor/zzx/widgets";
+import type { ZexWidget } from "project-editor/zex/widgets";
 import { ConnectionLine } from "project-editor/flow/connection-line";
 import {
     userPropertiesProperty,
     UserProperty
 } from "project-editor/flow/user-property";
 import { ComponentGroup } from "project-editor/flow/component-group";
-import { dropLegacyDataActionPorts } from "project-editor/zzx/data-action-ports";
-import { isZzxContainerWidget, isZzxPanelWidget, isZzxWidget } from "project-editor/zzx/zzx-family";
+import { dropLegacyDataActionPorts } from "project-editor/zex/data-action-ports";
+import { isZexContainerWidget, isZexPanelWidget, isZexWidget } from "project-editor/zex/zex-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -458,7 +458,7 @@ export class FlowFragment extends EezObject {
                     | ContainerWidget
                     | SelectWidget
                     | LVGLWidget
-                    | ZzxWidget
+                    | ZexWidget
                     | undefined;
 
                 let testObject: IEezObject = object;
@@ -471,8 +471,8 @@ export class FlowFragment extends EezObject {
                             ProjectEditor.LVGLPanelWidgetClass ||
                         testObject instanceof
                             ProjectEditor.LVGLContainerWidgetClass ||
-                        isZzxPanelWidget(testObject) ||
-                        isZzxContainerWidget(testObject)
+                        isZexPanelWidget(testObject) ||
+                        isZexContainerWidget(testObject)
                     ) {
                         containerAncestor = testObject;
                         break;
@@ -484,7 +484,7 @@ export class FlowFragment extends EezObject {
                     const parent =
                         containerAncestor instanceof
                             ProjectEditor.LVGLWidgetClass ||
-                        isZzxWidget(containerAncestor)
+                        isZexWidget(containerAncestor)
                             ? containerAncestor.children
                             : containerAncestor.widgets;
 

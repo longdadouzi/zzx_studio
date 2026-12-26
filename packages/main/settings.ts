@@ -53,10 +53,10 @@ class Settings {
 
     isDarkTheme: boolean = false;
 
-    /// <summary>ZZX 工程的串口配置：空串口 = 自动搜索所有口。</summary>
-    zzxSerialPort: string = "";
-    zzxBaud: number = 9600;
-    zzxUpgradeBaud: number = 0;
+    /// <summary>ZEX 工程的串口配置：空串口 = 自动搜索所有口。</summary>
+    zexSerialPort: string = "";
+    zexBaud: number = 9600;
+    zexUpgradeBaud: number = 0;
 
     get settingsFilePath() {
         return app.getPath("userData") + "/" + SETTINGS_FILE_NAME;
@@ -98,9 +98,9 @@ class Settings {
             timeFormat: observable,
             isDarkTheme: observable,
             showComponentsPaletteInProjectEditor: observable,
-            zzxSerialPort: observable,
-            zzxBaud: observable,
-            zzxUpgradeBaud: observable
+            zexSerialPort: observable,
+            zexBaud: observable,
+            zexUpgradeBaud: observable
         });
 
         reaction(
@@ -199,16 +199,16 @@ class Settings {
                 settingsJs.showComponentsPaletteInProjectEditor;
         }
 
-        if (settingsJs.zzxSerialPort != undefined) {
-            this.zzxSerialPort = settingsJs.zzxSerialPort;
+        if (settingsJs.zexSerialPort != undefined) {
+            this.zexSerialPort = settingsJs.zexSerialPort;
         }
 
-        if (settingsJs.zzxBaud != undefined) {
-            this.zzxBaud = settingsJs.zzxBaud;
+        if (settingsJs.zexBaud != undefined) {
+            this.zexBaud = settingsJs.zexBaud;
         }
 
-        if (settingsJs.zzxUpgradeBaud != undefined) {
-            this.zzxUpgradeBaud = settingsJs.zzxUpgradeBaud;
+        if (settingsJs.zexUpgradeBaud != undefined) {
+            this.zexUpgradeBaud = settingsJs.zexUpgradeBaud;
         }
     }
 }
@@ -519,33 +519,33 @@ ipcMain.on(
 
 ////////////////////////////////////////////////////////////////////////////////
 
-ipcMain.on("getZzxSerialPort", function (event: Electron.IpcMainEvent) {
-    event.returnValue = settings.zzxSerialPort;
+ipcMain.on("getZexSerialPort", function (event: Electron.IpcMainEvent) {
+    event.returnValue = settings.zexSerialPort;
 });
 
-ipcMain.on("setZzxSerialPort", function (event: any, value: string) {
+ipcMain.on("setZexSerialPort", function (event: any, value: string) {
     runInAction(() => {
-        settings.zzxSerialPort = value ?? "";
+        settings.zexSerialPort = value ?? "";
     });
 });
 
-ipcMain.on("getZzxBaud", function (event: Electron.IpcMainEvent) {
-    event.returnValue = settings.zzxBaud;
+ipcMain.on("getZexBaud", function (event: Electron.IpcMainEvent) {
+    event.returnValue = settings.zexBaud;
 });
 
-ipcMain.on("setZzxBaud", function (event: any, value: number) {
+ipcMain.on("setZexBaud", function (event: any, value: number) {
     runInAction(() => {
-        settings.zzxBaud = value;
+        settings.zexBaud = value;
     });
 });
 
-ipcMain.on("getZzxUpgradeBaud", function (event: Electron.IpcMainEvent) {
-    event.returnValue = settings.zzxUpgradeBaud;
+ipcMain.on("getZexUpgradeBaud", function (event: Electron.IpcMainEvent) {
+    event.returnValue = settings.zexUpgradeBaud;
 });
 
-ipcMain.on("setZzxUpgradeBaud", function (event: any, value: number) {
+ipcMain.on("setZexUpgradeBaud", function (event: any, value: number) {
     runInAction(() => {
-        settings.zzxUpgradeBaud = value;
+        settings.zexUpgradeBaud = value;
     });
 });
 

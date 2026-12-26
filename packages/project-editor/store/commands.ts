@@ -26,13 +26,13 @@ import { ICommand } from "project-editor/store/undo-manager";
 import { visitObjects } from "project-editor/core/search";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import type { Style } from "project-editor/features/style/style";
-import { isZzxWidget } from "project-editor/zzx/zzx-family";
+import { isZexWidget } from "project-editor/zex/zex-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
-// make sure LVGL/ZZX widget ends up inside LVGLScreenWidget/ZzxScreenWidget
+// make sure LVGL/ZEX widget ends up inside LVGLScreenWidget/ZzxScreenWidget
 function fixParentObject(parentObject: IEezObject, object: EezObject) {
-    if (object instanceof ProjectEditor.LVGLWidgetClass || isZzxWidget(object)) {
+    if (object instanceof ProjectEditor.LVGLWidgetClass || isZexWidget(object)) {
         const page = ProjectEditor.getPage(parentObject);
         if (page && page.lvglScreenWidget && parentObject == page.components) {
             return page.lvglScreenWidget.children;
@@ -457,15 +457,15 @@ function ensureUniqueProperties(
 
     const project = ProjectEditor.getProject(parentObject);
     if (project.projectTypeTraits.isLVGL ||
-        project.projectTypeTraits.isZZX) {
-        // make sure LVGL/ZZX widget identifiers are unique
+        project.projectTypeTraits.isZEX) {
+        // make sure LVGL/ZEX widget identifiers are unique
         const newLvglWidgets: IEezObject[] = [];
 
         objects.forEach(object => {
             for (const widget of visitObjects(object)) {
                 if (
                     widget instanceof ProjectEditor.LVGLWidgetClass ||
-                    isZzxWidget(widget)
+                    isZexWidget(widget)
                 ) {
                     newLvglWidgets.push(widget);
                 }
@@ -477,7 +477,7 @@ function ensureUniqueProperties(
             for (const widget of visitObjects(project)) {
                 if (
                     widget instanceof ProjectEditor.LVGLWidgetClass ||
-                    isZzxWidget(widget)
+                    isZexWidget(widget)
                 ) {
                     existingLvglWidgets.push(widget);
                 }

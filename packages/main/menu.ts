@@ -226,7 +226,7 @@ function buildFileMenu(win: IWindow | undefined) {
                             BrowserWindow.getFocusedWindow()!,
                             {
                                 type: "error",
-                                title: "ZZX Studio",
+                                title: "ZEX Studio",
                                 message: _("dialog.fileNotFound"),
                                 detail: __("dialog.fileNotFoundDetail", mru.filePath)
                             }

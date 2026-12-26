@@ -34,18 +34,18 @@ import { ListNavigation } from "project-editor/ui-components/ListNavigation";
 import { VariablesTab } from "project-editor/features/variable/VariablesNavigation";
 import { StylesTab } from "project-editor/features/style/StylesNavigation";
 import { LVGLStylesNavigation } from "project-editor/lvgl/style";
-import { ZzxStylesNavigation } from "project-editor/zzx/style";
+import { ZexStylesNavigation } from "project-editor/zex/style";
 import { FontsTab } from "project-editor/features/font/FontsNavigation";
 import { BitmapsTab } from "project-editor/features/bitmap/BitmapsNavigation";
 import { TextsTab } from "project-editor/features/texts/navigation";
 import { ScpiTab } from "project-editor/features/scpi/ScpiNavigation";
 import { InstrumentCommandsList } from "project-editor/features/instrument-commands/InstrumentCommandsNavigation";
-import { ZzxCommandsList } from "project-editor/features/zzx-commands/ZzxCommandsNavigation";
+import { ZexCommandsList } from "project-editor/features/zex-commands/ZexCommandsNavigation";
 import { ExtensionDefinitionsTab } from "project-editor/features/extension-definitions/extension-definitions";
 import { ChangesTab } from "project-editor/features/changes/navigation";
 import { SearchPanel } from "project-editor/project/ui/SearchPanel";
 import { ReferencesPanel } from "project-editor/project/ui/ReferencesPanel";
-import { ZzxMemoryStatusBar } from "project-editor/zzx/memory-status-bar";
+import { ZexMemoryStatusBar } from "project-editor/zex/memory-status-bar";
 import {
     downloadAndInstallExtension,
     extensionsManagerStore
@@ -187,14 +187,14 @@ const Content = observer(
                 // Route to the right styles panel based on project type
                 console.log("[ProjectEditor] styles factory:", {
                     projectType: this.context.project?.settings?.general?.projectType,
-                    isZZX: this.context.projectTypeTraits.isZZX,
+                    isZEX: this.context.projectTypeTraits.isZEX,
                     isLVGL: this.context.projectTypeTraits.isLVGL
                 });
                 if (
-                    this.context.projectTypeTraits.isZZX &&
-                    !this.context.projectTypeTraits.isZZXV3
+                    this.context.projectTypeTraits.isZEX &&
+                    !this.context.projectTypeTraits.isZEXV3
                 ) {
-                    return <ZzxStylesNavigation />;
+                    return <ZexStylesNavigation />;
                 }
                 if (this.context.projectTypeTraits.isLVGL) {
                     return <LVGLStylesNavigation />;
@@ -264,8 +264,8 @@ const Content = observer(
                 return <ThemesSideView />;
             }
 
-            if (component === "zzxCommands") {
-                return <ZzxCommandsList />;
+            if (component === "zexCommands") {
+                return <ZexCommandsList />;
             }
 
             if (component === "checksMessages") {
@@ -612,7 +612,7 @@ const Content = observer(
                                 }}
                             />
                         </div>
-                        <ZzxMemoryStatusBar />
+                        <ZexMemoryStatusBar />
                     </div>
                 </div>
             );

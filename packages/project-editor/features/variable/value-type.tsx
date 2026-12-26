@@ -318,11 +318,11 @@ export class SystemEnum implements IEnum {
                     projectStore.project.settings.general.projectType
                 ) != -1
             ) {
-                // zZX 复用 LVGL 的系统枚举（淡入淡出、状态、部件这些），
-                // 但它的 projectTypeTraits.isLVGL 是 false，所以这里要把 zZX 一起放行
+                // zEX 复用 LVGL 的系统枚举（淡入淡出、状态、部件这些），
+                // 但它的 projectTypeTraits.isLVGL 是 false，所以这里要把 zEX 一起放行
                 if (
                     projectStore.projectTypeTraits.isLVGL ||
-                    projectStore.projectTypeTraits.isZZX
+                    projectStore.projectTypeTraits.isZEX
                 ) {
                     if (systemEnum.lvglVersions == undefined) {
                         return true;
@@ -533,8 +533,8 @@ export function getValueLabel(
 
 export const GLOBAL_VARIABLE_BASIC_TYPE_NAMES = ["integer", "string"];
 
-/* ZZX 运行时只认这三种；其余类型打包端会降成整数，语义直接丢 */
-export const ZZX_VARIABLE_TYPE_NAMES = ["integer", "boolean", "string"];
+/* ZEX 运行时只认这三种；其余类型打包端会降成整数，语义直接丢 */
+export const ZEX_VARIABLE_TYPE_NAMES = ["integer", "boolean", "string"];
 
 export const VariableTypeSelect = observer(
     class VariableTypeSelect extends React.Component<{
@@ -650,12 +650,12 @@ export const VariableTypeSelect = observer(
 
             const { value, onChange, project } = this.props;
 
-            const isZzx = this.props.project.projectTypeTraits.isZZX;
+            const isZex = this.props.project.projectTypeTraits.isZEX;
 
             const basicTypeNames =
                 this.props.basicTypeNames ??
-                (isZzx
-                    ? ZZX_VARIABLE_TYPE_NAMES
+                (isZex
+                    ? ZEX_VARIABLE_TYPE_NAMES
                     : this.props.project.projectTypeTraits.isLVGL
                       ? this.props.project.projectTypeTraits.hasFlowSupport
                         ? LVGL_FLOW_BASIC_TYPE_NAMES
@@ -664,7 +664,7 @@ export const VariableTypeSelect = observer(
                         ? BASIC_TYPE_NAMES
                         : FIRMWARE_BASIC_TYPE_NAMES);
 
-            const showExtendedTypes = !this.props.basicTypesOnly && !isZzx;
+            const showExtendedTypes = !this.props.basicTypesOnly && !isZex;
 
             const basicTypes = basicTypeNames.map(basicTypeName => {
                 return (

@@ -302,8 +302,8 @@ export class Action extends Flow {
         newItem: async (parent: IEezObject) => {
             const projectStore = getProjectStore(parent);
 
-            // ZZX 不支持用户自定义 Action
-            if (projectStore.projectTypeTraits.isZZX) {
+            // ZEX 不支持用户自定义 Action
+            if (projectStore.projectTypeTraits.isZEX) {
                 return undefined;
             }
 

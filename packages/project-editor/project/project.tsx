@@ -50,7 +50,7 @@ import type { InstrumentCommands } from "project-editor/features/instrument-comm
 import type { Shortcuts } from "project-editor/features/shortcuts/project-shortcuts";
 import type { ExtensionDefinition } from "project-editor/features/extension-definitions/extension-definitions";
 import type { MicroPython } from "project-editor/features/micropython/micropython";
-import type { ZzxCommands } from "project-editor/features/zzx-commands/zzx-commands";
+import type { ZexCommands } from "project-editor/features/zex-commands/zex-commands";
 
 import { visitObjects } from "project-editor/core/search";
 import {
@@ -64,23 +64,23 @@ import type { Font } from "project-editor/features/font/font";
 import type { Bitmap } from "project-editor/features/bitmap/bitmap";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import {
-    ZZX_MODELS,
-    zzxModelById,
-    zzxModelResolution
-} from "project-editor/zzx/model-catalog";
+    ZEX_MODELS,
+    zexModelById,
+    zexModelResolution
+} from "project-editor/zex/model-catalog";
 import {
-    ZZX_BAUD_OPTIONS,
-    ZZX_PROTOCOL_IDS,
-    ZZX_CHECKSUM_IDS,
-    zzxProtocolLabel,
-    zzxChecksumLabel,
-    zzxChecksumDefaults
-} from "project-editor/zzx/device-config";
+    ZEX_BAUD_OPTIONS,
+    ZEX_PROTOCOL_IDS,
+    ZEX_CHECKSUM_IDS,
+    zexProtocolLabel,
+    zexChecksumLabel,
+    zexChecksumDefaults
+} from "project-editor/zex/device-config";
 import {
-    ZzxVersionPartPropertyUI,
-    normalizeZzxVersionPart
-} from "project-editor/zzx/version-property";
-import { zzxPageAddr } from "project-editor/zzx/zzx-addresses";
+    ZexVersionPartPropertyUI,
+    normalizeZexVersionPart
+} from "project-editor/zex/version-property";
+import { zexPageAddr } from "project-editor/zex/zex-addresses";
 import { Texts } from "project-editor/features/texts";
 import { Readme } from "project-editor/features/readme";
 import { Changes } from "project-editor/features/changes";
@@ -524,7 +524,7 @@ export class ImportDirective extends EezObject {
                 name: "projectFilePath",
                 type: PropertyType.RelativeFile,
                 fileFilters: [
-                    { name: "ZZX Project", extensions: ["zzx-project", "eez-project"] },
+                    { name: "ZEX Project", extensions: ["zex-project", "eez-project"] },
                     { name: "All Files", extensions: ["*"] }
                 ],
                 isOptional: false
@@ -787,39 +787,39 @@ export const PROJECT_TYPE_NAMES: { [key: string]: string } = {
     [ProjectType.FIRMWARE_MODULE]: "EEZ-GUI Library",
     [ProjectType.LVGL]: "LVGL",
     [ProjectType.EEZ_GUI_LITE]: "EEZ-GUI Lite",
-    [ProjectType.ZZX]: "zZX",
-    [ProjectType.ZZX_V3]: "zZX V3"
+    [ProjectType.ZEX]: "zEX",
+    [ProjectType.ZEX_V3]: "zEX V3"
 };
 
-// zZX 家族：V1（ZZX 运行时）与 V3（LVGL 后端），工程设置项共用
-export function isZzxProjectType(projectType: ProjectType) {
-    return projectType === ProjectType.ZZX || projectType === ProjectType.ZZX_V3;
+// zEX 家族：V1（ZEX 运行时）与 V3（LVGL 后端），工程设置项共用
+export function isZexProjectType(projectType: ProjectType) {
+    return projectType === ProjectType.ZEX || projectType === ProjectType.ZEX_V3;
 }
 
 export type LVGLVersion = "8.4.0" | "9.2.2" | "9.3.0" | "9.4.0" | "9.5.0";
-// zZX project version (1.0 only)
-export type ZzxProjectVersion = "8.4.0";
-// zZX runtime LVGL version — supports all LVGL versions used by ZZX widgets
-export type ZzxVersion = LVGLVersion;
+// zEX project version (1.0 only)
+export type ZexProjectVersion = "8.4.0";
+// zEX runtime LVGL version — supports all LVGL versions used by ZEX widgets
+export type ZexVersion = LVGLVersion;
 
 export class General extends EezObject {
     projectVersion: ProjectVersion = "v3";
     projectType: ProjectType;
     commandsProtocol: CommandsProtocolType;
     lvglVersion: LVGLVersion;
-    zzxVersion: ZzxProjectVersion;
-    zzxV3Version: string = "1.0";
-    zzxModel: string;
-    zzxBaudRate: string;
-    zzxBacklight: number;
-    zzxVersionMajor: string;
-    zzxVersionMinor: string;
-    zzxProtocol: string;
-    zzxChecksum: string;
-    zzxChecksumExpr: string;
-    zzxTouchUpload: boolean;
-    zzxPageEventUpload: boolean;
-    zzxStartPage?: string;
+    zexVersion: ZexProjectVersion;
+    zexV3Version: string = "1.0";
+    zexModel: string;
+    zexBaudRate: string;
+    zexBacklight: number;
+    zexVersionMajor: string;
+    zexVersionMinor: string;
+    zexProtocol: string;
+    zexChecksum: string;
+    zexChecksumExpr: string;
+    zexTouchUpload: boolean;
+    zexPageEventUpload: boolean;
+    zexStartPage?: string;
     commandsDocFolder?: string;
     masterProject: string;
     extensions: ExtensionDirective[];
@@ -861,8 +861,8 @@ export class General extends EezObject {
         label: () => "General",
         updateObjectValueHook(object: General, values: any) {
             // 分辨率跟型号走：改型号时把 displayWidth / displayHeight 一起改掉
-            if (values.zzxModel !== undefined) {
-                const model = zzxModelById(values.zzxModel);
+            if (values.zexModel !== undefined) {
+                const model = zexModelById(values.zexModel);
                 if (model) {
                     values.displayWidth = model.width;
                     values.displayHeight = model.height;
@@ -888,8 +888,8 @@ export class General extends EezObject {
             }
 
             // 换档位时校验回到该档位的默认值，之后用户再改就是覆盖
-            if (values.zzxProtocol !== undefined) {
-                values.zzxChecksum = zzxChecksumDefaults(values.zzxProtocol);
+            if (values.zexProtocol !== undefined) {
+                values.zexChecksum = zexChecksumDefaults(values.zexProtocol);
             }
         },
         properties: [
@@ -969,95 +969,95 @@ export class General extends EezObject {
                     general.projectType != ProjectType.LVGL
             },
             {
-                name: "zzxVersion",
-                displayName: "zZX version",
+                name: "zexVersion",
+                displayName: "zEX version",
                 type: PropertyType.Enum,
                 enumItems: [
                     { id: "1.0", label: "1.0" }
                 ],
                 enumDisallowUndefined: true,
                 disabled: (general: General) =>
-                    !isZzxProjectType(general.projectType),
+                    !isZexProjectType(general.projectType),
                 defaultValue: "1.0"
             },
             {
-                name: "zzxV3Version",
-                displayName: _("zzx.v3.version", "zZX V3 version"),
+                name: "zexV3Version",
+                displayName: _("zex.v3.version", "zEX V3 version"),
                 type: PropertyType.Enum,
                 enumItems: [
                     { id: "1.0", label: "1.0" }
                 ],
                 enumDisallowUndefined: true,
                 disabled: (general: General) =>
-                    general.projectType !== ProjectType.ZZX_V3,
+                    general.projectType !== ProjectType.ZEX_V3,
                 defaultValue: "1.0"
             },
             {
-                name: "zzxModel",
-                displayName: _("settings.zzxModel", "Screen model"),
+                name: "zexModel",
+                displayName: _("settings.zexModel", "Screen model"),
                 type: PropertyType.Enum,
                 enumItems: () =>
-                    ZZX_MODELS.map(model => ({
+                    ZEX_MODELS.map(model => ({
                         id: model.id,
-                        label: `${model.name}  ${zzxModelResolution(model)}`
+                        label: `${model.name}  ${zexModelResolution(model)}`
                     })),
                 // 不选型号 = 调试工程，分辨率可手改，所以这里允许空
                 disabled: (general: General) =>
-                    !isZzxProjectType(general.projectType)
+                    !isZexProjectType(general.projectType)
             },
             {
-                name: "zzxBaudRate",
-                displayName: _("settings.zzxBaudRate", "Device baud rate"),
+                name: "zexBaudRate",
+                displayName: _("settings.zexBaudRate", "Device baud rate"),
                 type: PropertyType.Enum,
-                enumItems: ZZX_BAUD_OPTIONS.map(baud => ({
+                enumItems: ZEX_BAUD_OPTIONS.map(baud => ({
                     id: baud.toString(),
                     label: baud.toString()
                 })),
                 enumDisallowUndefined: true,
                 disabled: (general: General) =>
-                    !isZzxProjectType(general.projectType)
+                    !isZexProjectType(general.projectType)
             },
             {
-                name: "zzxBacklight",
-                displayName: _("settings.zzxBacklight", "Default backlight (%)"),
+                name: "zexBacklight",
+                displayName: _("settings.zexBacklight", "Default backlight (%)"),
                 type: PropertyType.Number,
                 disabled: (general: General) =>
-                    !isZzxProjectType(general.projectType)
+                    !isZexProjectType(general.projectType)
             },
             {
-                name: "zzxTouchUpload",
-                displayName: _("settings.zzxTouchUpload", "Send touch position to MCU"),
+                name: "zexTouchUpload",
+                displayName: _("settings.zexTouchUpload", "Send touch position to MCU"),
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true,
                 defaultValue: false,
                 disabled: (general: General) =>
-                    !isZzxProjectType(general.projectType)
+                    !isZexProjectType(general.projectType)
             },
             {
-                name: "zzxPageEventUpload",
-                displayName: _("settings.zzxPageEventUpload", "Report page change to MCU"),
+                name: "zexPageEventUpload",
+                displayName: _("settings.zexPageEventUpload", "Report page change to MCU"),
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true,
                 defaultValue: false,
                 disabled: (general: General) =>
-                    !isZzxProjectType(general.projectType)
+                    !isZexProjectType(general.projectType)
             },
             {
-                name: "zzxStartPage",
-                displayName: _("settings.zzxStartPage", "Start page"),
+                name: "zexStartPage",
+                displayName: _("settings.zexStartPage", "Start page"),
                 type: PropertyType.Enum,
                 enumItems: (general: General) => {
                     const items: EnumItem[] = [
                         {
                             id: "",
                             label: _(
-                                "settings.zzxStartPage.default",
+                                "settings.zexStartPage.default",
                                 "Default (smallest page address)"
                             )
                         },
                         {
                             id: "none",
-                            label: _("settings.zzxStartPage.none", "No start page")
+                            label: _("settings.zexStartPage.none", "No start page")
                         }
                     ];
                     let project: any;
@@ -1067,7 +1067,7 @@ export class General extends EezObject {
                         return items;
                     }
                     for (const page of project?.userPages || []) {
-                        const addr = zzxPageAddr(page);
+                        const addr = zexPageAddr(page);
                         if (addr === undefined) continue;
                         items.push({
                             id: String(addr),
@@ -1077,63 +1077,63 @@ export class General extends EezObject {
                     return items;
                 },
                 disabled: (general: General) =>
-                    !isZzxProjectType(general.projectType)
+                    !isZexProjectType(general.projectType)
             },
             {
-                name: "zzxVersionMajor",
-                displayName: _("settings.zzxVersionMajor", "Version (major)"),
+                name: "zexVersionMajor",
+                displayName: _("settings.zexVersionMajor", "Version (major)"),
                 type: PropertyType.String,
                 defaultValue: "01",
-                propertyGridColumnComponent: ZzxVersionPartPropertyUI,
+                propertyGridColumnComponent: ZexVersionPartPropertyUI,
                 disabled: (general: General) =>
-                    !isZzxProjectType(general.projectType)
+                    !isZexProjectType(general.projectType)
             },
             {
-                name: "zzxVersionMinor",
-                displayName: _("settings.zzxVersionMinor", "Version (minor)"),
+                name: "zexVersionMinor",
+                displayName: _("settings.zexVersionMinor", "Version (minor)"),
                 type: PropertyType.String,
                 defaultValue: "00",
-                propertyGridColumnComponent: ZzxVersionPartPropertyUI,
+                propertyGridColumnComponent: ZexVersionPartPropertyUI,
                 disabled: (general: General) =>
-                    !isZzxProjectType(general.projectType)
+                    !isZexProjectType(general.projectType)
             },
             {
-                name: "zzxProtocol",
-                displayName: _("settings.zzxProtocol", "Command set"),
+                name: "zexProtocol",
+                displayName: _("settings.zexProtocol", "Command set"),
                 type: PropertyType.Enum,
-                enumItems: ZZX_PROTOCOL_IDS.map(id => ({
+                enumItems: ZEX_PROTOCOL_IDS.map(id => ({
                     id: id,
-                    label: zzxProtocolLabel(id)
+                    label: zexProtocolLabel(id)
                 })),
                 enumDisallowUndefined: true,
                 disabled: (general: General) =>
-                    !isZzxProjectType(general.projectType)
+                    !isZexProjectType(general.projectType)
             },
             {
-                name: "zzxChecksum",
-                displayName: _("settings.zzxChecksum", "Checksum"),
+                name: "zexChecksum",
+                displayName: _("settings.zexChecksum", "Checksum"),
                 type: PropertyType.Enum,
-                enumItems: ZZX_CHECKSUM_IDS.map(id => ({
+                enumItems: ZEX_CHECKSUM_IDS.map(id => ({
                     id: id,
-                    label: zzxChecksumLabel(id)
+                    label: zexChecksumLabel(id)
                 })),
                 enumDisallowUndefined: true,
                 disabled: (general: General) =>
-                    !isZzxProjectType(general.projectType) ||
-                    general.zzxProtocol == "M0"
+                    !isZexProjectType(general.projectType) ||
+                    general.zexProtocol == "M0"
             },
             {
-                name: "zzxChecksumExpr",
-                displayName: _("settings.zzxChecksumExpr", "Checksum expression"),
+                name: "zexChecksumExpr",
+                displayName: _("settings.zexChecksumExpr", "Checksum expression"),
                 type: PropertyType.String,
                 formText: _(
-                    "settings.zzxChecksumExpr.formText",
+                    "settings.zexChecksumExpr.formText",
                     "Byte access b[i], sum(b[a..b]) and xor(b[a..b]) with operators, for example: xor(b[0..3]) + b[4]"
                 ),
                 disabled: (general: General) =>
-                    !isZzxProjectType(general.projectType) ||
-                    general.zzxProtocol == "M0" ||
-                    general.zzxChecksum != "custom"
+                    !isZexProjectType(general.projectType) ||
+                    general.zexProtocol == "M0" ||
+                    general.zexChecksum != "custom"
             },
             {
                 name: "commandsDocFolder",
@@ -1151,7 +1151,7 @@ export class General extends EezObject {
                 name: "masterProject",
                 type: PropertyType.RelativeFile,
                 fileFilters: [
-                    { name: "ZZX Project", extensions: ["zzx-project", "eez-project"] },
+                    { name: "ZEX Project", extensions: ["zex-project", "eez-project"] },
                     { name: "All Files", extensions: ["*"] }
                 ],
                 disabled: (general: General) => {
@@ -1202,8 +1202,8 @@ export class General extends EezObject {
                 type: PropertyType.Number,
                 // 选了型号的工程分辨率跟型号走：照样显示，只是不能改
                 readOnlyInPropertyGrid: (general: General) =>
-                    isZzxProjectType(general.projectType) &&
-                    !!general.zzxModel,
+                    isZexProjectType(general.projectType) &&
+                    !!general.zexModel,
                 hideInPropertyGrid: (general: General) =>
                     !ProjectEditor.getProject(general).projectTypeTraits
                         .hasDisplaySizeProperty
@@ -1213,8 +1213,8 @@ export class General extends EezObject {
                 displayName: _("settings.displayHeight", "Display height"),
                 type: PropertyType.Number,
                 readOnlyInPropertyGrid: (general: General) =>
-                    isZzxProjectType(general.projectType) &&
-                    !!general.zzxModel,
+                    isZexProjectType(general.projectType) &&
+                    !!general.zexModel,
                 hideInPropertyGrid: (general: General) =>
                     !ProjectEditor.getProject(general).projectTypeTraits
                         .hasDisplaySizeProperty
@@ -1276,7 +1276,7 @@ export class General extends EezObject {
                         general.projectType != ProjectType.FIRMWARE &&
                         general.projectType != ProjectType.FIRMWARE_MODULE &&
                         general.projectType != ProjectType.LVGL &&
-                        !isZzxProjectType(general.projectType)
+                        !isZexProjectType(general.projectType)
                     );
                 }
             },
@@ -1311,13 +1311,13 @@ export class General extends EezObject {
             },
             {
                 name: "embedBitmaps",
-                displayName: _("settings.embedBitmaps", "Embed bitmaps inside zzx-project file"),
+                displayName: _("settings.embedBitmaps", "Embed bitmaps inside zex-project file"),
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true
             },
             {
                 name: "embedFonts",
-                displayName: _("settings.embedFonts", "Embed fonts inside zzx-project file"),
+                displayName: _("settings.embedFonts", "Embed fonts inside zex-project file"),
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true,
                 disabled: (general: General) => {
@@ -1377,13 +1377,13 @@ export class General extends EezObject {
             }
         ],
         check: (general: General, messages: IMessage[]) => {
-            if (isZzxProjectType(general.projectType)) {
-                if (general.zzxChecksum == "custom" && !general.zzxChecksumExpr) {
+            if (isZexProjectType(general.projectType)) {
+                if (general.zexChecksum == "custom" && !general.zexChecksumExpr) {
                     messages.push(
                         new Message(
                             MessageType.ERROR,
                             "Checksum expression is not set",
-                            getChildOfObject(general, "zzxChecksumExpr")
+                            getChildOfObject(general, "zexChecksumExpr")
                         )
                     );
                 }
@@ -1544,36 +1544,36 @@ export class General extends EezObject {
                 jsObject.cacheFonts = false;
             }
 
-            if (isZzxProjectType(jsObject.projectType)) {
-                // zzxModel 不补默认值：没选型号的是调试工程，分辨率要能手动改
-                if (!jsObject.zzxBaudRate) {
-                    jsObject.zzxBaudRate = "115200";
+            if (isZexProjectType(jsObject.projectType)) {
+                // zexModel 不补默认值：没选型号的是调试工程，分辨率要能手动改
+                if (!jsObject.zexBaudRate) {
+                    jsObject.zexBaudRate = "115200";
                 }
-                if (jsObject.zzxBacklight == undefined) {
-                    jsObject.zzxBacklight = 100;
+                if (jsObject.zexBacklight == undefined) {
+                    jsObject.zexBacklight = 100;
                 }
-                jsObject.zzxVersionMajor = normalizeZzxVersionPart(
-                    jsObject.zzxVersionMajor,
+                jsObject.zexVersionMajor = normalizeZexVersionPart(
+                    jsObject.zexVersionMajor,
                     "01"
                 );
-                jsObject.zzxVersionMinor = normalizeZzxVersionPart(
-                    jsObject.zzxVersionMinor,
+                jsObject.zexVersionMinor = normalizeZexVersionPart(
+                    jsObject.zexVersionMinor,
                     "00"
                 );
-                if (!jsObject.zzxProtocol) {
-                    jsObject.zzxProtocol = "Z2";
+                if (!jsObject.zexProtocol) {
+                    jsObject.zexProtocol = "Z2";
                 }
 
-                if (jsObject.zzxTouchUpload == undefined) {
-                    jsObject.zzxTouchUpload = false;
+                if (jsObject.zexTouchUpload == undefined) {
+                    jsObject.zexTouchUpload = false;
                 }
-                if (jsObject.zzxPageEventUpload == undefined) {
-                    jsObject.zzxPageEventUpload = false;
+                if (jsObject.zexPageEventUpload == undefined) {
+                    jsObject.zexPageEventUpload = false;
                 }
 
                 // 老工程没有校验字段，按档位默认值补齐
-                if (!jsObject.zzxChecksum) {
-                    jsObject.zzxChecksum = zzxChecksumDefaults(jsObject.zzxProtocol);
+                if (!jsObject.zexChecksum) {
+                    jsObject.zexChecksum = zexChecksumDefaults(jsObject.zexProtocol);
                 }
             }
         }
@@ -1583,33 +1583,33 @@ export class General extends EezObject {
         super.makeEditable();
 
         // makeEditable 早于 beforeLoadHook，字段还不存在，先建位再 makeObservable
-        (this as any).zzxModel = undefined;
-        (this as any).zzxBaudRate = undefined;
-        (this as any).zzxBacklight = undefined;
-        (this as any).zzxVersionMajor = undefined;
-        (this as any).zzxVersionMinor = undefined;
-        (this as any).zzxProtocol = undefined;
-        (this as any).zzxChecksum = undefined;
-        (this as any).zzxChecksumExpr = undefined;
-        (this as any).zzxTouchUpload = undefined;
-        (this as any).zzxPageEventUpload = undefined;
-        (this as any).zzxStartPage = undefined;
+        (this as any).zexModel = undefined;
+        (this as any).zexBaudRate = undefined;
+        (this as any).zexBacklight = undefined;
+        (this as any).zexVersionMajor = undefined;
+        (this as any).zexVersionMinor = undefined;
+        (this as any).zexProtocol = undefined;
+        (this as any).zexChecksum = undefined;
+        (this as any).zexChecksumExpr = undefined;
+        (this as any).zexTouchUpload = undefined;
+        (this as any).zexPageEventUpload = undefined;
+        (this as any).zexStartPage = undefined;
 
         makeObservable(this, {
             projectVersion: observable,
             projectType: observable,
             lvglVersion: observable,
-            zzxModel: observable,
-            zzxBaudRate: observable,
-            zzxBacklight: observable,
-            zzxVersionMajor: observable,
-            zzxVersionMinor: observable,
-            zzxProtocol: observable,
-            zzxChecksum: observable,
-            zzxChecksumExpr: observable,
-            zzxTouchUpload: observable,
-            zzxPageEventUpload: observable,
-            zzxStartPage: observable,
+            zexModel: observable,
+            zexBaudRate: observable,
+            zexBacklight: observable,
+            zexVersionMajor: observable,
+            zexVersionMinor: observable,
+            zexProtocol: observable,
+            zexChecksum: observable,
+            zexChecksumExpr: observable,
+            zexTouchUpload: observable,
+            zexPageEventUpload: observable,
+            zexStartPage: observable,
             commandsDocFolder: observable,
             masterProject: observable,
             extensions: observable,
@@ -1723,8 +1723,8 @@ function getProjectClassInfo() {
             properties: projectProperties,
             beforeLoadHook: (project: Project, projectJs: any) => {
                 // 老工程没有自定义指令集合，补一个空的
-                if (projectJs.zzxCommands == undefined) {
-                    projectJs.zzxCommands = { commands: [] };
+                if (projectJs.zexCommands == undefined) {
+                    projectJs.zexCommands = { commands: [] };
                 }
 
                 // lvglStyles / lvglGroups 必须是对象，外部生成的文件可能写成数组
@@ -2083,7 +2083,7 @@ export class Project extends EezObject {
     micropython: MicroPython;
     extensionDefinitions: ExtensionDefinition[];
     changes: Changes;
-    zzxCommands: ZzxCommands;
+    zexCommands: ZexCommands;
 
     colors: Color[];
     themes: Theme[];
@@ -2134,7 +2134,7 @@ export class Project extends EezObject {
             micropython: observable,
             extensionDefinitions: observable,
             changes: observable,
-            zzxCommands: observable,
+            zexCommands: observable,
             colors: observable,
             themes: observable,
 
@@ -2401,8 +2401,8 @@ export class Project extends EezObject {
                 !this.projectTypeTraits.isIEXT;
         }
 
-        // ZZX：用户控件模板列在「页面」右边的标签里，同一个 tabset 一次只显示一个
-        if (isZzxProjectType(projectType)) {
+        // ZEX：用户控件模板列在「页面」右边的标签里，同一个 tabset 一次只显示一个
+        if (isZexProjectType(projectType)) {
             enableTab(
                 this._store.layoutModels.rootEditor,
                 LayoutModels.USER_WIDGETS_TAB_ID,
@@ -2420,13 +2420,13 @@ export class Project extends EezObject {
             this.styles != undefined || this.lvglStyles != undefined
         );
 
-        // zZX 家族没有分组与断点：右侧这两个标签不显示
+        // zEX 家族没有分组与断点：右侧这两个标签不显示
         enableTabOnBorder(
             this._store.layoutModels.rootEditor,
             LayoutModels.LVGL_GROUPS_TAB_ID,
             LayoutModels.LVGL_GROUPS_TAB,
             FlexLayout.DockLocation.RIGHT,
-            this.lvglGroups != undefined && !isZzxProjectType(projectType)
+            this.lvglGroups != undefined && !isZexProjectType(projectType)
         );
 
         enableTabOnBorder(
@@ -2519,7 +2519,7 @@ export class Project extends EezObject {
             LayoutModels.BREAKPOINTS_TAB_ID,
             LayoutModels.BREAKPOINTS_TAB,
             LayoutModels.COMPONENTS_PALETTE_TAB_ID,
-            flowSupport && !isZzxProjectType(projectType)
+            flowSupport && !isZexProjectType(projectType)
         );
 
         enableTab(
@@ -2530,14 +2530,14 @@ export class Project extends EezObject {
             settingsController.showComponentsPaletteInProjectEditor
         );
 
-        // ZZX：自定义指令放在右侧标签条最后
-        // 条件只看工程类型：zzxCommands 在工程加载完才有值，早期判断会把 tab 删掉
+        // ZEX：自定义指令放在右侧标签条最后
+        // 条件只看工程类型：zexCommands 在工程加载完才有值，早期判断会把 tab 删掉
         enableTabOnBorder(
             this._store.layoutModels.rootEditor,
-            LayoutModels.ZZX_COMMANDS_TAB_ID,
-            LayoutModels.ZZX_COMMANDS_TAB,
+            LayoutModels.ZEX_COMMANDS_TAB_ID,
+            LayoutModels.ZEX_COMMANDS_TAB,
             FlexLayout.DockLocation.RIGHT,
-            isZzxProjectType(projectType)
+            isZexProjectType(projectType)
         );
     }
 

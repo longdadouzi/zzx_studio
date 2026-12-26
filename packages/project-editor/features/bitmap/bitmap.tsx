@@ -58,7 +58,7 @@ import {
     isEezGuiLiteProject,
     isLVGLProject,
     isNotLVGLProject,
-    isZZXV1Project
+    isZEXV1Project
 } from "project-editor/project/project-type-traits";
 import { IFieldProperties } from "eez-studio-types";
 import type { ProjectEditorFeature } from "project-editor/store/features";
@@ -69,27 +69,27 @@ import {
     CF_TRUE_COLOR_ALPHA
 } from "project-editor/lvgl/lvgl-constants";
 import {
-    DEFAULT_ZZX_COLOR_FORMAT,
-    DEFAULT_ZZX_COMPRESSION,
-    isZzxColorFormat,
-    isZzxCompression,
-    isZzxCompressionSupported,
-    isZzxRgb565ColorFormat,
-    ZZX_COLOR_FORMATS,
-    ZZX_COMPRESSIONS,
-    ZZX_QOI_COLOR_FORMAT
-} from "project-editor/zzx/image-format";
+    DEFAULT_ZEX_COLOR_FORMAT,
+    DEFAULT_ZEX_COMPRESSION,
+    isZexColorFormat,
+    isZexCompression,
+    isZexCompressionSupported,
+    isZexRgb565ColorFormat,
+    ZEX_COLOR_FORMATS,
+    ZEX_COMPRESSIONS,
+    ZEX_QOI_COLOR_FORMAT
+} from "project-editor/zex/image-format";
 import type {
-    ZzxColorFormat,
-    ZzxCompression
-} from "project-editor/zzx/image-format";
+    ZexColorFormat,
+    ZexCompression
+} from "project-editor/zex/image-format";
 
 ////////////////////////////////////////////////////////////////////////////////
 
-// The ZZX color formats don't have a direct LVGL counterpart for all the
-// formats. Map the ZZX color format to the LVGL compatible color format
+// The ZEX color formats don't have a direct LVGL counterpart for all the
+// formats. Map the ZEX color format to the LVGL compatible color format
 // (CF id) used by the internal bitmap pipeline (simulator and code generation)
-function getLvglColorFormatForZzxColorFormat(colorFormat: ZzxColorFormat) {
+function getLvglColorFormatForZzxColorFormat(colorFormat: ZexColorFormat) {
     switch (colorFormat) {
         case "RGB565":
         case "ARGB8565":
@@ -103,25 +103,25 @@ function getLvglColorFormatForZzxColorFormat(colorFormat: ZzxColorFormat) {
     }
 }
 
-// Legacy zZX bitmaps were using the "bpp" property with the
+// Legacy zEX bitmaps were using the "bpp" property with the
 // non LVGL values: 16 (RGB565) or 32 (ARGB8888)
-function getZzxColorFormatForLegacyBpp(bpp: number | undefined) {
+function getZexColorFormatForLegacyBpp(bpp: number | undefined) {
     switch (bpp) {
         case 32:
-            return "ARGB8888" as ZzxColorFormat;
+            return "ARGB8888" as ZexColorFormat;
         case 24:
-            return "RGB888" as ZzxColorFormat;
+            return "RGB888" as ZexColorFormat;
         case 16:
-            return "RGB565" as ZzxColorFormat;
+            return "RGB565" as ZexColorFormat;
         default:
-            return DEFAULT_ZZX_COLOR_FORMAT;
+            return DEFAULT_ZEX_COLOR_FORMAT;
     }
 }
 
-// zZX image options stored in the project file for every bitmap
-export interface ZzxImageOptions {
-    colorFormat: ZzxColorFormat;
-    compression: ZzxCompression;
+// zEX image options stored in the project file for every bitmap
+export interface ZexImageOptions {
+    colorFormat: ZexColorFormat;
+    compression: ZexCompression;
     rgb565Swap: boolean;
 }
 
@@ -192,9 +192,9 @@ export class Bitmap extends EezObject {
     lvglBinaryOutputFormat: number;
     lvglDither: boolean;
 
-    // zZX image options
-    colorFormat?: ZzxColorFormat;
-    compression?: ZzxCompression;
+    // zEX image options
+    colorFormat?: ZexColorFormat;
+    compression?: ZexCompression;
     rgb565Swap?: boolean;
 
     // 文件夹位图的成员
@@ -274,23 +274,23 @@ export class Bitmap extends EezObject {
                         : [{ id: 16 }, { id: 32 }],
                 defaultValue: 16,
                 disabled: isDashboardProject,
-                // zZX projects expose the color format instead (see below)
-                hideInPropertyGrid: (bitmap: Bitmap) => isZZXV1Project(bitmap)
+                // zEX projects expose the color format instead (see below)
+                hideInPropertyGrid: (bitmap: Bitmap) => isZEXV1Project(bitmap)
             },
             {
                 name: "colorFormat",
                 displayName: "Color format",
                 type: PropertyType.Enum,
-                enumItems: ZZX_COLOR_FORMATS,
-                hideInPropertyGrid: (bitmap: Bitmap) => !isZZXV1Project(bitmap),
+                enumItems: ZEX_COLOR_FORMATS,
+                hideInPropertyGrid: (bitmap: Bitmap) => !isZEXV1Project(bitmap),
                 disabled: isDashboardProject
             },
             {
                 name: "compression",
                 displayName: "Compression",
                 type: PropertyType.Enum,
-                enumItems: ZZX_COMPRESSIONS,
-                hideInPropertyGrid: (bitmap: Bitmap) => !isZZXV1Project(bitmap),
+                enumItems: ZEX_COMPRESSIONS,
+                hideInPropertyGrid: (bitmap: Bitmap) => !isZEXV1Project(bitmap),
                 disabled: isDashboardProject
             },
             {
@@ -298,11 +298,11 @@ export class Bitmap extends EezObject {
                 displayName: "RGB565 swap",
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true,
-                hideInPropertyGrid: (bitmap: Bitmap) => !isZZXV1Project(bitmap),
+                hideInPropertyGrid: (bitmap: Bitmap) => !isZEXV1Project(bitmap),
                 disabled: (bitmap: Bitmap) =>
                     isDashboardProject(bitmap) ||
-                    !isZzxRgb565ColorFormat(
-                        bitmap.colorFormat ?? DEFAULT_ZZX_COLOR_FORMAT
+                    !isZexRgb565ColorFormat(
+                        bitmap.colorFormat ?? DEFAULT_ZEX_COLOR_FORMAT
                     )
             },
             {
@@ -316,8 +316,8 @@ export class Bitmap extends EezObject {
                     { id: 3, label: "RGB888" }
                 ],
                 defaultValue: 3,
-                // zZX projects use their own image options instead
-                hideInPropertyGrid: (bitmap: Bitmap) => isZZXV1Project(bitmap),
+                // zEX projects use their own image options instead
+                hideInPropertyGrid: (bitmap: Bitmap) => isZEXV1Project(bitmap),
                 disabled: (bitmap: Bitmap) => {
                     if (isNotLVGLProject(bitmap)) {
                         return true;
@@ -337,8 +337,8 @@ export class Bitmap extends EezObject {
                 displayName: (bitmap: Bitmap) => "Dither image",
                 type: PropertyType.Boolean,
                 checkboxStyleSwitch: true,
-                // zZX projects use their own image options instead
-                hideInPropertyGrid: (bitmap: Bitmap) => isZZXV1Project(bitmap),
+                // zEX projects use their own image options instead
+                hideInPropertyGrid: (bitmap: Bitmap) => isZEXV1Project(bitmap),
                 disabled: (bitmap: Bitmap) => {
                     if (isNotLVGLProject(bitmap)) {
                         return true;
@@ -416,14 +416,14 @@ export class Bitmap extends EezObject {
         newItem: async (parent: IEezObject) => {
             const projectStore = getProjectStore(parent);
 
-            // zZX projects reuse the LVGL bitmap pipeline, but with the ZZX
+            // zEX projects reuse the LVGL bitmap pipeline, but with the ZEX
             // color formats and compression options
-            const isZZX = projectStore.projectTypeTraits.isZZXV1;
+            const isZEX = projectStore.projectTypeTraits.isZEXV1;
             const isLVGL =
-                projectStore.projectTypeTraits.isLVGL || isZZX;
+                projectStore.projectTypeTraits.isLVGL || isZEX;
 
             // GIF 不开放：运行时要把整块 GIF 读进 RAM
-            const gifAllowed = !isZZX;
+            const gifAllowed = !isZEX;
 
             // used to update a field value from the dialog (used to keep the
             // color format and the compression in sync)
@@ -468,7 +468,7 @@ export class Bitmap extends EezObject {
                                 ]
                             }
                         },
-                        ...(isZZX
+                        ...(isZEX
                             ? [
                                   {
                                       name: "folderPath",
@@ -483,13 +483,13 @@ export class Bitmap extends EezObject {
                                       name: "colorFormat",
                                       displayName: "Color format",
                                       type: "enum",
-                                      enumItems: ZZX_COLOR_FORMATS
+                                      enumItems: ZEX_COLOR_FORMATS
                                   } as IFieldProperties,
                                   {
                                       name: "compression",
                                       displayName: "Compression",
                                       type: "enum",
-                                      enumItems: ZZX_COMPRESSIONS
+                                      enumItems: ZEX_COMPRESSIONS
                                   } as IFieldProperties,
                                   {
                                       name: "rgb565Swap",
@@ -522,15 +522,15 @@ export class Bitmap extends EezObject {
                 },
                 values: {
                     bpp: isLVGL ? CF_TRUE_COLOR_ALPHA : 32,
-                    colorFormat: DEFAULT_ZZX_COLOR_FORMAT,
-                    compression: DEFAULT_ZZX_COMPRESSION,
+                    colorFormat: DEFAULT_ZEX_COLOR_FORMAT,
+                    compression: DEFAULT_ZEX_COMPRESSION,
                     rgb565Swap: false
                 },
                 setOnChangeCallback: onChange => {
                     setDialogValue = onChange;
                 },
                 onValueChange: (name: string, value: any) => {
-                    if (!isZZX || !setDialogValue) {
+                    if (!isZEX || !setDialogValue) {
                         return;
                     }
 
@@ -539,17 +539,17 @@ export class Bitmap extends EezObject {
                         // RGB565 images
                         setDialogValue(
                             { name: "colorFormat" },
-                            ZZX_QOI_COLOR_FORMAT
+                            ZEX_QOI_COLOR_FORMAT
                         );
                     } else if (
                         name == "colorFormat" &&
-                        value != ZZX_QOI_COLOR_FORMAT
+                        value != ZEX_QOI_COLOR_FORMAT
                     ) {
                         // the new color format is not compatible with the
                         // QOI compression
                         setDialogValue(
                             { name: "compression" },
-                            DEFAULT_ZZX_COMPRESSION
+                            DEFAULT_ZEX_COMPRESSION
                         );
                     }
                 },
@@ -559,32 +559,32 @@ export class Bitmap extends EezObject {
 
             const bpp: number = result.values.bpp;
 
-            // zZX image options
-            let zzxOptions: ZzxImageOptions | undefined;
+            // zEX image options
+            let zexOptions: ZexImageOptions | undefined;
 
-            if (isZZX) {
-                let colorFormat: ZzxColorFormat = isZzxColorFormat(
+            if (isZEX) {
+                let colorFormat: ZexColorFormat = isZexColorFormat(
                     result.values.colorFormat
                 )
                     ? result.values.colorFormat
-                    : DEFAULT_ZZX_COLOR_FORMAT;
+                    : DEFAULT_ZEX_COLOR_FORMAT;
 
-                let compression: ZzxCompression = isZzxCompression(
+                let compression: ZexCompression = isZexCompression(
                     result.values.compression
                 )
                     ? result.values.compression
-                    : DEFAULT_ZZX_COMPRESSION;
+                    : DEFAULT_ZEX_COMPRESSION;
 
                 // QOI compression is implemented only for RGB565 images
-                if (compression == "QOI" && colorFormat != ZZX_QOI_COLOR_FORMAT) {
-                    colorFormat = ZZX_QOI_COLOR_FORMAT;
+                if (compression == "QOI" && colorFormat != ZEX_QOI_COLOR_FORMAT) {
+                    colorFormat = ZEX_QOI_COLOR_FORMAT;
                 }
 
-                if (!isZzxCompressionSupported(colorFormat, compression)) {
-                    compression = DEFAULT_ZZX_COMPRESSION;
+                if (!isZexCompressionSupported(colorFormat, compression)) {
+                    compression = DEFAULT_ZEX_COMPRESSION;
                 }
 
-                zzxOptions = {
+                zexOptions = {
                     colorFormat,
                     compression,
                     rgb565Swap: !!result.values.rgb565Swap
@@ -597,7 +597,7 @@ export class Bitmap extends EezObject {
                     result.values.folderPath,
                     result.values.name,
                     bpp,
-                    zzxOptions
+                    zexOptions
                 );
             }
 
@@ -610,7 +610,7 @@ export class Bitmap extends EezObject {
                     undefined,
                     name,
                     bpp,
-                    zzxOptions
+                    zexOptions
                 );
             } else {
                 projectStore.undoManager.setCombineCommands(true);
@@ -630,7 +630,7 @@ export class Bitmap extends EezObject {
                         undefined,
                         name,
                         bpp,
-                        zzxOptions
+                        zexOptions
                     );
                     if (bitmap) {
                         projectStore.addObject(parent, bitmap);
@@ -644,33 +644,33 @@ export class Bitmap extends EezObject {
         },
         icon: "material:image",
         updateObjectValueHook: (bitmap: Bitmap, values: any) => {
-            const isZZX = isZZXV1Project(bitmap);
+            const isZEX = isZEXV1Project(bitmap);
 
             if (values.image != undefined && bitmap.image != values.image) {
                 const project = ProjectEditor.getProject(bitmap);
 
-                if (project.projectTypeTraits.isLVGL || isZZX) {
+                if (project.projectTypeTraits.isLVGL || isZEX) {
                     project._store.updateObject(bitmap, {});
                 }
             }
 
-            if (!isZZX) {
+            if (!isZEX) {
                 return;
             }
 
-            // zZX image options: keep the color format and the
+            // zEX image options: keep the color format and the
             // compression always consistent with each other
-            let colorFormat: ZzxColorFormat = isZzxColorFormat(
+            let colorFormat: ZexColorFormat = isZexColorFormat(
                 values.colorFormat ?? bitmap.colorFormat
             )
                 ? (values.colorFormat ?? bitmap.colorFormat)!
-                : DEFAULT_ZZX_COLOR_FORMAT;
+                : DEFAULT_ZEX_COLOR_FORMAT;
 
-            let compression: ZzxCompression = isZzxCompression(
+            let compression: ZexCompression = isZexCompression(
                 values.compression ?? bitmap.compression
             )
                 ? (values.compression ?? bitmap.compression)!
-                : DEFAULT_ZZX_COMPRESSION;
+                : DEFAULT_ZEX_COMPRESSION;
 
             const colorFormatChanged = values.colorFormat !== undefined;
             const compressionChanged = values.compression !== undefined;
@@ -679,27 +679,27 @@ export class Bitmap extends EezObject {
                 // QOI compression is implemented only for RGB565 images
                 if (
                     compression == "QOI" &&
-                    colorFormat != ZZX_QOI_COLOR_FORMAT
+                    colorFormat != ZEX_QOI_COLOR_FORMAT
                 ) {
-                    colorFormat = ZZX_QOI_COLOR_FORMAT;
+                    colorFormat = ZEX_QOI_COLOR_FORMAT;
                     values.colorFormat = colorFormat;
                 }
             } else if (colorFormatChanged) {
                 // the new color format is not compatible with the current
                 // compression, so drop the compression
-                if (!isZzxCompressionSupported(colorFormat, compression)) {
-                    compression = DEFAULT_ZZX_COMPRESSION;
+                if (!isZexCompressionSupported(colorFormat, compression)) {
+                    compression = DEFAULT_ZEX_COMPRESSION;
                     values.compression = compression;
                 }
             }
 
             // safety net, make sure the combination is always valid
-            if (!isZzxCompressionSupported(colorFormat, compression)) {
+            if (!isZexCompressionSupported(colorFormat, compression)) {
                 if (compression == "QOI") {
-                    colorFormat = ZZX_QOI_COLOR_FORMAT;
+                    colorFormat = ZEX_QOI_COLOR_FORMAT;
                     values.colorFormat = colorFormat;
                 } else {
-                    compression = DEFAULT_ZZX_COMPRESSION;
+                    compression = DEFAULT_ZEX_COMPRESSION;
                     values.compression = compression;
                 }
             }
@@ -959,7 +959,7 @@ Bitmap.classInfo.properties.splice(imagePropertyIndex + 1, 0, {
     typeClass: Bitmap,
     isOptional: true,
     hideInPropertyGrid: (bitmap: Bitmap) =>
-        !isZZXV1Project(bitmap) || !isFolderBitmap(bitmap)
+        !isZEXV1Project(bitmap) || !isFolderBitmap(bitmap)
 });
 
 registerClass("Bitmap", Bitmap);
@@ -986,13 +986,13 @@ function makeBitmapProperties(
     image: string,
     name: string,
     bpp?: number,
-    zzxOptions?: ZzxImageOptions
+    zexOptions?: ZexImageOptions
 ) {
-    const isZZX = projectStore.projectTypeTraits.isZZXV1;
+    const isZEX = projectStore.projectTypeTraits.isZEXV1;
 
     if (bpp == undefined) {
         bpp =
-            projectStore.projectTypeTraits.isLVGL || isZZX
+            projectStore.projectTypeTraits.isLVGL || isZEX
                 ? CF_TRUE_COLOR_ALPHA
                 : 32;
     }
@@ -1004,13 +1004,13 @@ function makeBitmapProperties(
         alwaysBuild: false
     };
 
-    if (isZZX) {
-        const colorFormat = zzxOptions?.colorFormat ?? DEFAULT_ZZX_COLOR_FORMAT;
-        const compression = zzxOptions?.compression ?? DEFAULT_ZZX_COMPRESSION;
+    if (isZEX) {
+        const colorFormat = zexOptions?.colorFormat ?? DEFAULT_ZEX_COLOR_FORMAT;
+        const compression = zexOptions?.compression ?? DEFAULT_ZEX_COMPRESSION;
 
         bitmapProperties.colorFormat = colorFormat;
         bitmapProperties.compression = compression;
-        bitmapProperties.rgb565Swap = zzxOptions?.rgb565Swap ?? false;
+        bitmapProperties.rgb565Swap = zexOptions?.rgb565Swap ?? false;
 
         // keep the internal (LVGL compatible) color format in sync
         bitmapProperties.bpp = getLvglColorFormatForZzxColorFormat(colorFormat);
@@ -1025,7 +1025,7 @@ export async function createBitmap(
     fileType?: string,
     name?: string,
     bpp?: number,
-    zzxOptions?: ZzxImageOptions
+    zexOptions?: ZexImageOptions
 ) {
     if (!name) {
         name = getUniquePropertyValue(
@@ -1040,7 +1040,7 @@ export async function createBitmap(
 
         return createObject<Bitmap>(
             projectStore,
-            makeBitmapProperties(projectStore, image, name, bpp, zzxOptions),
+            makeBitmapProperties(projectStore, image, name, bpp, zexOptions),
             Bitmap
         );
     } catch (err) {
@@ -1055,7 +1055,7 @@ export async function createFolderBitmap(
     folderPath: string,
     name?: string,
     bpp?: number,
-    zzxOptions?: ZzxImageOptions
+    zexOptions?: ZexImageOptions
 ) {
     try {
         const fileNames = (await fs.promises.readdir(folderPath))
@@ -1084,7 +1084,7 @@ export async function createFolderBitmap(
                 ),
                 path.parse(fileName).name,
                 bpp,
-                zzxOptions
+                zexOptions
             )
         );
 
@@ -1093,7 +1093,7 @@ export async function createFolderBitmap(
             members[0].image!,
             name,
             bpp,
-            zzxOptions
+            zexOptions
         );
         folderProperties.images = members as Bitmap[];
 
@@ -1109,10 +1109,10 @@ export async function createBitmapFromFile(
     file: File,
     filePath: string
 ) {
-    const isZZX = projectStore.projectTypeTraits.isZZXV1;
+    const isZEX = projectStore.projectTypeTraits.isZEXV1;
 
     let bpp =
-        projectStore.projectTypeTraits.isLVGL || isZZX
+        projectStore.projectTypeTraits.isLVGL || isZEX
             ? CF_TRUE_COLOR_ALPHA
             : 32;
 
@@ -1154,13 +1154,13 @@ export async function createBitmapFromFile(
             alwaysBuild: false
         };
 
-        if (isZZX) {
-            bitmapProperties.colorFormat = DEFAULT_ZZX_COLOR_FORMAT;
-            bitmapProperties.compression = DEFAULT_ZZX_COMPRESSION;
+        if (isZEX) {
+            bitmapProperties.colorFormat = DEFAULT_ZEX_COLOR_FORMAT;
+            bitmapProperties.compression = DEFAULT_ZEX_COMPRESSION;
             bitmapProperties.rgb565Swap = false;
 
             bitmapProperties.bpp = getLvglColorFormatForZzxColorFormat(
-                DEFAULT_ZZX_COLOR_FORMAT
+                DEFAULT_ZEX_COLOR_FORMAT
             );
         }
 
@@ -1276,20 +1276,20 @@ const feature: ProjectEditorFeature = {
     icon: "material:image",
     create: () => [],
     afterLoadProject: (project: Project) => {
-        // zZX projects store the image options (color format,
+        // zEX projects store the image options (color format,
         // compression and RGB565 byte swap) in the project file
-        if (!project.projectTypeTraits.isZZXV1) {
+        if (!project.projectTypeTraits.isZEXV1) {
             return;
         }
 
         for (const bitmap of project.bitmaps) {
-            if (!isZzxColorFormat(bitmap.colorFormat)) {
+            if (!isZexColorFormat(bitmap.colorFormat)) {
                 // migrate the legacy "bpp" value
-                bitmap.colorFormat = getZzxColorFormatForLegacyBpp(bitmap.bpp);
+                bitmap.colorFormat = getZexColorFormatForLegacyBpp(bitmap.bpp);
             }
 
-            if (!isZzxCompression(bitmap.compression)) {
-                bitmap.compression = DEFAULT_ZZX_COMPRESSION;
+            if (!isZexCompression(bitmap.compression)) {
+                bitmap.compression = DEFAULT_ZEX_COMPRESSION;
             }
 
             if (bitmap.rgb565Swap == undefined) {
@@ -1299,18 +1299,18 @@ const feature: ProjectEditorFeature = {
             // QOI compression is implemented only for RGB565 images
             if (
                 bitmap.compression == "QOI" &&
-                bitmap.colorFormat != ZZX_QOI_COLOR_FORMAT
+                bitmap.colorFormat != ZEX_QOI_COLOR_FORMAT
             ) {
-                bitmap.colorFormat = ZZX_QOI_COLOR_FORMAT;
+                bitmap.colorFormat = ZEX_QOI_COLOR_FORMAT;
             }
 
             if (
-                !isZzxCompressionSupported(
+                !isZexCompressionSupported(
                     bitmap.colorFormat,
                     bitmap.compression
                 )
             ) {
-                bitmap.compression = DEFAULT_ZZX_COMPRESSION;
+                bitmap.compression = DEFAULT_ZEX_COMPRESSION;
             }
 
             // keep the internal (LVGL compatible) color format in sync
@@ -1333,7 +1333,7 @@ const feature: ProjectEditorFeature = {
         if (
             !projectStore.projectTypeTraits.isDashboard &&
             !projectStore.projectTypeTraits.isLVGL &&
-            !projectStore.projectTypeTraits.isZZX &&
+            !projectStore.projectTypeTraits.isZEX &&
             !findStyle(projectStore.project, "default")
         ) {
             messages.push(

@@ -26,7 +26,7 @@ import {
 import { Toolbar } from "eez-studio-ui/toolbar";
 import { visitObjects } from "project-editor/core/search";
 import { CommentActionComponent } from "project-editor/flow/components/actions";
-import { isZzxUserWidgetChild } from "project-editor/zzx/user-widget-tree";
+import { isZexUserWidgetChild } from "project-editor/zex/user-widget-tree";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -111,7 +111,7 @@ export const PageStructure = observer(
                 (object: IEezObject) => {
                     return (
                         object instanceof ProjectEditor.WidgetClass ||
-                        isZzxUserWidgetChild(object)
+                        isZexUserWidgetChild(object)
                     );
                 },
                 true,
@@ -121,8 +121,8 @@ export const PageStructure = observer(
                 undefined,
                 undefined,
                 undefined,
-                // Argument hideRootItem is true in case of LVGL/ZZX page, ie root LVGLScreenWidget/ZzxScreenWidget is hidden for the users.
-                (this.context.projectTypeTraits.isLVGL || this.context.projectTypeTraits.isZZX) &&
+                // Argument hideRootItem is true in case of LVGL/ZEX page, ie root LVGLScreenWidget/ZzxScreenWidget is hidden for the users.
+                (this.context.projectTypeTraits.isLVGL || this.context.projectTypeTraits.isZEX) &&
                 this.pageTabState?.page.lvglScreenWidget
                     ? true
                     : false

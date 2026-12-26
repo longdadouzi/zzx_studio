@@ -13,4 +13,4 @@ export function getIcon() {
     }
 }
 
-export const APP_NAME = "ZZX Studio";
+export const APP_NAME = "ZEX Studio";

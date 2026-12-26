@@ -64,17 +64,17 @@ class ProjectTypeTraits {
         return false;
     }
 
-    get isZZX() {
+    get isZEX() {
         return false;
     }
 
-    get isZZXV3() {
+    get isZEXV3() {
         return false;
     }
 
-    // zZX V1：渲染后端是 ZZX 运行时，位图与字体走 ZZX 那套选项
-    get isZZXV1() {
-        return this.isZZX && !this.isZZXV3;
+    // zEX V1：渲染后端是 ZEX 运行时，位图与字体走 ZEX 那套选项
+    get isZEXV1() {
+        return this.isZEX && !this.isZEXV3;
     }
 
     get hasFlowSupport() {
@@ -276,29 +276,29 @@ class EezGuiLiteProjectTypeTraits extends FirmwareProjectTypeTraits {
 
 ////////////////////////////////////////////////////////////////////////////////
 
-// zZX-超值型: 复用 LVGL 全部工程化能力（组件面板 / 属性 / 运行时 / 模板）
-// 通过继承 LVGLProjectTypeTraits，所有 isLVGLProject(...) 自动为 zZX 返回 true
-class ZZXProjectTypeTraits extends LVGLProjectTypeTraits {
+// zEX-超值型: 复用 LVGL 全部工程化能力（组件面板 / 属性 / 运行时 / 模板）
+// 通过继承 LVGLProjectTypeTraits，所有 isLVGLProject(...) 自动为 zEX 返回 true
+class ZEXProjectTypeTraits extends LVGLProjectTypeTraits {
     override get id() {
         return 9;
     }
     override get isLVGL() {
         return false;
     }
-    override get isZZX() {
+    override get isZEX() {
         return true;
     }
 }
 
 // V3 uses the LVGL widget set and the LVGL page runtime
-class ZZXV3ProjectTypeTraits extends ZZXProjectTypeTraits {
+class ZEXV3ProjectTypeTraits extends ZEXProjectTypeTraits {
     override get id() {
         return 10;
     }
     override get isLVGL() {
         return true;
     }
-    override get isZZXV3() {
+    override get isZEXV3() {
         return true;
     }
 }
@@ -389,32 +389,32 @@ export function isV3OrNewerProject(object: IEezObject) {
 
 export function isLVGLProject(object: IEezObject) {
     const project = ProjectEditor.getProject(object);
-    return project.projectTypeTraits.isLVGL || project.projectTypeTraits.isZZX;
+    return project.projectTypeTraits.isLVGL || project.projectTypeTraits.isZEX;
 }
 
 export function isNotLVGLProject(object: IEezObject) {
     const project = ProjectEditor.getProject(object);
-    return !project.projectTypeTraits.isLVGL && !project.projectTypeTraits.isZZX;
+    return !project.projectTypeTraits.isLVGL && !project.projectTypeTraits.isZEX;
 }
 
-// zZX project type (ZZX runtime based). It reuses the LVGL infrastructure but
+// zEX project type (ZEX runtime based). It reuses the LVGL infrastructure but
 // with its own image and font characteristics.
-export function isZZXProject(object: IEezObject) {
+export function isZEXProject(object: IEezObject) {
     const project = ProjectEditor.getProject(object);
-    return project.projectTypeTraits.isZZX;
+    return project.projectTypeTraits.isZEX;
 }
 
-// zZX V3 工程：渲染后端是 LVGL
-export function isZZXV3Project(object: IEezObject) {
+// zEX V3 工程：渲染后端是 LVGL
+export function isZEXV3Project(object: IEezObject) {
     const project = ProjectEditor.getProject(object);
-    return project.projectTypeTraits.isZZXV3;
+    return project.projectTypeTraits.isZEXV3;
 }
 
-// zZX V1 工程：渲染后端是 ZZX 运行时
-export function isZZXV1Project(object: IEezObject) {
+// zEX V1 工程：渲染后端是 ZEX 运行时
+export function isZEXV1Project(object: IEezObject) {
     const project = ProjectEditor.getProject(object);
     return (
-        project.projectTypeTraits.isZZX && !project.projectTypeTraits.isZZXV3
+        project.projectTypeTraits.isZEX && !project.projectTypeTraits.isZEXV3
     );
 }
 
@@ -458,11 +458,11 @@ export function createProjectTypeTraits(project: Project) {
         return new IEXTProjectTypeTraits(project);
     if (projectType === ProjectType.EEZ_GUI_LITE)
         return new EezGuiLiteProjectTypeTraits(project);
-    if (projectType === ProjectType.ZZX) {
-        return new ZZXProjectTypeTraits(project);
+    if (projectType === ProjectType.ZEX) {
+        return new ZEXProjectTypeTraits(project);
     }
-    if (projectType === ProjectType.ZZX_V3) {
-        return new ZZXV3ProjectTypeTraits(project);
+    if (projectType === ProjectType.ZEX_V3) {
+        return new ZEXV3ProjectTypeTraits(project);
     }
 
     return new ProjectTypeTraits(project);

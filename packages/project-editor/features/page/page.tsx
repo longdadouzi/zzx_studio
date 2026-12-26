@@ -68,32 +68,32 @@ import { buildWidget } from "project-editor/build/widgets";
 import { WIDGET_TYPE_CONTAINER } from "project-editor/flow/components/component-types";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import {
-    isZzxProject,
-    isZzxUserWidget,
-    zzxAssignPageAddr,
-    zzxFmtAddr,
-    zzxPageAddr,
-    zzxUserWidgetAddr
-} from "project-editor/zzx/zzx-addresses";
-import { ZzxAddrProperty } from "project-editor/zzx/addr-property";
+    isZexProject,
+    isZexUserWidget,
+    zexAssignPageAddr,
+    zexFmtAddr,
+    zexPageAddr,
+    zexUserWidgetAddr
+} from "project-editor/zex/zex-addresses";
+import { ZexAddrProperty } from "project-editor/zex/addr-property";
 import { showGenericDialog } from "eez-studio-ui/generic-dialog";
 import { validators } from "eez-studio-shared/validation";
 import * as eezGuiDraw from "project-editor/flow/editor/eez-gui-draw";
 import type { WasmRuntime } from "project-editor/flow/runtime/wasm-runtime";
 import { LVGLPage } from "project-editor/lvgl/Page";
-import { ZzxPage } from "project-editor/zzx/Page";
+import { ZexPage } from "project-editor/zex/Page";
 import type { LVGLPageRuntime } from "project-editor/lvgl/page-runtime";
 import type { LVGLBuild } from "project-editor/lvgl/build";
 import { visitObjects } from "project-editor/core/search";
 import type { LVGLWidget } from "project-editor/lvgl/widgets";
-import type { ZzxWidget } from "project-editor/zzx/widgets";
+import type { ZexWidget } from "project-editor/zex/widgets";
 import { lvglBuildPageTimeline } from "project-editor/flow/timeline";
 import type { ProjectEditorFeature } from "project-editor/store/features";
 import { PAGES_ICON } from "project-editor/ui-components/icons";
 import { ProjectContext } from "project-editor/project/context";
 import { Property } from "project-editor/ui-components/PropertyGrid/Property";
 
-import { isZzxUserWidgetWidget, isZzxWidget } from "project-editor/zzx/zzx-family";
+import { isZexUserWidgetWidget, isZexWidget } from "project-editor/zex/zex-family";
 
 export const FLOW_FRAGMENT_PAGE_NAME = "$FlowFragment";
 
@@ -285,7 +285,7 @@ export class Page extends Flow {
     usedIn?: string[];
     closePageIfTouchedOutside: boolean;
 
-    /** ZZX 页地址：普通页 1 起，user_widget 模板 0x7000 起 */
+    /** ZEX 页地址：普通页 1 起，user_widget 模板 0x7000 起 */
     addr?: number;
 
     left: number;
@@ -371,8 +371,8 @@ export class Page extends Flow {
                 type: PropertyType.Number,
                 isOptional: true,
                 disabled: () => true,
-                propertyGridRowComponent: ZzxAddrProperty,
-                hideInPropertyGrid: (page: Page) => !isZzxProject(page),
+                propertyGridRowComponent: ZexAddrProperty,
+                hideInPropertyGrid: (page: Page) => !isZexProject(page),
                 hideInDocumentation: "all"
             },
             {
@@ -557,9 +557,9 @@ export class Page extends Flow {
             if (page.isRuntimePageWithoutFlowState) {
                 label = <span style={{ opacity: 0.5 }}>{label}</span>;
             }
-            const addr = isZzxUserWidget(page)
-                ? zzxUserWidgetAddr(page)
-                : zzxPageAddr(page);
+            const addr = isZexUserWidget(page)
+                ? zexUserWidgetAddr(page)
+                : zexPageAddr(page);
             return (
                 <>
                     {label}
@@ -568,7 +568,7 @@ export class Page extends Flow {
                             className="font-monospace"
                             style={{ opacity: 0.5, marginLeft: 8 }}
                         >
-                            #{zzxFmtAddr(addr)}
+                            #{zexFmtAddr(addr)}
                         </em>
                     )}
                 </>
@@ -632,11 +632,11 @@ export class Page extends Flow {
             }
 
             // migrate old LVGL project so that all root widgets are childs of the single LVGLScreenWidget
-            // ZZX projects use the same layout, with ZzxScreenWidget as the page root
+            // ZEX projects use the same layout, with ZexScreenWidget as the page root
             if (
                 !jsObject.isUsedAsUserWidget &&
                 (project.projectTypeTraits.isLVGL ||
-                    project.projectTypeTraits.isZZX)
+                    project.projectTypeTraits.isZEX)
             ) {
                 const widgets = [];
                 const actions = [];
@@ -648,7 +648,7 @@ export class Page extends Flow {
                     if (
                         component.type &&
                         (component.type.startsWith("LVGL") ||
-                            component.type.startsWith("Zzx"))
+                            component.type.startsWith("Zex"))
                     ) {
                         if (component.type.endsWith("Widget")) {
                             widgets.push(component);
@@ -658,10 +658,10 @@ export class Page extends Flow {
                     }
                 }
 
-                const screenWidgetType = project.projectTypeTraits.isZZX
-                    ? project.projectTypeTraits.isZZXV3
-                        ? "ZzxV3ScreenWidget"
-                        : "ZzxScreenWidget"
+                const screenWidgetType = project.projectTypeTraits.isZEX
+                    ? project.projectTypeTraits.isZEXV3
+                        ? "ZexV3ScreenWidget"
+                        : "ZexScreenWidget"
                     : "LVGLScreenWidget";
 
                 // is migration required?
@@ -754,24 +754,24 @@ export class Page extends Flow {
                 : project._store.project.settings.general.displayHeight ??
                 272;
 
-            // ZZX Studio: an LVGL/ZZX page must have a Screen widget as its
+            // ZEX Studio: an LVGL/ZEX page must have a Screen widget as its
             // root. Without it, the first widget added to the page is taken
             // for the page root (see Page.lvglScreenWidget) and every widget
             // added afterwards ends up nested inside it.
             let components: any[] = [];
 
-            // ZZX Studio: ZZX 的 user_widget 模板也要 Screen 根 —— 模板的根就是运行时实例的根
-            const zzxUserWidgetRoot =
-                isUserWidget && project.projectTypeTraits.isZZX;
+            // ZEX Studio: ZEX 的 user_widget 模板也要 Screen 根 —— 模板的根就是运行时实例的根
+            const zexUserWidgetRoot =
+                isUserWidget && project.projectTypeTraits.isZEX;
 
-            if ((!isUserWidget || zzxUserWidgetRoot) && isLVGLProject(project)) {
-                const isZZX = project.projectTypeTraits.isZZX;
-                const isZZXV3 = project.projectTypeTraits.isZZXV3;
+            if ((!isUserWidget || zexUserWidgetRoot) && isLVGLProject(project)) {
+                const isZEX = project.projectTypeTraits.isZEX;
+                const isZEXV3 = project.projectTypeTraits.isZEXV3;
 
-                const screenWidgetClass = isZZX
-                    ? isZZXV3
-                        ? ProjectEditor.ZzxV3ScreenWidgetClass
-                        : ProjectEditor.ZzxScreenWidgetClass
+                const screenWidgetClass = isZEX
+                    ? isZEXV3
+                        ? ProjectEditor.ZexV3ScreenWidgetClass
+                        : ProjectEditor.ZexScreenWidgetClass
                     : ProjectEditor.LVGLScreenWidgetClass;
 
                 components.push(
@@ -782,10 +782,10 @@ export class Page extends Flow {
                             screenWidgetClass.classInfo
                         ),
                         {
-                            type: isZZX
-                                ? isZZXV3
-                                    ? "ZzxV3ScreenWidget"
-                                    : "ZzxScreenWidget"
+                            type: isZEX
+                                ? isZEXV3
+                                    ? "ZexV3ScreenWidget"
+                                    : "ZexScreenWidget"
                                 : "LVGLScreenWidget",
                             left: 0,
                             leftUnit: "px",
@@ -825,7 +825,7 @@ export class Page extends Flow {
         addObjectHook: (page: Page, parent: IEezObject) => {
             page.isUsedAsUserWidget =
                 parent == ProjectEditor.getProject(parent).userWidgets;
-            zzxAssignPageAddr(page);
+            zexAssignPageAddr(page);
         },
 
         getIcon: (page: Page) =>
@@ -1027,17 +1027,17 @@ export class Page extends Flow {
         }
 
         if (
-            flowContext.projectStore.projectTypeTraits.isZZX &&
-            !flowContext.projectStore.projectTypeTraits.isZZXV3
+            flowContext.projectStore.projectTypeTraits.isZEX &&
+            !flowContext.projectStore.projectTypeTraits.isZEXV3
         ) {
-            // V1 uses the ZZX canvas; V3 is isLVGL and falls through to LVGLPage
+            // V1 uses the ZEX canvas; V3 is isLVGL and falls through to LVGLPage
             return (
                 <>
                     <ComponentEnclosure
                         component={this}
                         flowContext={flowContext}
                     />
-                    <ZzxPage page={this} flowContext={flowContext} />
+                    <ZexPage page={this} flowContext={flowContext} />
                 </>
             );
         }
@@ -1292,16 +1292,16 @@ export class Page extends Flow {
 
     get lvglScreenWidget() {
         const project = ProjectEditor.getProject(this);
-        // ZZX Studio: ZZX 的 user_widget 模板同样有 Screen 根（模板根 = 实例根），
+        // ZEX Studio: ZEX 的 user_widget 模板同样有 Screen 根（模板根 = 实例根），
         // LVGL 的 user_widget 模板仍然没有根控件，行为不变
-        if (this.isUsedAsUserWidget && !project.projectTypeTraits.isZZX) {
+        if (this.isUsedAsUserWidget && !project.projectTypeTraits.isZEX) {
             return undefined;
         }
-        // ZZX Studio: ZZX projects also use a Screen widget as the page root
-        // (ZzxScreenWidget in zzx/widgets/Screen.tsx). The original guard
+        // ZEX Studio: ZEX projects also use a Screen widget as the page root
+        // (ZexScreenWidget in zex/widgets/Screen.tsx). The original guard
         // only admitted projectTypeTraits.isLVGL, which made
-        // page.lvglScreenWidget always undefined for ZZX → runtime crashed
-        // at zzx/page-runtime.ts:1655 (`lvglScreenWidget!.localStyles`).
+        // page.lvglScreenWidget always undefined for ZEX → runtime crashed
+        // at zex/page-runtime.ts:1655 (`lvglScreenWidget!.localStyles`).
         if (!isLVGLProject(project)) {
             return undefined;
         }
@@ -1428,9 +1428,9 @@ export class Page extends Flow {
         return groupWidgets;
     }
 
-    // ZZX counterpart of getLvglGroupWidgets
-    getZzxGroupWidgets(groupName: string) {
-        let groupWidgets: ZzxWidget[][] = [];
+    // ZEX counterpart of getLvglGroupWidgets
+    getZexGroupWidgets(groupName: string) {
+        let groupWidgets: ZexWidget[][] = [];
 
         for (const widgetPath of this._zzxWidgetsIncludingUserWidgets) {
             if (widgetPath[widgetPath.length - 1].group == groupName) {
@@ -1477,14 +1477,14 @@ export class Page extends Flow {
         return widgets;
     }
 
-    // ZZX counterpart of _lvglWidgets. ZzxWidget is a sibling of LVGLWidget
+    // ZEX counterpart of _lvglWidgets. ZexWidget is a sibling of LVGLWidget
     // (both extend Widget), it is NOT a subclass, so the LVGLWidgetClass check
-    // above never matches ZZX widgets and _lvglWidgets is empty for ZZX pages.
+    // above never matches ZEX widgets and _lvglWidgets is empty for ZEX pages.
     get _zzxWidgets() {
-        const widgets: ZzxWidget[] = [];
+        const widgets: ZexWidget[] = [];
 
         for (const widget of visitObjects(this.components)) {
-            if (isZzxWidget(widget)) {
+            if (isZexWidget(widget)) {
                 widgets.push(widget);
             }
         }
@@ -1493,15 +1493,15 @@ export class Page extends Flow {
     }
 
     get _zzxWidgetsIncludingUserWidgets() {
-        const allWidgets: ZzxWidget[][] = [];
+        const allWidgets: ZexWidget[][] = [];
 
-        const addWidgets = (page: Page, widgetPath: ZzxWidget[]) => {
+        const addWidgets = (page: Page, widgetPath: ZexWidget[]) => {
             for (const widget of visitObjects(page.components)) {
-                if (isZzxWidget(widget)) {
+                if (isZexWidget(widget)) {
                     allWidgets.push([...widgetPath, widget]);
 
                     if (
-                        isZzxUserWidgetWidget(widget)
+                        isZexUserWidgetWidget(widget)
                     ) {
                         const userWidgetPage = widget.userWidgetPage;
                         if (userWidgetPage && !widget.isCycleDetected) {

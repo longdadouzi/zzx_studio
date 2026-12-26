@@ -767,11 +767,11 @@ export const LVGLStylesNavigation = observer(
             var component = node.getComponent();
 
             if (component === "styles") {
-                // ZZX has its own styles panel - skip LVGL factory for ZZX projects
-                console.log("[LVGLStylesNavigation] factory called, isZZX:", this.context.projectTypeTraits.isZZX);
+                // ZEX has its own styles panel - skip LVGL factory for ZEX projects
+                console.log("[LVGLStylesNavigation] factory called, isZEX:", this.context.projectTypeTraits.isZEX);
                 if (
-                    this.context.projectTypeTraits.isZZX &&
-                    !this.context.projectTypeTraits.isZZXV3
+                    this.context.projectTypeTraits.isZEX &&
+                    !this.context.projectTypeTraits.isZEXV3
                 ) {
                     return null;
                 }
@@ -796,7 +796,7 @@ export const LVGLStylesNavigation = observer(
         };
 
         render() {
-            console.log("[LVGLStylesNavigation] render called, isLVGL:", this.context.projectTypeTraits.isLVGL, "isZZX:", this.context.projectTypeTraits.isZZX);
+            console.log("[LVGLStylesNavigation] render called, isLVGL:", this.context.projectTypeTraits.isLVGL, "isZEX:", this.context.projectTypeTraits.isZEX);
             return (
                 <FlexLayoutContainer
                     model={this.context.layoutModels.lvglStyles}
@@ -903,14 +903,14 @@ const feature: ProjectEditorFeature = {
     type: PropertyType.Object,
     typeClass: LVGLStyles,
     icon: "material:format_color_fill",
-    // ZZX V1 项目用自己的样式表，LVGL 样式树在 ZZX V1 项目下隐藏
+    // ZEX V1 项目用自己的样式表，LVGL 样式树在 ZEX V1 项目下隐藏
     enumerable: object => {
         try {
             const projectStore = (object as any)._store;
             if (!projectStore) {
                 return true;
             }
-            return !(projectStore.projectTypeTraits as any).isZZXV1;
+            return !(projectStore.projectTypeTraits as any).isZEXV1;
         } catch (e) {
             return true;
         }

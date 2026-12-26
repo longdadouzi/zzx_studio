@@ -93,8 +93,8 @@ export const enum ProjectType {
     LVGL = "lvgl",
     IEXT = "iext",
     EEZ_GUI_LITE = "eez-gui-lite",
-    ZZX = "zZX",
-    ZZX_V3 = "zZX-V3"
+    ZEX = "zEX",
+    ZEX_V3 = "zEX-V3"
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -327,7 +327,7 @@ export interface SerializedData {
 }
 
 export type LVGLParts = string;
-export type ZzxParts = string;
+export type ZexParts = string;
 
 interface LVGLClassInfoProperties {
     parts: LVGLParts[] | ((object: IEezObject) => LVGLParts[]);

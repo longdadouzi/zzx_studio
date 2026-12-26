@@ -114,10 +114,10 @@ import { expressionBuilder } from "./expression/ExpressionBuilder";
 import { getComponentName } from "project-editor/flow/components/components-registry";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import {
-    zzxAssignComponentAddr,
-    zzxFmtAddr
-} from "project-editor/zzx/zzx-addresses";
-import { ZzxAddrProperty } from "project-editor/zzx/addr-property";
+    zexAssignComponentAddr,
+    zexFmtAddr
+} from "project-editor/zex/zex-addresses";
+import { ZexAddrProperty } from "project-editor/zex/addr-property";
 import { FLOW_ITERATOR_INDEX_VARIABLE } from "project-editor/features/variable/defs";
 import type {
     EnumItems,
@@ -176,7 +176,7 @@ import {
 import { StylePropertyUI } from "project-editor/features/style/StylePropertyUI";
 import { findVariable, ProjectType } from "project-editor/project/project";
 import type { Action } from "project-editor/features/action/action";
-import { isZzxWidget } from "project-editor/zzx/zzx-family";
+import { isZexWidget } from "project-editor/zex/zex-family";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -291,15 +291,15 @@ export function migrateStyleProperty(jsObject: any, propertyName: string) {
     }
 }
 
-/** zZX V3 早期版本把控件类型名切错了一位（ZzxV3creenWidget），按已注册的类名补回来 */
-function repairZzxV3WidgetType(type: string) {
-    if (!type.startsWith("ZzxV3")) {
+/** zEX V3 早期版本把控件类型名切错了一位（ZexV3creenWidget），按已注册的类名补回来 */
+function repairZexV3WidgetType(type: string) {
+    if (!type.startsWith("ZexV3")) {
         return undefined;
     }
 
     const suffix = type.substring(5);
     for (const ch of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
-        const candidate = "ZzxV3" + ch + suffix;
+        const candidate = "ZexV3" + ch + suffix;
         if (findClass(candidate)) {
             return candidate;
         }
@@ -409,7 +409,7 @@ export function getComponentClass(projectStore: ProjectStore, jsObject: any) {
         jsObject.type = "InstrumentTerminalWidget";
     }
     if (typeof jsObject.type == "string") {
-        const repaired = repairZzxV3WidgetType(jsObject.type);
+        const repaired = repairZexV3WidgetType(jsObject.type);
         if (repaired) {
             jsObject.type = repaired;
         }
@@ -1704,7 +1704,7 @@ export class Component extends EezObject {
 
     catchError: boolean;
 
-    /** ZZX 页内地址：控件和页内局部变量共用一个号段，0 起 */
+    /** ZEX 页内地址：控件和页内局部变量共用一个号段，0 起 */
     addr?: number;
 
     constructor() {
@@ -1768,7 +1768,7 @@ export class Component extends EezObject {
                             className="font-monospace"
                             style={{ opacity: 0.5, marginLeft: 8 }}
                         >
-                            #{zzxFmtAddr(component.addr)}
+                            #{zexFmtAddr(component.addr)}
                         </em>
                     )}
                 </>
@@ -1776,7 +1776,7 @@ export class Component extends EezObject {
         },
 
         addObjectHook: (component: IEezObject) => {
-            zzxAssignComponentAddr(component);
+            zexAssignComponentAddr(component);
         },
 
         properties: [
@@ -1785,9 +1785,9 @@ export class Component extends EezObject {
                 type: PropertyType.Number,
                 isOptional: true,
                 disabled: () => true,
-                propertyGridRowComponent: ZzxAddrProperty,
+                propertyGridRowComponent: ZexAddrProperty,
                 hideInPropertyGrid: (component: Component) =>
-                    !(isZzxWidget(component)),
+                    !(isZexWidget(component)),
                 hideInDocumentation: "all"
             },
             {
@@ -3313,7 +3313,7 @@ export class Widget extends Component {
             if (
                 object instanceof Widget &&
                 !(object instanceof ProjectEditor.LVGLWidgetClass) &&
-                !(isZzxWidget(object)) &&
+                !(isZexWidget(object)) &&
                 !object.allowOutside
             ) {
                 const parent = getWidgetParent(object);
@@ -4984,7 +4984,7 @@ export function checkProperty(
             }
         } else if (
             !isPropertyOptional(object, propertyInfo) &&
-            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass || isZzxWidget(object)) &&
+            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass || isZexWidget(object)) &&
             !isPropertyHidden(object, propertyInfo)
         ) {
             messages.push(propertyNotSetMessage(object, propertyInfo.name));
@@ -5021,7 +5021,7 @@ export function checkProperty(
             }
         } else if (
             !isPropertyOptional(object, propertyInfo) &&
-            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass || isZzxWidget(object)) &&
+            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass || isZexWidget(object)) &&
             !isPropertyHidden(object, propertyInfo)
         ) {
             messages.push(propertyNotSetMessage(object, propertyInfo.name));
@@ -5046,7 +5046,7 @@ export function checkProperty(
             }
         } else if (
             !isPropertyOptional(object, propertyInfo) &&
-            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass || isZzxWidget(object)) &&
+            (!(object instanceof ProjectEditor.WidgetClass) || object instanceof ProjectEditor.LVGLWidgetClass || isZexWidget(object)) &&
             !isPropertyHidden(object, propertyInfo)
         ) {
             messages.push(propertyNotSetMessage(object, propertyInfo.name));

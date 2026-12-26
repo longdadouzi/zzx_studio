@@ -57,7 +57,7 @@ export const ChangesTab = observer(
             const result = await dialog.showOpenDialog(getCurrentWindow(), {
                 properties: ["openFile"],
                 filters: [
-                    { name: "ZZX Project", extensions: ["zzx-project", "eez-project"] },
+                    { name: "ZEX Project", extensions: ["zex-project", "eez-project"] },
                     { name: "All Files", extensions: ["*"] }
                 ]
             });

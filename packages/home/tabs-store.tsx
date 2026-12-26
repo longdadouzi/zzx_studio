@@ -45,7 +45,7 @@ import { ProjectStore } from "project-editor/store";
 import { ProjectContext } from "project-editor/project/context";
 import { ProjectEditorView } from "project-editor/project/ui/ProjectEditor";
 import { initProjectEditor } from "project-editor/project-editor-bootstrap";
-import { closeZzxTasks } from "project-editor/zzx/zzb-build";
+import { closeZexTasks } from "project-editor/zex/zzb-build";
 import {
     PROJECT_TAB_ID_PREFIX,
     RUN_PROJECT_TAB_ID_PREFIX
@@ -72,7 +72,7 @@ export interface IHomeTab extends ITab {
     modified?: boolean;
     beforeAppClose?(): Promise<boolean>;
     /** 切走这个标签页时，停掉没跑完的下载 */
-    cancelZzxDownload?(): void;
+    cancelZexDownload?(): void;
     titleStr: string;
     category: HomeTabCategory;
 }
@@ -914,13 +914,13 @@ export class ProjectEditorTab implements IHomeTab {
         this.tabs.makeActive(this);
     }
 
-    cancelZzxDownload() {
-        this.projectStore?.cancelZzxDownload();
+    cancelZexDownload() {
+        this.projectStore?.cancelZexDownload();
     }
 
     async close() {
         if (this.projectStore) {
-            this.projectStore.cancelZzxDownload();
+            this.projectStore.cancelZexDownload();
             if (await this.projectStore.closeWindow()) {
                 this.tabs.removeTab(this);
                 this.projectStore.unmount();
@@ -1281,9 +1281,9 @@ export class Tabs {
     makeActive(tab: IHomeTab | undefined) {
         if (this.activeTab) {
             this.activeTab.active = false;
-            // 切到别的工程了，没跑完的下载停掉，驻留的 ZZXHMI 也收掉
-            this.activeTab.cancelZzxDownload?.();
-            closeZzxTasks();
+            // 切到别的工程了，没跑完的下载停掉，驻留的 ZEXHMI 也收掉
+            this.activeTab.cancelZexDownload?.();
+            closeZexTasks();
         }
         this.activeTab = tab;
         if (this.activeTab) {

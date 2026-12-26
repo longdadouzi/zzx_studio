@@ -1,0 +1,2 @@
+// zEX shim — forwards to LVGL until zEX forks it
+export * from "../lvgl/expression-property";

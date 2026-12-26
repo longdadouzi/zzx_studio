@@ -9,10 +9,10 @@ import { ProjectEditor } from "project-editor/project-editor-interface";
 import { mostReadable } from "eez-studio-shared/color";
 import type { ProjectStore } from "project-editor/store";
 
-// zZX 家族：V1（ZZX 运行时）和 V3（LVGL 后端）共用同一套面板规则
-function isZzxFamily(projectType: ProjectType) {
+// zEX 家族：V1（ZEX 运行时）和 V3（LVGL 后端）共用同一套面板规则
+function isZexFamily(projectType: ProjectType) {
     return (
-        projectType === ProjectType.ZZX || projectType === ProjectType.ZZX_V3
+        projectType === ProjectType.ZEX || projectType === ProjectType.ZEX_V3
     );
 }
 
@@ -33,9 +33,9 @@ export function getAllComponentClasses(
             objectClassInfo.objectClass ==
                 ProjectEditor.LVGLUserWidgetWidgetClass ||
             objectClassInfo.objectClass ==
-                ProjectEditor.ZzxUserWidgetWidgetClass ||
+                ProjectEditor.ZexUserWidgetWidgetClass ||
             objectClassInfo.objectClass ==
-                ProjectEditor.ZzxV3UserWidgetWidgetClass ||
+                ProjectEditor.ZexV3UserWidgetWidgetClass ||
             objectClassInfo.objectClass ==
                 ProjectEditor.CallActionActionComponentClass
         ) {
@@ -47,14 +47,14 @@ export function getAllComponentClasses(
         if (
             (projectStore.projectTypeTraits.isFirmware ||
                 projectStore.projectTypeTraits.isLVGL ||
-                isZzxFamily(projectType)) &&
+                isZexFamily(projectType)) &&
             projectStore.projectTypeTraits.hasFlowSupport
         ) {
             return (
                 objectClassInfo.objectClass.classInfo.flowComponentId !=
                     undefined ||
                 ((projectStore.projectTypeTraits.isLVGL ||
-                    isZzxFamily(projectType)) &&
+                    isZexFamily(projectType)) &&
                     isProperSubclassOf(
                         objectClassInfo.objectClass.classInfo,
                         ProjectEditor.WidgetClass.classInfo
@@ -67,23 +67,23 @@ export function getAllComponentClasses(
 
     const userWidgets: IObjectClassInfo[] = [];
     if (baseClass == ProjectEditor.WidgetClass) {
-        if (isZzxFamily(projectStore.project.settings.general.projectType)) {
-            // ZZX 的用户控件：每个模板一条，拖进页面就是一个绑定了模板的实例
+        if (isZexFamily(projectStore.project.settings.general.projectType)) {
+            // ZEX 的用户控件：每个模板一条，拖进页面就是一个绑定了模板的实例
             const projectType =
                 projectStore.project.settings.general.projectType;
             const widgetName =
-                projectType === ProjectType.ZZX_V3
-                    ? "ZzxV3UserWidgetWidget"
-                    : "ZzxUserWidgetWidget";
+                projectType === ProjectType.ZEX_V3
+                    ? "ZexV3UserWidgetWidget"
+                    : "ZexUserWidgetWidget";
 
             for (const page of projectStore.project.userWidgets || []) {
                 userWidgets.push({
                     id: `${widgetName}<${page.name}>`,
                     name: widgetName,
                     objectClass:
-                        projectType === ProjectType.ZZX_V3
-                            ? ProjectEditor.ZzxV3UserWidgetWidgetClass
-                            : ProjectEditor.ZzxUserWidgetWidgetClass,
+                        projectType === ProjectType.ZEX_V3
+                            ? ProjectEditor.ZexV3UserWidgetWidgetClass
+                            : ProjectEditor.ZexUserWidgetWidgetClass,
                     displayName: page.name,
                     componentPaletteGroupName: "!7User Widgets",
                     props: {
@@ -98,7 +98,7 @@ export function getAllComponentClasses(
                 if (pageAsset.page.isUsedAsUserWidget) {
                     const widgetName =
                         projectStore.projectTypeTraits.isLVGL ||
-                        isZzxFamily(
+                        isZexFamily(
                             projectStore.project.settings.general.projectType
                         )
                             ? "LVGLUserWidgetWidget"
@@ -109,7 +109,7 @@ export function getAllComponentClasses(
                         name: widgetName,
                         objectClass:
                             projectStore.projectTypeTraits.isLVGL ||
-                            isZzxFamily(
+                            isZexFamily(
                                 projectStore.project.settings.general.projectType
                             )
                                 ? ProjectEditor.LVGLUserWidgetWidgetClass
@@ -136,7 +136,7 @@ export function getAllComponentClasses(
     const userActions: IObjectClassInfo[] = [];
     if (
         baseClass == ProjectEditor.ActionComponentClass &&
-        !isZzxFamily(projectStore.project.settings.general.projectType)
+        !isZexFamily(projectStore.project.settings.general.projectType)
     ) {
         for (const actionAsset of projectStore.project._assets.actions) {
             userActions.push({
@@ -226,10 +226,10 @@ const HIDDEN_GUI_ACTION_COMPONENTS = new Set([
 const HIDDEN_BASIC_WIDGETS = new Set([
     "LVGLButtonMatrixWidget",
     "LVGLTableWidget",
-    "ZzxButtonMatrixWidget",
-    "ZzxTableWidget",
-    "ZzxV3ButtonMatrixWidget",
-    "ZzxV3TableWidget"
+    "ZexButtonMatrixWidget",
+    "ZexTableWidget",
+    "ZexV3ButtonMatrixWidget",
+    "ZexV3TableWidget"
 ]);
 
 export function getGroups(

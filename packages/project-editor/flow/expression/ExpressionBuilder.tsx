@@ -52,9 +52,9 @@ import {
 } from "project-editor/features/variable/defs";
 import { parseIdentifier } from "project-editor/flow/expression";
 import {
-    ZZX_PACKAGE_CONSTANTS,
-    ZZX_SYSTEM_VARIABLES
-} from "project-editor/zzx/expression-builtins";
+    ZEX_PACKAGE_CONSTANTS,
+    ZEX_SYSTEM_VARIABLES
+} from "project-editor/zex/expression-builtins";
 import { IObjectVariableValueFieldDescription } from "eez-studio-types";
 
 import type { InstrumentObject } from "instrument/instrument-object";
@@ -785,15 +785,15 @@ const SelectItemDialog = observer(
             const children: ITreeNode<string>[] = [];
 
             if (!this.props.assignableExpression) {
-                if (this.context.projectTypeTraits.isZZX) {
-                    children.push(this.getZzxSystemVariablesNode());
+                if (this.context.projectTypeTraits.isZEX) {
+                    children.push(this.getZexSystemVariablesNode());
 
-                    const zzxEnumTypes = this.context.project.variables.enums;
-                    if (zzxEnumTypes.length) {
-                        children.push(this.getEnumerationsNode(zzxEnumTypes));
+                    const zexEnumTypes = this.context.project.variables.enums;
+                    if (zexEnumTypes.length) {
+                        children.push(this.getEnumerationsNode(zexEnumTypes));
                     }
 
-                    children.push(this.getZzxPackageInfoNode());
+                    children.push(this.getZexPackageInfoNode());
                 } else {
                     children.push(this.getFlowSystemVariablesNode());
 
@@ -822,17 +822,17 @@ const SelectItemDialog = observer(
             });
         }
 
-        getZzxSystemVariablesNode(): ITreeNode<string> {
+        getZexSystemVariablesNode(): ITreeNode<string> {
             return {
-                id: "zzx-system-variables",
-                label: _("zzx.expr.systemVariables", "System variables"),
-                children: ZZX_SYSTEM_VARIABLES.map(variable => ({
+                id: "zex-system-variables",
+                label: _("zex.expr.systemVariables", "System variables"),
+                children: ZEX_SYSTEM_VARIABLES.map(variable => ({
                     id: variable.name,
                     label: (
                         <>
                             <span className="name">{variable.name}</span>
                             <span className="type">
-                                {_("zzx.expr." + variable.id, variable.label)}
+                                {_("zex.expr." + variable.id, variable.label)}
                             </span>
                         </>
                     ),
@@ -846,17 +846,17 @@ const SelectItemDialog = observer(
             };
         }
 
-        getZzxPackageInfoNode(): ITreeNode<string> {
+        getZexPackageInfoNode(): ITreeNode<string> {
             return {
-                id: "zzx-package-info",
-                label: _("zzx.expr.packageInfo", "Package"),
-                children: ZZX_PACKAGE_CONSTANTS.map(constant => ({
+                id: "zex-package-info",
+                label: _("zex.expr.packageInfo", "Package"),
+                children: ZEX_PACKAGE_CONSTANTS.map(constant => ({
                     id: constant.name,
                     label: (
                         <>
                             <span className="name">{constant.name}</span>
                             <span className="type">
-                                {_("zzx.expr." + constant.id, constant.label) +
+                                {_("zex.expr." + constant.id, constant.label) +
                                     " - " +
                                     String(constant.value(this.context))}
                             </span>
@@ -1025,9 +1025,9 @@ const SelectItemDialog = observer(
                     label: "Built-in Functions",
                     children: Object.keys(builtInFunctions)
                         .filter(functionName => {
-                            // ZZX has no EEZ flow scripting
+                            // ZEX has no EEZ flow scripting
                             if (
-                                this.context.projectTypeTraits.isZZX &&
+                                this.context.projectTypeTraits.isZEX &&
                                 functionName.startsWith("Flow.")
                             ) {
                                 return false;

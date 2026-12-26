@@ -52,7 +52,7 @@ import type { LVGLPageRuntime } from "project-editor/lvgl/page-runtime";
 import type { LVGLBuild } from "project-editor/lvgl/build";
 import type { Page } from "project-editor/features/page/page";
 import type { LVGLWidget } from "project-editor/lvgl/widgets";
-import { isLvglRuntimeWidget } from "project-editor/zzx/zzx-family";
+import { isLvglRuntimeWidget } from "project-editor/zex/zex-family";
 import type { EditorFlowContext } from "project-editor/flow/editor/context";
 import { Svg } from "project-editor/flow/editor/render";
 import {
@@ -1464,7 +1464,7 @@ export const TimelineKeyframePropertyUI = observer(
                         {this.renderProperty("height")}
 
                         {(this.context.projectTypeTraits.isLVGL ||
-                            this.context.projectTypeTraits.isZZX) &&
+                            this.context.projectTypeTraits.isZEX) &&
                             this.renderProperty("scale", 0)}
 
                         {this.context.projectTypeTraits.isDashboard &&
@@ -1475,7 +1475,7 @@ export const TimelineKeyframePropertyUI = observer(
                         {this.context.projectTypeTraits.isDashboard &&
                             this.renderProperty("rotate", -360, 360)}
                         {(this.context.projectTypeTraits.isLVGL ||
-                            this.context.projectTypeTraits.isZZX) &&
+                            this.context.projectTypeTraits.isZEX) &&
                             this.renderProperty("rotate", -3600, 3600)}
 
                         {this.renderProperty("opacity", 0, 1)}

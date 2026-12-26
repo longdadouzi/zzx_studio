@@ -79,11 +79,11 @@ import {
 } from "project-editor/features/variable/defs";
 import { ProjectEditor } from "project-editor/project-editor-interface";
 import {
-    isZzxProject,
-    zzxAssignVariableAddr,
-    zzxFmtAddr
-} from "project-editor/zzx/zzx-addresses";
-import { ZzxAddrProperty } from "project-editor/zzx/addr-property";
+    isZexProject,
+    zexAssignVariableAddr,
+    zexFmtAddr
+} from "project-editor/zex/zex-addresses";
+import { ZexAddrProperty } from "project-editor/zex/addr-property";
 import { generalGroup } from "project-editor/ui-components/PropertyGrid/groups";
 import { RenderVariableStatusPropertyUI } from "project-editor/features/variable/global-variable-status";
 import { VARIABLE_ICON } from "project-editor/ui-components/icons";
@@ -355,7 +355,7 @@ export class Variable extends EezObject {
     persistent: boolean;
     native: boolean;
 
-    /** ZZX 地址：全局变量 0x1000 起，页内局部变量跟本页控件共用页内号段 */
+    /** ZEX 地址：全局变量 0x1000 起，页内局部变量跟本页控件共用页内号段 */
     addr?: number;
 
     constructor() {
@@ -402,9 +402,9 @@ export class Variable extends EezObject {
                 type: PropertyType.Number,
                 isOptional: true,
                 disabled: () => true,
-                propertyGridRowComponent: ZzxAddrProperty,
+                propertyGridRowComponent: ZexAddrProperty,
                 hideInPropertyGrid: (variable: Variable) =>
-                    !isZzxProject(variable),
+                    !isZexProject(variable),
                 hideInDocumentation: "all"
             },
             {
@@ -563,7 +563,7 @@ export class Variable extends EezObject {
                             className="font-monospace"
                             style={{ opacity: 0.5, marginLeft: 8 }}
                         >
-                            @{zzxFmtAddr(variable.addr)}
+                            @{zexFmtAddr(variable.addr)}
                         </em>
                     )}
                     <em
@@ -628,14 +628,14 @@ export class Variable extends EezObject {
                         },
                         {
                             name: "stringLength",
-                            displayName: project.projectTypeTraits.isZZX
-                                ? _("zzx.variable.stringLength", "String length (bytes)")
+                            displayName: project.projectTypeTraits.isZEX
+                                ? _("zex.variable.stringLength", "String length (bytes)")
                                 : "String length",
                             type: "number",
                             validators: [validators.required],
                             visible: (values: any) =>
                                 (project.projectTypeTraits.isEezFlowLite ||
-                                    project.projectTypeTraits.isZZX) &&
+                                    project.projectTypeTraits.isZEX) &&
                                 values.type == "string" &&
                                 !values.native
                         },
@@ -817,7 +817,7 @@ export class Variable extends EezObject {
             ) {
                 variable.native = false;
             }
-            zzxAssignVariableAddr(variable);
+            zexAssignVariableAddr(variable);
         }
     };
 

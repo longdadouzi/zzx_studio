@@ -51,7 +51,7 @@ import {
     isLVGLProject,
     isNotV1Project,
     isV1Project,
-    isZZXV1Project
+    isZEXV1Project
 } from "project-editor/project/project-type-traits";
 
 import type { Project } from "project-editor/project/project";
@@ -84,10 +84,10 @@ import { ProjectContext } from "project-editor/project/context";
 
 ////////////////////////////////////////////////////////////////////////////////
 
-// ZZX fonts are rendered with 1, 2 or 4 bits per pixel, while the
+// ZEX fonts are rendered with 1, 2 or 4 bits per pixel, while the
 // LVGL fonts can use up to 8 bits per pixel
 export function getFontBppEnumItems(object: IEezObject) {
-    return isZZXV1Project(object) ? [1, 2, 4] : [1, 2, 4, 8];
+    return isZEXV1Project(object) ? [1, 2, 4] : [1, 2, 4, 8];
 }
 
 export class GlyphSource extends EezObject {
@@ -476,7 +476,7 @@ export class Glyph extends EezObject {
             const project = ProjectEditor.getProject(this);
             const isLVGL =
                 project.projectTypeTraits.isLVGL ||
-                project.projectTypeTraits.isZZX;
+                project.projectTypeTraits.isZEX;
 
             ctx.fillStyle = settingsController.isDarkTheme ? "white" : "black";
             for (let y = 0; y < height; y++) {
@@ -1907,18 +1907,18 @@ export class Font extends EezObject {
 
             const projectStore = getProjectStore(parent);
 
-            // ZZX projects reuse the LVGL font pipeline entirely: the same
+            // ZEX projects reuse the LVGL font pipeline entirely: the same
             // "New Font" dialog, the same font object layout (lvglRanges /
             // lvglSymbols) and the same LVGL font converter at build time.
             const isLVGL =
                 projectStore.projectTypeTraits.isLVGL ||
-                projectStore.projectTypeTraits.isZZX;
+                projectStore.projectTypeTraits.isZEX;
 
             let values = isLVGL
                 ? {
                       size: 14,
-                      // ZZX fonts are rendered with max. 4 bits per pixel
-                      bpp: projectStore.projectTypeTraits.isZZXV1
+                      // ZEX fonts are rendered with max. 4 bits per pixel
+                      bpp: projectStore.projectTypeTraits.isZEXV1
                           ? 4
                           : getLvglDefaultFontBpp(parent),
                       ranges: "32-127",

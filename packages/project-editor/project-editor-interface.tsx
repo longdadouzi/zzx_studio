@@ -95,33 +95,33 @@ import type {
     LVGLDropdownWidget
 } from "project-editor/lvgl/widgets";
 import type {
-    ZzxWidget,
-    ZzxScreenWidget,
-    ZzxContainerWidget,
-    ZzxPanelWidget,
-    ZzxUserWidgetWidget,
-    ZzxTabWidget,
-    ZzxRollerWidget,
-    ZzxButtonMatrixWidget,
-    ZzxLedWidget,
-    ZzxTabviewWidget,
-    ZzxDropdownWidget
-} from "project-editor/zzx/widgets/internal";
+    ZexWidget,
+    ZexScreenWidget,
+    ZexContainerWidget,
+    ZexPanelWidget,
+    ZexUserWidgetWidget,
+    ZexTabWidget,
+    ZexRollerWidget,
+    ZexButtonMatrixWidget,
+    ZexLedWidget,
+    ZexTabviewWidget,
+    ZexDropdownWidget
+} from "project-editor/zex/widgets/internal";
 import type {
-    ZzxV3Widget,
-    ZzxV3ScreenWidget,
-    ZzxV3ContainerWidget,
-    ZzxV3PanelWidget,
-    ZzxV3UserWidgetWidget,
-    ZzxV3TabWidget,
-    ZzxV3RollerWidget,
-    ZzxV3ButtonMatrixWidget,
-    ZzxV3LedWidget,
-    ZzxV3TabviewWidget,
-    ZzxV3DropdownWidget
-} from "project-editor/zzx-v3/widgets/internal";
+    ZexV3Widget,
+    ZexV3ScreenWidget,
+    ZexV3ContainerWidget,
+    ZexV3PanelWidget,
+    ZexV3UserWidgetWidget,
+    ZexV3TabWidget,
+    ZexV3RollerWidget,
+    ZexV3ButtonMatrixWidget,
+    ZexV3LedWidget,
+    ZexV3TabviewWidget,
+    ZexV3DropdownWidget
+} from "project-editor/zex-v3/widgets/internal";
 import type { LVGLStyle } from "project-editor/lvgl/style";
-import type { ZzxStyle } from "project-editor/zzx/style";
+import type { ZexStyle } from "project-editor/zex/style";
 import type { Property } from "project-editor/ui-components/PropertyGrid/Property";
 import type { getProjectStore } from "project-editor/store";
 
@@ -139,12 +139,12 @@ import type { FlowTabState } from "project-editor/flow/flow-tab-state";
 import type { Color, ThemeColorsClipboardData } from "project-editor/features/style/theme";
 import type { UserProperty } from "project-editor/flow/user-property";
 import type { LVGLActionComponent } from "project-editor/lvgl/actions";
-import type { ZzxActionComponent } from "project-editor/zzx/actions";
+import type { ZexActionComponent } from "project-editor/zex/actions";
 import type { FlowEditor } from "project-editor/flow/editor/editor";
 import type { newComponentMenuItem } from "project-editor/flow/editor/ComponentsPalette";
 
 import type { LVGLPageEditorRuntime } from "project-editor/lvgl/page-runtime";
-import type { ZzxPageEditorRuntime } from "project-editor/zzx/page-runtime";
+import type { ZexPageEditorRuntime } from "project-editor/zex/page-runtime";
 
 export interface IProjectEditor {
     homeTabs?: Tabs;
@@ -202,32 +202,32 @@ export interface IProjectEditor {
     LVGLLedWidgetClass: typeof LVGLLedWidget;
     LVGLStyleClass: typeof LVGLStyle;
     LVGLActionComponentClass: typeof LVGLActionComponent;
-    ZzxWidgetClass: typeof ZzxWidget;
-    ZzxScreenWidgetClass: typeof ZzxScreenWidget;
-    ZzxContainerWidgetClass: typeof ZzxContainerWidget;
-    ZzxPanelWidgetClass: typeof ZzxPanelWidget;
-    ZzxUserWidgetWidgetClass: typeof ZzxUserWidgetWidget;
-    ZzxTabviewWidgetClass: typeof ZzxTabviewWidget;
-    ZzxTabWidgetClass: typeof ZzxTabWidget;
-    ZzxDropdownWidgetClass: typeof ZzxDropdownWidget;
-    ZzxRollerWidgetClass: typeof ZzxRollerWidget;
-    ZzxButtonMatrixWidgetClass: typeof ZzxButtonMatrixWidget;
-    ZzxLedWidgetClass: typeof ZzxLedWidget;
-    ZzxV3WidgetClass: typeof ZzxV3Widget;
-    ZzxV3ScreenWidgetClass: typeof ZzxV3ScreenWidget;
-    ZzxV3ContainerWidgetClass: typeof ZzxV3ContainerWidget;
-    ZzxV3PanelWidgetClass: typeof ZzxV3PanelWidget;
-    ZzxV3UserWidgetWidgetClass: typeof ZzxV3UserWidgetWidget;
-    ZzxV3TabviewWidgetClass: typeof ZzxV3TabviewWidget;
-    ZzxV3TabWidgetClass: typeof ZzxV3TabWidget;
-    ZzxV3DropdownWidgetClass: typeof ZzxV3DropdownWidget;
-    ZzxV3RollerWidgetClass: typeof ZzxV3RollerWidget;
-    ZzxV3ButtonMatrixWidgetClass: typeof ZzxV3ButtonMatrixWidget;
-    ZzxV3LedWidgetClass: typeof ZzxV3LedWidget;
-    ZzxStyleClass: typeof ZzxStyle;
-    ZzxActionComponentClass: typeof ZzxActionComponent;
+    ZexWidgetClass: typeof ZexWidget;
+    ZexScreenWidgetClass: typeof ZexScreenWidget;
+    ZexContainerWidgetClass: typeof ZexContainerWidget;
+    ZexPanelWidgetClass: typeof ZexPanelWidget;
+    ZexUserWidgetWidgetClass: typeof ZexUserWidgetWidget;
+    ZexTabviewWidgetClass: typeof ZexTabviewWidget;
+    ZexTabWidgetClass: typeof ZexTabWidget;
+    ZexDropdownWidgetClass: typeof ZexDropdownWidget;
+    ZexRollerWidgetClass: typeof ZexRollerWidget;
+    ZexButtonMatrixWidgetClass: typeof ZexButtonMatrixWidget;
+    ZexLedWidgetClass: typeof ZexLedWidget;
+    ZexV3WidgetClass: typeof ZexV3Widget;
+    ZexV3ScreenWidgetClass: typeof ZexV3ScreenWidget;
+    ZexV3ContainerWidgetClass: typeof ZexV3ContainerWidget;
+    ZexV3PanelWidgetClass: typeof ZexV3PanelWidget;
+    ZexV3UserWidgetWidgetClass: typeof ZexV3UserWidgetWidget;
+    ZexV3TabviewWidgetClass: typeof ZexV3TabviewWidget;
+    ZexV3TabWidgetClass: typeof ZexV3TabWidget;
+    ZexV3DropdownWidgetClass: typeof ZexV3DropdownWidget;
+    ZexV3RollerWidgetClass: typeof ZexV3RollerWidget;
+    ZexV3ButtonMatrixWidgetClass: typeof ZexV3ButtonMatrixWidget;
+    ZexV3LedWidgetClass: typeof ZexV3LedWidget;
+    ZexStyleClass: typeof ZexStyle;
+    ZexActionComponentClass: typeof ZexActionComponent;
     LVGLPageEditorRuntimeClass: typeof LVGLPageEditorRuntime;
-    ZzxPageEditorRuntimeClass: typeof ZzxPageEditorRuntime;
+    ZexPageEditorRuntimeClass: typeof ZexPageEditorRuntime;
     getProject: typeof getProject;
     getProjectStore: typeof getProjectStore;
     getFlow: typeof getFlow;

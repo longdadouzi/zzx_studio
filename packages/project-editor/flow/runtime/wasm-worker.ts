@@ -22,7 +22,7 @@ import { DashboardComponentContext } from "project-editor/flow/runtime/worker-da
 
 import { isArray } from "eez-studio-shared/util";
 import { getLvglWasmFlowRuntimeConstructor } from "project-editor/lvgl/lvgl-versions";
-import { getZzxWasmFlowRuntimeConstructor } from "project-editor/zzx/wasm";
+import { getZzxWasmFlowRuntimeConstructor } from "project-editor/zex/wasm";
 import { runInAction } from "mobx";
 import deepEqual from "fast-deep-equal";
 import { LVGLVersion } from "project-editor/project/project";
@@ -729,7 +729,7 @@ export function createWasmWorker(
     debuggerMessageSubsciptionFilter: number,
     postWorkerToRenderMessage: (data: WorkerToRenderMessage) => void,
     lvglVersion: LVGLVersion | undefined,
-    isZzx: boolean,
+    isZex: boolean,
     displayWidth: number,
     displayHeight: number,
     darkTheme: boolean,
@@ -752,7 +752,7 @@ export function createWasmWorker(
     let WasmFlowRuntime: IWasmFlowRuntime;
 
     if (lvglVersion != undefined) {
-        WasmFlowRuntime = (isZzx
+        WasmFlowRuntime = (isZex
             ? getZzxWasmFlowRuntimeConstructor()
             : getLvglWasmFlowRuntimeConstructor(lvglVersion))(
             postWorkerToRenderMessage

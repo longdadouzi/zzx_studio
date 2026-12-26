@@ -1,18 +1,18 @@
-export const PROJECT_FILE_EXT = "zzx-project";
-export const PROJECT_FILE_EXTENSION = ".zzx-project";
-export const DEFAULT_PROJECTS_FOLDER = "zzx";
+export const PROJECT_FILE_EXT = "zex-project";
+export const PROJECT_FILE_EXTENSION = ".zex-project";
+export const DEFAULT_PROJECTS_FOLDER = "zex";
 export const LEGACY_PROJECT_FILE_EXT = "eez-project";
 export const LEGACY_PROJECT_FILE_EXTENSION = ".eez-project";
 export const DASHBOARD_FILE_EXT = "eez-dashboard";
 export const DASHBOARD_FILE_EXTENSION = ".eez-dashboard";
 
 export const PROJECT_OPEN_FILE_FILTER = {
-    name: "ZZX Project",
+    name: "ZEX Project",
     extensions: [PROJECT_FILE_EXT, LEGACY_PROJECT_FILE_EXT]
 };
 
 export const PROJECT_SAVE_FILE_FILTER = {
-    name: "ZZX Project",
+    name: "ZEX Project",
     extensions: [PROJECT_FILE_EXT]
 };
 
@@ -41,7 +41,7 @@ export function migrateProjectsFolder(location: string | undefined) {
     }
     return location
         .replace(/eez-projects/g, DEFAULT_PROJECTS_FOLDER)
-        .replace(/zzx-projects/g, DEFAULT_PROJECTS_FOLDER);
+        .replace(/zex-projects/g, DEFAULT_PROJECTS_FOLDER);
 }
 
 export function getProjectFileExtension(filePath: string) {

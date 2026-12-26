@@ -11,15 +11,15 @@ import * as notification from "eez-studio-ui/notification";
 
 import type { ExampleProject } from "project-editor/project/ui/Wizard";
 
-// TODO(zhangzx): re-enable when ZZX remote example catalog is ready.
+// TODO(zhangzx): re-enable when ZEX remote example catalog is ready.
 // When set to true, the app will try to fetch catalog from the remote URL
 // declared below on startup and on `checkNewVersionOfCatalog`.
 // For now, the app starts with an empty local catalog.
 const REMOTE_CATALOG_ENABLED = false;
 
-// ZZX Studio: remote example catalog URLs (pointed at the upstream EEZ repo)
+// ZEX Studio: remote example catalog URLs (pointed at the upstream EEZ repo)
 // are intentionally not defined here. When REMOTE_CATALOG_ENABLED is flipped
-// back to true, set these to ZZX's own example repository URLs.
+// back to true, set these to ZEX's own example repository URLs.
 const CATALOG_VERSION_DOWNLOAD_URL = "";
 
 const CATALOG_DOWNLOAD_URL = "";

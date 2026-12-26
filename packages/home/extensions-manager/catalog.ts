@@ -11,15 +11,15 @@ import * as notification from "eez-studio-ui/notification";
 
 import { IExtension } from "eez-studio-shared/extensions/extension";
 
-// TODO(zhangzx): re-enable when ZZX remote extensions catalog is ready.
+// TODO(zhangzx): re-enable when ZEX remote extensions catalog is ready.
 // When set to true, the app will try to fetch the catalog from the remote URL
 // declared below on startup and on `checkNewVersionOfCatalog`.
 // For now, the app starts with whatever was last cached locally (or empty).
 const REMOTE_CATALOG_ENABLED = false;
 
-// ZZX Studio: remote extensions catalog URLs (pointed at the upstream EEZ repo)
+// ZEX Studio: remote extensions catalog URLs (pointed at the upstream EEZ repo)
 // are intentionally not defined here. When REMOTE_CATALOG_ENABLED is flipped
-// back to true, set these to ZZX's own extension repository URLs.
+// back to true, set these to ZEX's own extension repository URLs.
 export const DEFAULT_EXTENSIONS_CATALOG_VERSION_DOWNLOAD_URL = "";
 
 export const DEFAULT_EXTENSIONS_CATALOG_DOWNLOAD_URL = "";

@@ -61,7 +61,7 @@ export class UseDashboardProject extends EezObject {
                 name: "projectFilePath",
                 type: PropertyType.RelativeFile,
                 fileFilters: [
-                    { name: "ZZX Project", extensions: ["zzx-project", "eez-project"] },
+                    { name: "ZEX Project", extensions: ["zex-project", "eez-project"] },
                     { name: "All Files", extensions: ["*"] }
                 ],
                 isOptional: false

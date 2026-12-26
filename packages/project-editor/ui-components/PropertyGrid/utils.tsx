@@ -20,7 +20,7 @@ import { isArray } from "eez-studio-shared/util";
 
 ////////////////////////////////////////////////////////////////////////////////
 
-/** 属性默认值：常量，或按工程算的函数（ZZX 的专有外观属性按深浅主题给） */
+/** 属性默认值：常量，或按工程算的函数（ZEX 的专有外观属性按深浅主题给） */
 export function getPropertyDefaultValue(
     propertyInfo: PropertyInfo,
     project: any

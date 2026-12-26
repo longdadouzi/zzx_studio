@@ -489,14 +489,14 @@ const feature: ProjectEditorFeature = {
     type: PropertyType.Object,
     typeClass: LVGLGroups,
     icon: "material:view_compact",
-    // ZZX V1 项目下隐藏
+    // ZEX V1 项目下隐藏
     enumerable: object => {
         try {
             const projectStore = (object as any)._store;
             if (!projectStore) {
                 return true;
             }
-            return !(projectStore.projectTypeTraits as any).isZZXV1;
+            return !(projectStore.projectTypeTraits as any).isZEXV1;
         } catch (e) {
             return true;
         }

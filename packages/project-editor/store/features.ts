@@ -27,9 +27,9 @@ import textsFeature from "project-editor/features/texts";
 import readmeFeature from "project-editor/features/readme";
 import diffFeature from "project-editor/features/changes";
 import jsonStylesFeature from "project-editor/lvgl/style";
-import zzxStylesFeature from "project-editor/zzx/style";
+import zexStylesFeature from "project-editor/zex/style";
 import lvglGroupsFeature from "project-editor/lvgl/groups";
-import zzxCommandsFeature from "project-editor/features/zzx-commands/zzx-commands";
+import zexCommandsFeature from "project-editor/features/zex-commands/zex-commands";
 
 export type BuildResult = { [key: string]: string };
 
@@ -71,7 +71,7 @@ let features: ProjectEditorFeature[] = [
     variableFeature,
     styleFeature,
     jsonStylesFeature,
-    zzxStylesFeature,
+    zexStylesFeature,
     fontFeature,
     bitmapFeature,
     textsFeature,
@@ -83,7 +83,7 @@ let features: ProjectEditorFeature[] = [
     diffFeature,
     readmeFeature,
     lvglGroupsFeature,
-    zzxCommandsFeature
+    zexCommandsFeature
 ];
 
 export function getProjectFeatures() {

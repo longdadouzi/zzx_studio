@@ -16,7 +16,7 @@ import type { ProjectStore } from "project-editor/store";
 import { ImportDirective, Project } from "project-editor/project/project";
 import { loadProject } from "project-editor/store/serialization";
 import { ProjectEditor } from "project-editor/project-editor-interface";
-import { zzxBackfillAddresses } from "project-editor/zzx/zzx-addresses";
+import { zexBackfillAddresses } from "project-editor/zex/zex-addresses";
 import type { Style } from "project-editor/features/style/style";
 import { isValidUrl } from "project-editor/core/util";
 import {
@@ -264,11 +264,11 @@ export class OpenProjectsManager {
             // 补地址失败不能连累整个工程打不开，缺的下次打开再补
             if (!project._isReadOnly) {
                 try {
-                    runInAction(() => zzxBackfillAddresses(project));
+                    runInAction(() => zexBackfillAddresses(project));
                 } catch (err) {
-                    console.error("zzxBackfillAddresses failed", err);
+                    console.error("zexBackfillAddresses failed", err);
                     notification.error(
-                        `Failed to backfill ZZX addresses: ${err}`
+                        `Failed to backfill ZEX addresses: ${err}`
                     );
                 }
             }

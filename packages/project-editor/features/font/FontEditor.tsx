@@ -104,7 +104,7 @@ export const FontEditor = observer(
         onBrowseGlyph = (glyph: Glyph) => {
             if (
                 this.context.projectTypeTraits.isLVGL ||
-                this.context.projectTypeTraits.isZZX
+                this.context.projectTypeTraits.isZEX
             ) {
                 return;
             }
@@ -590,7 +590,7 @@ export const FontEditor = observer(
                         onAddGlyph={this.onAddGlyph}
                         onEditGlyphs={
                             this.context.projectTypeTraits.isLVGL ||
-                            this.context.projectTypeTraits.isZZX
+                            this.context.projectTypeTraits.isZEX
                                 ? () => onEditGlyphs(this.font)
                                 : undefined
                         }
@@ -724,7 +724,7 @@ const GlyphEditor = observer(
         onMouseDown = (event: any) => {
             if (
                 this.context.projectTypeTraits.isLVGL ||
-                this.context.projectTypeTraits.isZZX
+                this.context.projectTypeTraits.isZEX
             ) {
                 return;
             }
@@ -742,7 +742,7 @@ const GlyphEditor = observer(
         onMouseMove = (event: any) => {
             if (
                 this.context.projectTypeTraits.isLVGL ||
-                this.context.projectTypeTraits.isZZX
+                this.context.projectTypeTraits.isZEX
             ) {
                 return;
             }
@@ -765,7 +765,7 @@ const GlyphEditor = observer(
         onMouseUp = (event: any) => {
             if (
                 this.context.projectTypeTraits.isLVGL ||
-                this.context.projectTypeTraits.isZZX
+                this.context.projectTypeTraits.isZEX
             ) {
                 return;
             }

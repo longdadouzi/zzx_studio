@@ -48,7 +48,7 @@ import {
     getLvglStylePropCode,
     getLvglWasmFlowRuntimeConstructor
 } from "project-editor/lvgl/lvgl-versions";
-import { getZzxWasmFlowRuntimeConstructor } from "project-editor/zzx/wasm";
+import { getZzxWasmFlowRuntimeConstructor } from "project-editor/zex/wasm";
 import type { IFlowContext } from "project-editor/flow/flow-interfaces";
 import {
     LVGLStylePropCode,
@@ -73,8 +73,8 @@ import { SimulatorLVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { ColorFormat } from "project-editor/features/style/color-format";
 import {
     cacheLvglFrame,
-    renderZzxV3SpectrumOverlay
-} from "project-editor/zzx-v3/spectrum-overlay";
+    renderZexV3SpectrumOverlay
+} from "project-editor/zex-v3/spectrum-overlay";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -173,9 +173,9 @@ export abstract class LVGLPageRuntime {
         return this.projectStore.project;
     }
 
-    /* ZZX 工程用自建的 zzxV3 wasm，里面带 ZZX 自己的控件 */
+    /* ZEX 工程用自建的 zexV3 wasm，里面带 ZEX 自己的控件 */
     get wasmFlowRuntimeConstructor() {
-        return this.projectStore.projectTypeTraits.isZZX
+        return this.projectStore.projectTypeTraits.isZEX
             ? getZzxWasmFlowRuntimeConstructor()
             : getLvglWasmFlowRuntimeConstructor(this.lvglVersion);
     }
@@ -941,7 +941,7 @@ export class LVGLPageEditorRuntime extends LVGLPageRuntime {
             }
         }
 
-        renderZzxV3SpectrumOverlay(this.ctx, this.page, this);
+        renderZexV3SpectrumOverlay(this.ctx, this.page, this);
 
         this.requestAnimationFrameId = window.requestAnimationFrame(this.tick);
     };
@@ -1076,7 +1076,7 @@ export class LVGLNonActivePageViewerRuntime extends LVGLPageRuntime {
             cacheLvglFrame(this, imgData);
         }
 
-        renderZzxV3SpectrumOverlay(this.ctx, this.page, this);
+        renderZexV3SpectrumOverlay(this.ctx, this.page, this);
 
         this.requestAnimationFrameId = window.requestAnimationFrame(this.tick);
     };

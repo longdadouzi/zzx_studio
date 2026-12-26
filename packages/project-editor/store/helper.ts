@@ -1003,7 +1003,7 @@ export function isLVGLCreateInProgress(flow: Flow) {
 
     return (
         (projectStore.projectTypeTraits.isLVGL ||
-            projectStore.projectTypeTraits.isZZX) &&
+            projectStore.projectTypeTraits.isZEX) &&
         flow instanceof ProjectEditor.PageClass &&
         (!flow._lvglRuntime || !flow._lvglObj)
     );

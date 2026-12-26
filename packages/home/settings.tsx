@@ -127,28 +127,28 @@ const setShowComponentsPaletteInProjectEditor = function (value: boolean) {
 
 ////////////////////////////////////////////////////////////////////////////////
 
-const getZzxSerialPort = function () {
-    return ipcRenderer.sendSync("getZzxSerialPort");
+const getZexSerialPort = function () {
+    return ipcRenderer.sendSync("getZexSerialPort");
 };
 
-const setZzxSerialPort = function (value: string) {
-    ipcRenderer.send("setZzxSerialPort", value);
+const setZexSerialPort = function (value: string) {
+    ipcRenderer.send("setZexSerialPort", value);
 };
 
-const getZzxBaud = function () {
-    return ipcRenderer.sendSync("getZzxBaud");
+const getZexBaud = function () {
+    return ipcRenderer.sendSync("getZexBaud");
 };
 
-const setZzxBaud = function (value: number) {
-    ipcRenderer.send("setZzxBaud", value);
+const setZexBaud = function (value: number) {
+    ipcRenderer.send("setZexBaud", value);
 };
 
-const getZzxUpgradeBaud = function () {
-    return ipcRenderer.sendSync("getZzxUpgradeBaud");
+const getZexUpgradeBaud = function () {
+    return ipcRenderer.sendSync("getZexUpgradeBaud");
 };
 
-const setZzxUpgradeBaud = function (value: number) {
-    ipcRenderer.send("setZzxUpgradeBaud", value);
+const setZexUpgradeBaud = function (value: number) {
+    ipcRenderer.send("setZexUpgradeBaud", value);
 };
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -175,9 +175,9 @@ class SettingsController {
     _showComponentsPaletteInProjectEditor: boolean =
         getShowComponentsPaletteInProjectEditor();
 
-    _zzxSerialPort: string = getZzxSerialPort();
-    _zzxBaud: number = getZzxBaud();
-    _zzxUpgradeBaud: number = getZzxUpgradeBaud();
+    _zzxSerialPort: string = getZexSerialPort();
+    _zzxBaud: number = getZexBaud();
+    _zzxUpgradeBaud: number = getZexUpgradeBaud();
 
     constructor() {
         this.pythonUseCustomPath =
@@ -493,31 +493,31 @@ class SettingsController {
         setShowComponentsPaletteInProjectEditor(value);
     }
 
-    get zzxSerialPort() {
+    get zexSerialPort() {
         return this._zzxSerialPort;
     }
 
-    set zzxSerialPort(value: string) {
+    set zexSerialPort(value: string) {
         this._zzxSerialPort = value;
-        setZzxSerialPort(value);
+        setZexSerialPort(value);
     }
 
-    get zzxBaud() {
+    get zexBaud() {
         return this._zzxBaud;
     }
 
-    set zzxBaud(value: number) {
+    set zexBaud(value: number) {
         this._zzxBaud = value;
-        setZzxBaud(value);
+        setZexBaud(value);
     }
 
-    get zzxUpgradeBaud() {
+    get zexUpgradeBaud() {
         return this._zzxUpgradeBaud;
     }
 
-    set zzxUpgradeBaud(value: number) {
+    set zexUpgradeBaud(value: number) {
         this._zzxUpgradeBaud = value;
-        setZzxUpgradeBaud(value);
+        setZexUpgradeBaud(value);
     }
 }
 
@@ -1030,7 +1030,7 @@ const TemplateSettings = observer(
                                     <tr>
                                         <td>Repository</td>
                                         <td>
-                                            {/* ZZX Studio: removed upstream EEZ templates repo link */}
+                                            {/* ZEX Studio: removed upstream EEZ templates repo link */}
                                         </td>
                                     </tr>
                                 </>

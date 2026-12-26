@@ -117,7 +117,7 @@ import { Variable } from "project-editor/features/variable/variable";
 import { ArrayProperty } from "project-editor/ui-components/PropertyGrid/ArrayElementProperty";
 import { EmbeddedPropertyGrid } from "project-editor/ui-components/PropertyGrid/EmbeddedPropertyGrid";
 import { LVGLStyle } from "project-editor/lvgl/style";
-import { ZzxStyle } from "project-editor/zzx/style";
+import { ZexStyle } from "project-editor/zex/style";
 import { Property } from "./ui-components/PropertyGrid/Property";
 import { getProjectStore } from "project-editor/store";
 
@@ -136,57 +136,57 @@ import { FlowTabState } from "project-editor/flow/flow-tab-state";
 import { Color, ThemeColorsClipboardData } from "project-editor/features/style/theme";
 import { UserProperty } from "./flow/user-property";
 import { LVGLActionComponent } from "project-editor/lvgl/actions";
-import { ZzxActionComponent } from "project-editor/zzx/actions";
-import "project-editor/zzx/setvalue-action";
-import "project-editor/zzx/trigger-action";
-import "project-editor/zzx/encoder-action";
-import "project-editor/zzx/swipe-action";
-import "project-editor/zzx/keylist-action";
-import "project-editor/zzx/send-data-action";
-import "project-editor/zzx/recv-data-action";
-import "project-editor/zzx/meter-action";
-import "project-editor/zzx/pid-action";
-import "project-editor/zzx-v3/actions";
-import "project-editor/zzx-v3/encoder-action";
-import "project-editor/zzx-v3/swipe-action";
-import "project-editor/zzx-v3/keylist-action";
-import "project-editor/zzx-v3/send-data-action";
-import "project-editor/zzx-v3/recv-data-action";
-import "project-editor/zzx-v3/meter-action";
-import "project-editor/zzx-v3/pid-action";
-import "project-editor/zzx/widgets";
-import "project-editor/zzx-v3/widgets";
+import { ZexActionComponent } from "project-editor/zex/actions";
+import "project-editor/zex/setvalue-action";
+import "project-editor/zex/trigger-action";
+import "project-editor/zex/encoder-action";
+import "project-editor/zex/swipe-action";
+import "project-editor/zex/keylist-action";
+import "project-editor/zex/send-data-action";
+import "project-editor/zex/recv-data-action";
+import "project-editor/zex/meter-action";
+import "project-editor/zex/pid-action";
+import "project-editor/zex-v3/actions";
+import "project-editor/zex-v3/encoder-action";
+import "project-editor/zex-v3/swipe-action";
+import "project-editor/zex-v3/keylist-action";
+import "project-editor/zex-v3/send-data-action";
+import "project-editor/zex-v3/recv-data-action";
+import "project-editor/zex-v3/meter-action";
+import "project-editor/zex-v3/pid-action";
+import "project-editor/zex/widgets";
+import "project-editor/zex-v3/widgets";
 import { FlowEditor } from "project-editor/flow/editor/editor";
 import { newComponentMenuItem } from "project-editor/flow/editor/ComponentsPalette";
 
 import { LVGLPageEditorRuntime } from "project-editor/lvgl/page-runtime";
-import { ZzxPageEditorRuntime } from "project-editor/zzx/page-runtime";
+import { ZexPageEditorRuntime } from "project-editor/zex/page-runtime";
 import {
-    ZzxWidget,
-    ZzxScreenWidget,
-    ZzxContainerWidget,
-    ZzxPanelWidget,
-    ZzxUserWidgetWidget,
-    ZzxTabWidget,
-    ZzxRollerWidget,
-    ZzxButtonMatrixWidget,
-    ZzxLedWidget,
-    ZzxTabviewWidget,
-    ZzxDropdownWidget
-} from "project-editor/zzx/widgets/internal";
+    ZexWidget,
+    ZexScreenWidget,
+    ZexContainerWidget,
+    ZexPanelWidget,
+    ZexUserWidgetWidget,
+    ZexTabWidget,
+    ZexRollerWidget,
+    ZexButtonMatrixWidget,
+    ZexLedWidget,
+    ZexTabviewWidget,
+    ZexDropdownWidget
+} from "project-editor/zex/widgets/internal";
 import {
-    ZzxV3Widget,
-    ZzxV3ScreenWidget,
-    ZzxV3ContainerWidget,
-    ZzxV3PanelWidget,
-    ZzxV3UserWidgetWidget,
-    ZzxV3TabWidget,
-    ZzxV3RollerWidget,
-    ZzxV3ButtonMatrixWidget,
-    ZzxV3LedWidget,
-    ZzxV3TabviewWidget,
-    ZzxV3DropdownWidget
-} from "project-editor/zzx-v3/widgets/internal";
+    ZexV3Widget,
+    ZexV3ScreenWidget,
+    ZexV3ContainerWidget,
+    ZexV3PanelWidget,
+    ZexV3UserWidgetWidget,
+    ZexV3TabWidget,
+    ZexV3RollerWidget,
+    ZexV3ButtonMatrixWidget,
+    ZexV3LedWidget,
+    ZexV3TabviewWidget,
+    ZexV3DropdownWidget
+} from "project-editor/zex-v3/widgets/internal";
 
 export async function createProjectEditor(
     homeTabs: Tabs | undefined,
@@ -265,31 +265,31 @@ export async function createProjectEditor(
         LVGLStyleClass: LVGLStyle,
         LVGLActionComponentClass: LVGLActionComponent,
         LVGLPageEditorRuntimeClass: LVGLPageEditorRuntime,
-        ZzxWidgetClass: ZzxWidget,
-        ZzxScreenWidgetClass: ZzxScreenWidget,
-        ZzxContainerWidgetClass: ZzxContainerWidget,
-        ZzxPanelWidgetClass: ZzxPanelWidget,
-        ZzxUserWidgetWidgetClass: ZzxUserWidgetWidget,
-        ZzxTabviewWidgetClass: ZzxTabviewWidget,
-        ZzxTabWidgetClass: ZzxTabWidget,
-        ZzxDropdownWidgetClass: ZzxDropdownWidget,
-        ZzxRollerWidgetClass: ZzxRollerWidget,
-        ZzxButtonMatrixWidgetClass: ZzxButtonMatrixWidget,
-        ZzxLedWidgetClass: ZzxLedWidget,
-        ZzxV3WidgetClass: ZzxV3Widget,
-        ZzxV3ScreenWidgetClass: ZzxV3ScreenWidget,
-        ZzxV3ContainerWidgetClass: ZzxV3ContainerWidget,
-        ZzxV3PanelWidgetClass: ZzxV3PanelWidget,
-        ZzxV3UserWidgetWidgetClass: ZzxV3UserWidgetWidget,
-        ZzxV3TabviewWidgetClass: ZzxV3TabviewWidget,
-        ZzxV3TabWidgetClass: ZzxV3TabWidget,
-        ZzxV3DropdownWidgetClass: ZzxV3DropdownWidget,
-        ZzxV3RollerWidgetClass: ZzxV3RollerWidget,
-        ZzxV3ButtonMatrixWidgetClass: ZzxV3ButtonMatrixWidget,
-        ZzxV3LedWidgetClass: ZzxV3LedWidget,
-        ZzxStyleClass: ZzxStyle,
-        ZzxActionComponentClass: ZzxActionComponent,
-        ZzxPageEditorRuntimeClass: ZzxPageEditorRuntime,
+        ZexWidgetClass: ZexWidget,
+        ZexScreenWidgetClass: ZexScreenWidget,
+        ZexContainerWidgetClass: ZexContainerWidget,
+        ZexPanelWidgetClass: ZexPanelWidget,
+        ZexUserWidgetWidgetClass: ZexUserWidgetWidget,
+        ZexTabviewWidgetClass: ZexTabviewWidget,
+        ZexTabWidgetClass: ZexTabWidget,
+        ZexDropdownWidgetClass: ZexDropdownWidget,
+        ZexRollerWidgetClass: ZexRollerWidget,
+        ZexButtonMatrixWidgetClass: ZexButtonMatrixWidget,
+        ZexLedWidgetClass: ZexLedWidget,
+        ZexV3WidgetClass: ZexV3Widget,
+        ZexV3ScreenWidgetClass: ZexV3ScreenWidget,
+        ZexV3ContainerWidgetClass: ZexV3ContainerWidget,
+        ZexV3PanelWidgetClass: ZexV3PanelWidget,
+        ZexV3UserWidgetWidgetClass: ZexV3UserWidgetWidget,
+        ZexV3TabviewWidgetClass: ZexV3TabviewWidget,
+        ZexV3TabWidgetClass: ZexV3TabWidget,
+        ZexV3DropdownWidgetClass: ZexV3DropdownWidget,
+        ZexV3RollerWidgetClass: ZexV3RollerWidget,
+        ZexV3ButtonMatrixWidgetClass: ZexV3ButtonMatrixWidget,
+        ZexV3LedWidgetClass: ZexV3LedWidget,
+        ZexStyleClass: ZexStyle,
+        ZexActionComponentClass: ZexActionComponent,
+        ZexPageEditorRuntimeClass: ZexPageEditorRuntime,
         getProject,
         getProjectStore,
         getFlow,

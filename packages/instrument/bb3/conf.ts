@@ -1,6 +1,6 @@
-// ZZX Studio: the BB3 instrument resources are not published by ZZX yet.
+// ZEX Studio: the BB3 instrument resources are not published by ZEX yet.
 // Keep these empty so the app never reaches the upstream EEZ repositories.
-// Set them to ZZX owned URLs to re-enable the BB3 firmware/script download.
+// Set them to ZEX owned URLs to re-enable the BB3 firmware/script download.
 export const FIRMWARE_RELEASES_URL = "";
 
 export const FIRMWARE_RELEASES_PAGE = "";

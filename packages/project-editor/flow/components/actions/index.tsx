@@ -145,15 +145,15 @@ import {
     UserPropertyValues,
     userPropertyValuesProperty
 } from "project-editor/flow/user-property";
-import { ZZX_ICON_START } from "project-editor/zzx/action-icons";
-import { ZZX_ICON_DELAY } from "project-editor/zzx/action-icons";
-import { ZZX_ICON_SWITCH } from "project-editor/zzx/action-icons";
-import { ZZX_ICON_COUNTER } from "project-editor/zzx/action-icons";
-import { ZZX_ICON_LOOP } from "project-editor/zzx/action-icons";
-import { ZZX_ICON_COMPARE } from "project-editor/zzx/action-icons";
-import { ZZX_ICON_SET_VARIABLE } from "project-editor/zzx/action-icons";
-import { isLvglOrZzxProjectType } from "project-editor/zzx/zzx-family";
-import { isZZXProject } from "project-editor/project/project-type-traits";
+import { ZEX_ICON_START } from "project-editor/zex/action-icons";
+import { ZEX_ICON_DELAY } from "project-editor/zex/action-icons";
+import { ZEX_ICON_SWITCH } from "project-editor/zex/action-icons";
+import { ZEX_ICON_COUNTER } from "project-editor/zex/action-icons";
+import { ZEX_ICON_LOOP } from "project-editor/zex/action-icons";
+import { ZEX_ICON_COMPARE } from "project-editor/zex/action-icons";
+import { ZEX_ICON_SET_VARIABLE } from "project-editor/zex/action-icons";
+import { isLvglOrZexProjectType } from "project-editor/zex/zex-family";
+import { isZEXProject } from "project-editor/project/project-type-traits";
 
 const NOT_NAMED_LABEL = "";
 
@@ -163,7 +163,7 @@ export class StartActionComponent extends ActionComponent {
     static classInfo = makeDerivedClassInfo(ActionComponent.classInfo, {
         flowComponentId: COMPONENT_TYPE_START_ACTION,
 
-        icon: ZZX_ICON_START,
+        icon: ZEX_ICON_START,
         componentHeaderColor: "#74c8ce"
     });
 
@@ -852,7 +852,7 @@ export class SetVariableActionComponent extends ActionComponent {
                 delete objectJS.value;
             }
         },
-        icon: ZZX_ICON_SET_VARIABLE,
+        icon: ZEX_ICON_SET_VARIABLE,
         componentHeaderColor: "#A6BBCF",
         defaultValue: {
             entries: [{}]
@@ -1055,7 +1055,7 @@ export class SwitchActionComponent extends ActionComponent {
                 defaultValue: []
             }
         ],
-        icon: ZZX_ICON_SWITCH,
+        icon: ZEX_ICON_SWITCH,
         componentHeaderColor: "#AAAA66",
         defaultValue: {
             tests: [{}]
@@ -1203,7 +1203,7 @@ export class CompareActionComponent extends ActionComponent {
                 propertyGridGroup: specificGroup
             }
         ],
-        icon: ZZX_ICON_COMPARE,
+        icon: ZEX_ICON_COMPARE,
         componentHeaderColor: "#AAAA66",
         defaultValue: {
             operator: "="
@@ -2562,7 +2562,7 @@ export class DelayActionComponent extends ActionComponent {
                 "integer"
             )
         ],
-        icon: ZZX_ICON_DELAY,
+        icon: ZEX_ICON_DELAY,
         componentHeaderColor: "#E6E0F8"
     });
 
@@ -2731,7 +2731,7 @@ export class CounterActionComponent extends ActionComponent {
                 "integer"
             )
         ],
-        icon: ZZX_ICON_COUNTER,
+        icon: ZEX_ICON_COUNTER,
         componentHeaderColor: "#E2D96E"
     });
 
@@ -2835,26 +2835,26 @@ export class LoopActionComponent extends ActionComponent {
             },
             {
                 name: "mode",
-                displayName: _("zzx.loop.mode", "Direction"),
+                displayName: _("zex.loop.mode", "Direction"),
                 type: PropertyType.Enum,
                 enumItems: (): EnumItem[] => [
                     {
                         id: "forward",
-                        label: _("zzx.loop.forward", "From to")
+                        label: _("zex.loop.forward", "From to")
                     },
                     {
                         id: "reverse",
-                        label: _("zzx.loop.reverse", "To from")
+                        label: _("zex.loop.reverse", "To from")
                     },
                     {
                         id: "pingpong",
-                        label: _("zzx.loop.pingpong", "There and back")
+                        label: _("zex.loop.pingpong", "There and back")
                     }
                 ],
                 enumDisallowUndefined: true,
                 propertyGridGroup: specificGroup,
                 hideInPropertyGrid: (component: LoopActionComponent) =>
-                    !isZZXProject(component)
+                    !isZEXProject(component)
             },
             {
                 name: "version",
@@ -2892,7 +2892,7 @@ export class LoopActionComponent extends ActionComponent {
             }
         },
 
-        icon: ZZX_ICON_LOOP,
+        icon: ZEX_ICON_LOOP,
         componentHeaderColor: "#E2D96E",
         defaultValue: {
             from: "0",
@@ -3005,7 +3005,7 @@ export class OnEventActionComponent extends ActionComponent {
         enabledInComponentPalette: (projectType: ProjectType) =>
             projectType !== ProjectType.LVGL &&
             projectType !== ProjectType.EEZ_GUI_LITE &&
-            projectType !== ProjectType.ZZX && projectType !== ProjectType.ZZX_V3,
+            projectType !== ProjectType.ZEX && projectType !== ProjectType.ZEX_V3,
 
         properties: [
             {
@@ -3097,7 +3097,7 @@ export class ShowPageActionComponent extends ActionComponent {
         flowComponentId: COMPONENT_TYPE_SHOW_PAGE_ACTION,
         componentPaletteGroupName: "GUI",
         enabledInComponentPalette: (projectType: ProjectType) =>
-            !isLvglOrZzxProjectType(projectType),
+            !isLvglOrZexProjectType(projectType),
         properties: [
             {
                 name: "page",
@@ -3190,7 +3190,7 @@ export class ShowMessageBoxActionComponent extends ActionComponent {
             projectType !== ProjectType.LVGL &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE &&
-            projectType !== ProjectType.ZZX && projectType !== ProjectType.ZZX_V3,
+            projectType !== ProjectType.ZEX && projectType !== ProjectType.ZEX_V3,
         properties: [
             {
                 name: "messageType",
@@ -3311,7 +3311,7 @@ export class ShowKeyboardActionComponent extends ActionComponent {
             projectType !== ProjectType.LVGL &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE &&
-            projectType !== ProjectType.ZZX && projectType !== ProjectType.ZZX_V3,
+            projectType !== ProjectType.ZEX && projectType !== ProjectType.ZEX_V3,
         properties: [
             makeExpressionProperty(
                 {
@@ -3442,7 +3442,7 @@ export class ShowKeypadActionComponent extends ActionComponent {
             projectType !== ProjectType.LVGL &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE &&
-            projectType !== ProjectType.ZZX && projectType !== ProjectType.ZZX_V3,
+            projectType !== ProjectType.ZEX && projectType !== ProjectType.ZEX_V3,
         properties: [
             makeExpressionProperty(
                 {
@@ -3572,7 +3572,7 @@ export class SelectLanguageActionComponent extends ActionComponent {
         enabledInComponentPalette: (projectType: ProjectType) =>
             projectType !== ProjectType.LVGL &&
             projectType !== ProjectType.EEZ_GUI_LITE &&
-            projectType !== ProjectType.ZZX && projectType !== ProjectType.ZZX_V3,
+            projectType !== ProjectType.ZEX && projectType !== ProjectType.ZEX_V3,
         properties: [
             makeExpressionProperty(
                 {
@@ -3631,7 +3631,7 @@ export class SetPageDirectionActionComponent extends ActionComponent {
         enabledInComponentPalette: (projectType: ProjectType) =>
             projectType !== ProjectType.LVGL &&
             projectType !== ProjectType.EEZ_GUI_LITE &&
-            projectType !== ProjectType.ZZX && projectType !== ProjectType.ZZX_V3,
+            projectType !== ProjectType.ZEX && projectType !== ProjectType.ZEX_V3,
         properties: [
             {
                 name: "direction",
@@ -3711,7 +3711,7 @@ export class OverrideStyleActionComponent extends ActionComponent {
             projectType !== ProjectType.LVGL &&
             projectType !== ProjectType.DASHBOARD &&
             projectType !== ProjectType.EEZ_GUI_LITE &&
-            projectType !== ProjectType.ZZX && projectType !== ProjectType.ZZX_V3,
+            projectType !== ProjectType.ZEX && projectType !== ProjectType.ZEX_V3,
         properties: [
             {
                 name: "fromStyle",

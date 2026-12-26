@@ -1,5 +1,5 @@
 /**
- * Internationalization (i18n) module for ZZX Studio
+ * Internationalization (i18n) module for ZEX Studio
  */
 
 import { getLocale } from "./i10n";

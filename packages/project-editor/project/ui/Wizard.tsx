@@ -44,21 +44,21 @@ import {
     LVGL_WITH_FLOW_PROJECT_ICON
 } from "project-editor/ui-components/icons";
 import {
-    ZZX_ICON_INTERFACE,
-    ZZX_ICON_PIXEL_STREAM
-} from "project-editor/zzx/project-icons";
+    ZEX_ICON_INTERFACE,
+    ZEX_ICON_PIXEL_STREAM
+} from "project-editor/zex/project-icons";
 import { examplesCatalog } from "project-editor/store/examples-catalog";
-import { ZZX_ICON_MODEL } from "project-editor/zzx/action-icons";
+import { ZEX_ICON_MODEL } from "project-editor/zex/action-icons";
 import {
-    ZZX_MODELS,
-    ZZX_TIERS,
-    zzxModelById,
-    zzxModelResolution,
-    zzxModelsOfTier,
-    zzxTierFolderId,
-    zzxTierIdFromFolder,
-    zzxTierName
-} from "project-editor/zzx/model-catalog";
+    ZEX_MODELS,
+    ZEX_TIERS,
+    zexModelById,
+    zexModelResolution,
+    zexModelsOfTier,
+    zexTierFolderId,
+    zexTierIdFromFolder,
+    zexTierName
+} from "project-editor/zex/model-catalog";
 
 import {
     LVGLVersion,
@@ -136,7 +136,7 @@ interface IProjectType {
 }
 
 // Helper function to get local path for bundled templates
-// For ZZX, templates are bundled at build/project-editor/templates/ — no network needed.
+// For ZEX, templates are bundled at build/project-editor/templates/ — no network needed.
 function getTemplatePathOrUrl(relativePath: string): string {
     // __dirname for Wizard.js is build/project-editor/project/ui/
     // templates/ is at build/project-editor/templates/ (two levels up from project/ui/)
@@ -161,14 +161,14 @@ async function loadTemplateFile(
 
 const SAVED_OPTIONS_VERSION = 12;
 
-/** zZX V3 的控件类名带 V3 中缀：模板里的 Zzx*Widget 全部换成 ZzxV3*Widget */
-function rewriteZzxV3WidgetTypes(node: any) {
+/** zEX V3 的控件类名带 V3 中缀：模板里的 Zex*Widget 全部换成 ZexV3*Widget */
+function rewriteZexV3WidgetTypes(node: any) {
     if (node == null || typeof node != "object") {
         return;
     }
 
     if (Array.isArray(node)) {
-        node.forEach(rewriteZzxV3WidgetTypes);
+        node.forEach(rewriteZexV3WidgetTypes);
         return;
     }
 
@@ -177,18 +177,18 @@ function rewriteZzxV3WidgetTypes(node: any) {
 
         if (
             typeof value == "string" &&
-            value.startsWith("Zzx") &&
-            !value.startsWith("ZzxV3")
+            value.startsWith("Zex") &&
+            !value.startsWith("ZexV3")
         ) {
-            // "Zzx" 是前缀：ZzxScreenWidget → ZzxV3ScreenWidget
-            node[key] = "ZzxV3" + value.substring(3);
+            // "Zex" 是前缀：ZexScreenWidget → ZexV3ScreenWidget
+            node[key] = "ZexV3" + value.substring(3);
         } else {
-            rewriteZzxV3WidgetTypes(value);
+            rewriteZexV3WidgetTypes(value);
         }
     }
 }
 
-// ZZX Studio: 暂时隐藏 LVGL 工程入口（代码保留，把这行改回 true 即恢复）
+// ZEX Studio: 暂时隐藏 LVGL 工程入口（代码保留，把这行改回 true 即恢复）
 const SHOW_LVGL_PROJECT_TYPES = false;
 
 enum SaveOptionsFlags {
@@ -199,14 +199,14 @@ enum SaveOptionsFlags {
 export class WizardModel {
     section: "templates" | "examples" = "templates";
     folder: string | undefined = "_allTemplates";
-    type: string | undefined = ProjectType.ZZX;
+    type: string | undefined = ProjectType.ZEX;
 
     static makeTemplatesWizardModel() {
         const wizardModel = new WizardModel();
 
         wizardModel.section = "templates";
         wizardModel.folder = "_allTemplates";
-        wizardModel.type = ProjectType.ZZX;
+        wizardModel.type = ProjectType.ZEX;
 
         wizardModel.location = getHomePath(DEFAULT_PROJECTS_FOLDER);
 
@@ -669,14 +669,14 @@ export class WizardModel {
     }
 
     /** 型号卡片：tierId 为空时返回全部型号 */
-    zzxModelProjectTypes(tierId?: string): IProjectType[] {
-        const models = tierId ? zzxModelsOfTier(tierId) : ZZX_MODELS;
+    zexModelProjectTypes(tierId?: string): IProjectType[] {
+        const models = tierId ? zexModelsOfTier(tierId) : ZEX_MODELS;
         return models.map(model => ({
             id: model.id,
-            projectType: PROJECT_TYPE_NAMES[ProjectType.ZZX],
-            image: ZZX_ICON_MODEL,
+            projectType: PROJECT_TYPE_NAMES[ProjectType.ZEX],
+            image: ZEX_ICON_MODEL,
             projectName: model.name,
-            description: zzxModelResolution(model),
+            description: zexModelResolution(model),
             displayWidth: model.width,
             displayHeight: model.height,
             // 每个型号一份模板：屏幕尺寸 / 圆屏已经烘焙在模板里
@@ -737,34 +737,34 @@ export class WizardModel {
                     )
                 }
             },
-            // 调试用：不绑型号，直接用 ZZX 模板，分辨率保持模板里的 800 x 480
+            // 调试用：不绑型号，直接用 ZEX 模板，分辨率保持模板里的 800 x 480
             {
-                id: ProjectType.ZZX,
-                projectType: PROJECT_TYPE_NAMES[ProjectType.ZZX],
-                image: ZZX_ICON_INTERFACE(128),
-                projectName: "zZX-超值型",
+                id: ProjectType.ZEX,
+                projectType: PROJECT_TYPE_NAMES[ProjectType.ZEX],
+                image: ZEX_ICON_INTERFACE(128),
+                projectName: "zEX-超值型",
                 description:
-                    "Start your new zZX-超值型 project development here.",
+                    "Start your new zEX-超值型 project development here.",
                 projectFileUrl: getTemplatePathOrUrl(
-                    "templates/v0.23.0/ZZX-1.0.eez-project"
+                    "templates/v0.23.0/ZEX-1.0.eez-project"
                 )
             },
-            // zZX V3：渲染后端是 LVGL 8，模板先沿用 zZX 那份
+            // zEX V3：渲染后端是 LVGL 8，模板先沿用 zEX 那份
             {
-                id: ProjectType.ZZX_V3,
-                projectType: PROJECT_TYPE_NAMES[ProjectType.ZZX_V3],
-                image: ZZX_ICON_PIXEL_STREAM(128),
-                projectName: _("zzx.v3.projectName", "zZX V3"),
+                id: ProjectType.ZEX_V3,
+                projectType: PROJECT_TYPE_NAMES[ProjectType.ZEX_V3],
+                image: ZEX_ICON_PIXEL_STREAM(128),
+                projectName: _("zex.v3.projectName", "zEX V3"),
                 description: _(
-                    "zzx.v3.description",
-                    "zZX project with the LVGL 8 rendering backend"
+                    "zex.v3.description",
+                    "zEX project with the LVGL 8 rendering backend"
                 ),
                 projectFileUrl: getTemplatePathOrUrl(
-                    "templates/v0.23.0/ZZX-1.0.eez-project"
+                    "templates/v0.23.0/ZEX-1.0.eez-project"
                 )
             },
-            // ZZX 型号：每个型号一张卡，分辨率写在卡片上
-            ...this.zzxModelProjectTypes()
+            // ZEX 型号：每个型号一张卡，分辨率写在卡片上
+            ...this.zexModelProjectTypes()
         ]
             .filter(projectType => this.searchFilter(projectType))
             .filter(
@@ -776,12 +776,12 @@ export class WizardModel {
     }
 
     get bb3ProjectTypes(): IProjectType[] {
-        // ZZX Studio: BB3-specific project types (Applet, MicroPython Resource) are removed.
+        // ZEX Studio: BB3-specific project types (Applet, MicroPython Resource) are removed.
         return [];
     }
 
     get templateProjectTypes(): IProjectType[] {
-        // ZZX Studio: remote templates from envox.eu/gitea are removed.
+        // ZEX Studio: remote templates from envox.eu/gitea are removed.
         // (Was populated by fetchTemplateProjects which has been deleted.)
         return [];
     }
@@ -799,7 +799,7 @@ export class WizardModel {
                     id: "_allTemplates",
                     label: (
                         <Count
-                            label={_("zzx.allModels", "All models")}
+                            label={_("zex.allModels", "All models")}
                             count={this.allTemplateProjectTypes.length}
                             attention={false}
                         ></Count>
@@ -811,15 +811,15 @@ export class WizardModel {
                 });
             }
 
-            for (const tier of ZZX_TIERS) {
-                const models = zzxModelsOfTier(tier.id);
+            for (const tier of ZEX_TIERS) {
+                const models = zexModelsOfTier(tier.id);
                 if (models.length == 0) continue;
-                const folderId = zzxTierFolderId(tier.id);
+                const folderId = zexTierFolderId(tier.id);
                 children.push({
                     id: folderId,
                     label: (
                         <Count
-                            label={zzxTierName(tier)}
+                            label={zexTierName(tier)}
                             count={models.length}
                             attention={false}
                         ></Count>
@@ -889,10 +889,10 @@ export class WizardModel {
                 return this.bb3ProjectTypes;
             } else {
                 const tierId = this.folder
-                    ? zzxTierIdFromFolder(this.folder)
+                    ? zexTierIdFromFolder(this.folder)
                     : undefined;
                 if (tierId) {
-                    return this.zzxModelProjectTypes(tierId);
+                    return this.zexModelProjectTypes(tierId);
                 }
                 return this.templateProjectTypes;
             }
@@ -910,7 +910,7 @@ export class WizardModel {
     }
 
     get selectedTemplateProject(): TemplateProject | undefined {
-        // ZZX Studio: no remote templates, so this is always undefined.
+        // ZEX Studio: no remote templates, so this is always undefined.
         return undefined;
     }
 
@@ -1347,7 +1347,7 @@ export class WizardModel {
                                 }
                             );
 
-                            // ZZX Studio: submodule add to eez-open/eez-framework removed.
+                            // ZEX Studio: submodule add to eez-open/eez-framework removed.
                         }
                     }
 
@@ -1417,63 +1417,63 @@ export class WizardModel {
                             this.lvglVersion;
                     }
 
-                    // zZX 模板复用 LVGL 模板，这里把 projectType 改写为 zZX
-                    // 参考 LVGL 模板处理：把模板里硬编码的 lvglVersion 强制覆盖为 ZZX 实际支持的版本。
-                    // 否则模板里的 "8.3" 不在 zzx/lvgl-versions.ts 的 versions 表里，
+                    // zEX 模板复用 LVGL 模板，这里把 projectType 改写为 zEX
+                    // 参考 LVGL 模板处理：把模板里硬编码的 lvglVersion 强制覆盖为 ZEX 实际支持的版本。
+                    // 否则模板里的 "8.3" 不在 zex/lvgl-versions.ts 的 versions 表里，
                     // 运行时 getVersionProperty() 拿到 undefined.version_8 → 模板显示异常。
-                    const zzxModel = this.type
-                        ? zzxModelById(this.type)
+                    const zexModel = this.type
+                        ? zexModelById(this.type)
                         : undefined;
-                    if (zzxModel) {
-                        projectTemplate.settings.general.projectType = ProjectType.ZZX;
+                    if (zexModel) {
+                        projectTemplate.settings.general.projectType = ProjectType.ZEX;
                         projectTemplate.settings.general.lvglVersion = "8.4.0";
-                        projectTemplate.settings.general.zzxVersion = "1.0";
-                        projectTemplate.settings.general.zzxModel = zzxModel.id;
-                        projectTemplate.settings.general.displayWidth = zzxModel.width;
-                        projectTemplate.settings.general.displayHeight = zzxModel.height;
-                        projectTemplate.settings.general.circularDisplay = zzxModel.round;
+                        projectTemplate.settings.general.zexVersion = "1.0";
+                        projectTemplate.settings.general.zexModel = zexModel.id;
+                        projectTemplate.settings.general.displayWidth = zexModel.width;
+                        projectTemplate.settings.general.displayHeight = zexModel.height;
+                        projectTemplate.settings.general.circularDisplay = zexModel.round;
 
                         // 画布跟型号走：页面和根 Screen 都改成型号的画布尺寸
                         for (const page of projectTemplate.userPages || []) {
-                            page.width = zzxModel.width;
-                            page.height = zzxModel.height;
+                            page.width = zexModel.width;
+                            page.height = zexModel.height;
                             for (const component of page.components || []) {
-                                if (component.type == "ZzxScreenWidget") {
-                                    component.width = zzxModel.width;
-                                    component.height = zzxModel.height;
+                                if (component.type == "ZexScreenWidget") {
+                                    component.width = zexModel.width;
+                                    component.height = zexModel.height;
                                 }
                             }
                         }
                     }
 
-                    // zZX V3：渲染后端是 LVGL 8，分辨率跟型号走，没型号就用模板里的
-                    if (this.type == ProjectType.ZZX_V3) {
+                    // zEX V3：渲染后端是 LVGL 8，分辨率跟型号走，没型号就用模板里的
+                    if (this.type == ProjectType.ZEX_V3) {
                         const general = projectTemplate.settings.general;
-                        general.projectType = ProjectType.ZZX_V3;
+                        general.projectType = ProjectType.ZEX_V3;
                         general.lvglVersion = "8.4.0";
-                        general.zzxV3Version = "1.0";
+                        general.zexV3Version = "1.0";
                         general.displayWidth =
-                            zzxModel?.width ?? general.displayWidth;
+                            zexModel?.width ?? general.displayWidth;
                         general.displayHeight =
-                            zzxModel?.height ?? general.displayHeight;
+                            zexModel?.height ?? general.displayHeight;
                         general.circularDisplay =
-                            zzxModel?.round ?? !!general.circularDisplay;
-                        if (zzxModel) {
-                            general.zzxModel = zzxModel.id;
+                            zexModel?.round ?? !!general.circularDisplay;
+                        if (zexModel) {
+                            general.zexModel = zexModel.id;
                         }
 
-                        // 模板里的控件是 V1 的类名，V3 要换成 ZzxV3*Widget
-                        rewriteZzxV3WidgetTypes(projectTemplate);
+                        // 模板里的控件是 V1 的类名，V3 要换成 ZexV3*Widget
+                        rewriteZexV3WidgetTypes(projectTemplate);
 
                         // 画布跟型号走：页面和根 Screen 都改成型号的画布尺寸
-                        if (zzxModel) {
+                        if (zexModel) {
                             for (const page of projectTemplate.userPages || []) {
-                                page.width = zzxModel.width;
-                                page.height = zzxModel.height;
+                                page.width = zexModel.width;
+                                page.height = zexModel.height;
                                 for (const component of page.components || []) {
-                                    if (component.type == "ZzxV3ScreenWidget") {
-                                        component.width = zzxModel.width;
-                                        component.height = zzxModel.height;
+                                    if (component.type == "ZexV3ScreenWidget") {
+                                        component.width = zexModel.width;
+                                        component.height = zexModel.height;
                                     }
                                 }
                             }
@@ -1567,7 +1567,7 @@ export class WizardModel {
                 if (openProjectWhenDone) {
                     // Defer openProject so wizard UI closes immediately,
                     // instead of waiting for projectStore init (which can hang
-                    // for zZX projects that share LVGL runtime).
+                    // for zEX projects that share LVGL runtime).
                     setTimeout(() => {
                         try {
                             console.log("[Wizard] about to call openProject, projectFilePath=" + projectFilePath);
@@ -1633,7 +1633,7 @@ export class WizardModel {
     }
 
     get isSelectedExampleWithGitRepository() {
-        // ZZX Studio: remote git example repositories (cloned from eez-open)
+        // ZEX Studio: remote git example repositories (cloned from eez-open)
         // are removed. Always false so the entire git/clone branch is dead.
         return false;
     }
@@ -1945,15 +1945,15 @@ const ProjectTypeComponent = observer(
                                                   : undefined
                                       }
                                     : {}),
-                                ...(projectType.projectType == PROJECT_TYPE_NAMES[ProjectType.ZZX]
+                                ...(projectType.projectType == PROJECT_TYPE_NAMES[ProjectType.ZEX]
                                     ? {
-                                          "zZX version": "1.0"
+                                          "zEX version": "1.0"
                                       }
                                     : {}),
                                 ...(projectType.projectType ==
-                                PROJECT_TYPE_NAMES[ProjectType.ZZX_V3]
+                                PROJECT_TYPE_NAMES[ProjectType.ZEX_V3]
                                     ? {
-                                          "zZX V3 version": "1.0"
+                                          "zEX V3 version": "1.0"
                                       }
                                     : {})
                             }}
@@ -2654,7 +2654,7 @@ class FileBrowserInput extends React.Component<{
         const result = await dialog.showOpenDialog(getCurrentWindow(), {
             properties: ["openFile"],
             filters: [
-                { name: "ZZX Project", extensions: ["zzx-project", "eez-project"] },
+                { name: "ZEX Project", extensions: ["zex-project", "eez-project"] },
                 { name: "All Files", extensions: ["*"] }
             ]
         });
@@ -2713,7 +2713,7 @@ export async function confirmOverwrite(description: string) {
 
     let opts: Electron.MessageBoxOptions = {
         type: "warning",
-        title: "ZZX Studio",
+        title: "ZEX Studio",
         message: "Overwite?",
         detail: description,
         noLink: true,

@@ -24,7 +24,7 @@ const AboutBox = observer(
             var stats = fs.statSync(process.execPath);
             var mtime = new Date(stats.mtime);
 
-            const sourceRepoUrl = "https://github.com/longdadouzi/zzx_studio";
+            const sourceRepoUrl = "https://github.com/longdadouzi/zex_studio";
             const sourceTagUrl = `${sourceRepoUrl}/tree/v${this.packageJSON.version}`;
 
             return (

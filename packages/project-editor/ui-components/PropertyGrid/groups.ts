@@ -5,7 +5,7 @@ import type {
     PropertyInfo
 } from "project-editor/core/object";
 import { ProjectEditor } from "project-editor/project-editor-interface";
-import { isZzxWidget } from "project-editor/zzx/zzx-family";
+import { isZexWidget } from "project-editor/zex/zex-family";
 
 export const indentationGroup: IPropertyGridGroupDefinition = {
     id: "indentation",
@@ -34,7 +34,7 @@ export const layoutGroup: IPropertyGridGroupDefinition = {
         object instanceof ProjectEditor.ActionComponentClass
             ? 3
             : object instanceof ProjectEditor.LVGLWidgetClass ||
-              isZzxWidget(object)
+              isZexWidget(object)
             ? 2
             : 0
 };
@@ -53,7 +53,7 @@ export const geometryGroup: IPropertyGridGroupDefinition = {
         object instanceof ProjectEditor.ActionComponentClass
             ? 3
             : object instanceof ProjectEditor.LVGLWidgetClass ||
-              isZzxWidget(object) ||
+              isZexWidget(object) ||
               object instanceof ProjectEditor.PageClass
             ? 2
             : 0

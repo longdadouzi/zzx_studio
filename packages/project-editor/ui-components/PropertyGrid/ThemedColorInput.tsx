@@ -1153,7 +1153,7 @@ export const ThemedColorInput = observer(
     class ThemedColorInput extends React.Component<{
         inputRef?: (ref: any) => void;
         value: any;
-        /** 没设值时显示的默认值（ZZX 控件按主题给的设备真实默认） */
+        /** 没设值时显示的默认值（ZEX 控件按主题给的设备真实默认） */
         defaultValue?: any;
         onChange: (newValue: any) => void;
         readOnly: boolean;

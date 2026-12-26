@@ -53,7 +53,7 @@ async function getExtraResource() {
     ];
 }
 
-const productName = "ZZX Studio";
+const productName = "ZEX Studio";
 
 let files = [
     "build/**",
@@ -103,8 +103,8 @@ files.push(
 
 (async function () {
     const config: any = {
-        appId: "studio.zzx.app",
-        copyright: "Copyright © 2026 ZZX",
+        appId: "studio.zex.app",
+        copyright: "Copyright © 2026 ZEX",
         productName,
 
         nodeGypRebuild: false,
@@ -121,14 +121,14 @@ files.push(
 
         fileAssociations: [
             {
-                ext: "zzx-project",
-                name: "ZZX Studio Project",
+                ext: "zex-project",
+                name: "ZEX Studio Project",
                 role: "Editor",
-                mimeType: "application/x-zzx-project"
+                mimeType: "application/x-zex-project"
             },
             {
                 ext: "eez-project",
-                name: "ZZX Studio Project",
+                name: "ZEX Studio Project",
                 role: "Editor",
                 mimeType: "application/x-eez-project"
             },
@@ -213,9 +213,9 @@ files.push(
             category: "Utility",
             synopsis: packageJson.description,
             description:
-                "ZZX Studio is a cross-platform visual development tool based on EEZ Studio.",
+                "ZEX Studio is a cross-platform visual development tool based on EEZ Studio.",
             mimeTypes: [
-                "application/x-zzx-project",
+                "application/x-zex-project",
                 "application/x-eez-project"
             ]
         }

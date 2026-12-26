@@ -40,7 +40,7 @@ export const VariablesTab = observer(
             return undefined;
         }
         render() {
-            const isZZX = this.context.projectTypeTraits.isZZX;
+            const isZEX = this.context.projectTypeTraits.isZEX;
 
             const items: SubNavigationItem[] = [
                 {
@@ -82,8 +82,8 @@ export const VariablesTab = observer(
                     });
                 }
 
-                // ZZX 运行时只有 integer / boolean / string，没有结构体
-                if (!isZZX) {
+                // ZEX 运行时只有 integer / boolean / string，没有结构体
+                if (!isZEX) {
                     items.push({
                         id: NavigationStore.VARIABLES_SUB_NAVIGATION_ITEM_STRUCTS,
                         name: _("ui.structs"),
@@ -105,8 +105,8 @@ export const VariablesTab = observer(
                 }
             }
 
-            // ZZX 没有枚举类型
-            if (!isZZX) {
+            // ZEX 没有枚举类型
+            if (!isZEX) {
                 items.push({
                     id: NavigationStore.VARIABLES_SUB_NAVIGATION_ITEM_ENUMS,
                     name: _("ui.enums"),

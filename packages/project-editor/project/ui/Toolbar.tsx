@@ -39,13 +39,13 @@ import { Icon } from "eez-studio-ui/icon";
 import { dockerBuildState } from "project-editor/lvgl/docker-build/docker-build-state";
 import { settingsController } from "home/settings";
 import {
-    ZZX_BAUD_OPTIONS,
-    ZZX_UPGRADE_BAUD_OPTIONS,
-    getZzxSerialOptions,
-    refreshZzxPorts,
-    zzxPorts
-} from "project-editor/zzx/serial-config";
-import { ZzxAiLogo } from "project-editor/zzx/ai/AiLogo3D";
+    ZEX_BAUD_OPTIONS,
+    ZEX_UPGRADE_BAUD_OPTIONS,
+    getZexSerialOptions,
+    refreshZexPorts,
+    zexPorts
+} from "project-editor/zex/serial-config";
+import { ZexAiLogo } from "project-editor/zex/ai/AiLogo3D";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -532,8 +532,8 @@ const EditorButtons = observer(
                         <PageZoomButton pageTabState={this.pageTabState} />
                     )}
 
-                    {AI_LOGO_ENABLED && this.context.projectTypeTraits.isZZX && (
-                        <ZzxAiLogo projectStore={this.context} />
+                    {AI_LOGO_ENABLED && this.context.projectTypeTraits.isZEX && (
+                        <ZexAiLogo projectStore={this.context} />
                     )}
                 </div>
             );
@@ -848,33 +848,33 @@ const PageZoomButton = observer(
 ////////////////////////////////////////////////////////////////////////////////
 
 /**
- * ZZX 工程的串口配置：串口、波特率、下载波特率。
+ * ZEX 工程的串口配置：串口、波特率、下载波特率。
  * 下载和调试共用这一组，值记在本机设置里。
  */
-const ZzxSerialControls = observer(
-    class ZzxSerialControls extends React.Component {
+const ZexSerialControls = observer(
+    class ZexSerialControls extends React.Component {
         componentDidMount() {
-            refreshZzxPorts();
+            refreshZexPorts();
         }
 
         render() {
-            const serial = getZzxSerialOptions();
+            const serial = getZexSerialOptions();
 
             return (
-                <div className="EezStudio_ProjectEditor_ToolbarNav_ZzxSerialControls">
+                <div className="EezStudio_ProjectEditor_ToolbarNav_ZexSerialControls">
                     <label>{_("toolbar.serialPort")}</label>
                     <select
                         className="form-select form-control-sm"
                         value={serial.port}
                         // 展开前重扫一遍：运行中插上的口要能露出来
-                        onMouseDown={() => refreshZzxPorts()}
-                        onKeyDown={() => refreshZzxPorts()}
+                        onMouseDown={() => refreshZexPorts()}
+                        onKeyDown={() => refreshZexPorts()}
                         onChange={action((e: any) => {
-                            settingsController.zzxSerialPort = e.target.value;
+                            settingsController.zexSerialPort = e.target.value;
                         })}
                     >
                         <option value="">自动搜索所有口</option>
-                        {zzxPorts.map(port => (
+                        {zexPorts.map(port => (
                             <option key={port.name} value={port.name}>
                                 {port.name}
                                 {port.kind == "USB" ? " [USB]" : ""}
@@ -887,10 +887,10 @@ const ZzxSerialControls = observer(
                         className="form-select form-control-sm"
                         value={serial.baud}
                         onChange={action((e: any) => {
-                            settingsController.zzxBaud = parseInt(e.target.value);
+                            settingsController.zexBaud = parseInt(e.target.value);
                         })}
                     >
-                        {ZZX_BAUD_OPTIONS.map(baud => (
+                        {ZEX_BAUD_OPTIONS.map(baud => (
                             <option key={baud} value={baud}>
                                 {baud}
                             </option>
@@ -902,12 +902,12 @@ const ZzxSerialControls = observer(
                         className="form-select form-control-sm"
                         value={serial.upgradeBaud}
                         onChange={action((e: any) => {
-                            settingsController.zzxUpgradeBaud = parseInt(
+                            settingsController.zexUpgradeBaud = parseInt(
                                 e.target.value
                             );
                         })}
                     >
-                        {ZZX_UPGRADE_BAUD_OPTIONS.map(baud => (
+                        {ZEX_UPGRADE_BAUD_OPTIONS.map(baud => (
                             <option key={baud} value={baud}>
                                 {baud == 0 ? "由设备决定" : baud}
                             </option>
@@ -947,9 +947,9 @@ const RunEditSwitchControls = observer(
 
         render() {
             const iconSize = 30;
-            const isZZX = this.context.projectTypeTraits.isZZX;
-            const isZZXV3 = this.context.projectTypeTraits.isZZXV3;
-            const isDownloading = isZZX && this.context.zzxDownloadRunning;
+            const isZEX = this.context.projectTypeTraits.isZEX;
+            const isZEXV3 = this.context.projectTypeTraits.isZEXV3;
+            const isDownloading = isZEX && this.context.zexDownloadRunning;
 
             return (
                 <div className="EezStudio_ProjectEditor_ToolbarNav_RunEditSwitchControls">
@@ -966,21 +966,21 @@ const RunEditSwitchControls = observer(
 
                     <ButtonAction
                         text={
-                            isZZX
+                            isZEX
                                 ? isDownloading
                                     ? _("toolbar.cancel")
                                     : _("toolbar.download")
                                 : _("toolbar.run")
                         }
                         title={
-                            isZZX
+                            isZEX
                                 ? isDownloading
                                     ? "取消正在跑的下载"
                                     : "下载到设备（打包 .zzb 并通过串口烧录）"
                                 : "Enter run mode (F5)"
                         }
                         icon={
-                            isZZX
+                            isZEX
                                 ? isDownloading
                                     ? "material:cancel"
                                     : "material:file_download"
@@ -988,17 +988,17 @@ const RunEditSwitchControls = observer(
                         }
                         iconSize={iconSize}
                         onClick={
-                            isZZX
+                            isZEX
                                 ? () =>
                                       isDownloading
-                                          ? this.context.cancelZzxDownload()
-                                          : this.context.runZzxOperation(
+                                          ? this.context.cancelZexDownload()
+                                          : this.context.runZexOperation(
                                                 "download"
                                             )
                                 : this.context.onSetRuntimeMode
                         }
                         selected={
-                            !isZZX &&
+                            !isZEX &&
                             this.context.runtime &&
                             !this.context.runtime.isDebuggerActive &&
                             !this.isFullSimulatorMode
@@ -1008,10 +1008,10 @@ const RunEditSwitchControls = observer(
                     <ButtonAction
                         text={_("toolbar.debug")}
                         title={
-                            isZZX
-                                ? isZZXV3
-                                    ? _("zzx.v3.debugTooltip", "用 ZZXHMI 的 LVGL 运行时渲染预览（Ctrl+F5）")
-                                    : "用 ZZXHMI 渲染预览（Ctrl+F5）"
+                            isZEX
+                                ? isZEXV3
+                                    ? _("zex.v3.debugTooltip", "用 ZEXHMI 的 LVGL 运行时渲染预览（Ctrl+F5）")
+                                    : "用 ZEXHMI 渲染预览（Ctrl+F5）"
                                 : "Enter debug mode (Ctrl+F5)"
                         }
                         icon={
@@ -1036,12 +1036,12 @@ const RunEditSwitchControls = observer(
                         }
                         iconSize={iconSize}
                         onClick={
-                            isZZX
-                                ? () => this.context.runZzxOperation("debug")
+                            isZEX
+                                ? () => this.context.runZexOperation("debug")
                                 : this.context.onSetDebuggerMode
                         }
                         selected={
-                            !isZZX &&
+                            !isZEX &&
                             this.context.runtime &&
                             this.context.runtime.isDebuggerActive &&
                             !this.isFullSimulatorMode
@@ -1054,7 +1054,7 @@ const RunEditSwitchControls = observer(
                         }
                     />
 
-                    {isZZX && <ZzxSerialControls />}
+                    {isZEX && <ZexSerialControls />}
 
                     {this.showFullSimulatorButton && (
                         <ButtonAction

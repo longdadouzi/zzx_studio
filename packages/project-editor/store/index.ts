@@ -94,7 +94,7 @@ import {
 import type { InstrumentObject } from "instrument/instrument-object";
 
 import { LVGLIdentifiers } from "project-editor/lvgl/identifiers";
-import { ZzxIdentifiers } from "project-editor/zzx/identifiers";
+import { ZexIdentifiers } from "project-editor/zex/identifiers";
 import { OpenProjectsManager } from "project-editor/store/open-projects-manager";
 import { ActionComponent } from "project-editor/flow/component";
 import {
@@ -120,18 +120,18 @@ import {
 } from "./scrapbook";
 import { confirm } from "eez-studio-ui/dialog-electron";
 import {
-    cancelZzxTask,
-    closeZzxTasks,
-    compileZzxProject,
-    debugZzxProject,
-    downloadZzxProject,
-    ensureZzxOperator,
-    ZzxRequest
-} from "project-editor/zzx/zzb-build";
+    cancelZexTask,
+    closeZexTasks,
+    compileZexProject,
+    debugZexProject,
+    downloadZexProject,
+    ensureZexOperator,
+    ZexRequest
+} from "project-editor/zex/zzb-build";
 import {
-    getZzxSerialOptions,
-    refreshZzxPorts
-} from "project-editor/zzx/serial-config";
+    getZexSerialOptions,
+    refreshZexPorts
+} from "project-editor/zex/serial-config";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -189,7 +189,7 @@ export class ProjectStore {
     outputSectionsStore = new OutputSections(this);
     typesStore = new TypesStore(this);
     lvglIdentifiers = new LVGLIdentifiers(this);
-    zzxIdentifiers = new ZzxIdentifiers(this);
+    zexIdentifiers = new ZexIdentifiers(this);
     openProjectsManager = new OpenProjectsManager(this);
 
     runtime: RuntimeBase | undefined;
@@ -218,8 +218,8 @@ export class ProjectStore {
 
     missingExtensionsResolved: boolean = false;
 
-    /** ZZX 下载进行中：工具栏的下载按钮变成取消按钮 */
-    zzxDownloadRunning: boolean = false;
+    /** ZEX 下载进行中：工具栏的下载按钮变成取消按钮 */
+    zexDownloadRunning: boolean = false;
 
     extensionNames: string[];
     objectVariableTypes = new Map<string, IObjectVariableType>();
@@ -291,8 +291,8 @@ export class ProjectStore {
             setEditorMode: action,
             onSetEditorMode: action,
             missingExtensionsResolved: observable,
-            zzxDownloadRunning: observable,
-            cancelZzxDownload: action
+            zexDownloadRunning: observable,
+            cancelZexDownload: action
         });
 
         this.currentSearch = new ProjectEditor.documentSearch.CurrentSearch(
@@ -332,9 +332,9 @@ export class ProjectStore {
         Mousetrap.reset();
 
         Mousetrap.bind("f5", () => {
-            // ZZX 工程没有 Studio 内置运行时，F5 = 下载
-            if (this.projectTypeTraits.isZZX) {
-                this.runZzxOperation("download");
+            // ZEX 工程没有 Studio 内置运行时，F5 = 下载
+            if (this.projectTypeTraits.isZEX) {
+                this.runZexOperation("download");
                 return false;
             }
 
@@ -368,9 +368,9 @@ export class ProjectStore {
         });
 
         Mousetrap.bind("ctrl+f5", () => {
-            // ZZX 工程没有 Studio 内置调试器，Ctrl+F5 = 起 ZZXHMI 渲染预览
-            if (this.projectTypeTraits.isZZX) {
-                this.runZzxOperation("debug");
+            // ZEX 工程没有 Studio 内置调试器，Ctrl+F5 = 起 ZEXHMI 渲染预览
+            if (this.projectTypeTraits.isZEX) {
+                this.runZexOperation("debug");
                 return false;
             }
 
@@ -852,10 +852,10 @@ export class ProjectStore {
             return;
         }
 
-        // ZZX 工程的产物是 .zzb 二进制，交给 ZZXHMI 打包，
+        // ZEX 工程的产物是 .zzb 二进制，交给 ZEXHMI 打包，
         // 不走 LVGL 那套 C 代码生成
-        if (this.projectTypeTraits.isZZX) {
-            return this.runZzxOperation("compile");
+        if (this.projectTypeTraits.isZEX) {
+            return this.runZexOperation("compile");
         }
 
         const result = await ProjectEditor.build.buildProject(
@@ -881,10 +881,10 @@ export class ProjectStore {
     }
 
     /**
-     * ZZX 工程的操作：编译 / 下载 / 调试，全都交给 ZZXHMI。
+     * ZEX 工程的操作：编译 / 下载 / 调试，全都交给 ZEXHMI。
      * 进度和错误写进 Output 面板。
      */
-    async runZzxOperation(operation: "compile" | "download" | "debug") {
+    async runZexOperation(operation: "compile" | "download" | "debug") {
         const outputSections = this.outputSectionsStore;
         outputSections.clear(Section.OUTPUT);
         outputSections.setLoading(Section.OUTPUT, true);
@@ -911,7 +911,7 @@ export class ProjectStore {
                 return false;
             }
 
-            const request: ZzxRequest = {
+            const request: ZexRequest = {
                 projectJson: getJSON(this),
                 baseName: getFileNameWithoutExtension(this.filePath),
                 destinationFolderPath: this.getAbsoluteFilePath(
@@ -919,13 +919,13 @@ export class ProjectStore {
                 ),
                 onLog: (text: string) =>
                     outputSections.write(Section.OUTPUT, MessageType.INFO, text),
-                serial: getZzxSerialOptions(),
-                renderBackend: this.projectTypeTraits.isZZXV3 ? "v3" : "v1"
+                serial: getZexSerialOptions(),
+                renderBackend: this.projectTypeTraits.isZEXV3 ? "v3" : "v1"
             };
 
             if (operation == "download") {
                 // 设备校验要记操作人：没登录先登录，登不上就不下发
-                const operator = await ensureZzxOperator(text =>
+                const operator = await ensureZexOperator(text =>
                     outputSections.write(Section.OUTPUT, MessageType.INFO, text)
                 );
                 if (!operator.ok) {
@@ -949,18 +949,18 @@ export class ProjectStore {
 
             if (operation == "download") {
                 runInAction(() => {
-                    this.zzxDownloadRunning = true;
+                    this.zexDownloadRunning = true;
                 });
                 // 下发前重新扫一遍串口，插拔过的口能露出来
-                refreshZzxPorts();
+                refreshZexPorts();
             }
 
             const result =
                 operation == "download"
-                    ? await downloadZzxProject(request)
+                    ? await downloadZexProject(request)
                     : operation == "debug"
-                    ? await debugZzxProject(request)
-                    : await compileZzxProject(request);
+                    ? await debugZexProject(request)
+                    : await compileZexProject(request);
 
             if (result.ok) {
                 outputSections.write(
@@ -1018,20 +1018,20 @@ export class ProjectStore {
         } finally {
             if (operation == "download") {
                 runInAction(() => {
-                    this.zzxDownloadRunning = false;
+                    this.zexDownloadRunning = false;
                 });
             }
             outputSections.setLoading(Section.OUTPUT, false);
         }
     }
 
-    /** 取消正在跑的 ZZX 下载 */
-    cancelZzxDownload() {
-        if (!this.zzxDownloadRunning) {
+    /** 取消正在跑的 ZEX 下载 */
+    cancelZexDownload() {
+        if (!this.zexDownloadRunning) {
             return;
         }
 
-        if (cancelZzxTask()) {
+        if (cancelZexTask()) {
             this.outputSectionsStore.write(
                 Section.OUTPUT,
                 MessageType.INFO,
@@ -1164,9 +1164,9 @@ export class ProjectStore {
     }
 
     async setProject(project: Project, projectFilePath: string | undefined) {
-        // 换工程了，之前那个下载和还驻留的 ZZXHMI 都停掉
-        this.cancelZzxDownload();
-        closeZzxTasks();
+        // 换工程了，之前那个下载和还驻留的 ZEXHMI 都停掉
+        this.cancelZexDownload();
+        closeZexTasks();
 
         this.project = project;
         this.filePath = projectFilePath;

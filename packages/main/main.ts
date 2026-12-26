@@ -17,8 +17,8 @@ import { setup } from "main/setup";
 import { HOME_WINDOW_URL } from "main/home-window";
 
 // 这两个只注册 IPC 和退出钩子，没有导出要用的东西
-import "main/zzx-ai-window";
-import "main/zzx-hmi-processes";
+import "main/zex-ai-window";
+import "main/zex-hmi-processes";
 
 // disable security warnings inside dev console
 process.env["ELECTRON_DISABLE_SECURITY_WARNINGS"] = true as any;

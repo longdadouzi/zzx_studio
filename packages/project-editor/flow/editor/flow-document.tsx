@@ -31,7 +31,7 @@ import {
     IsTrueActionComponent,
     LogActionComponent
 } from "../components/actions";
-import { isZzxWidget } from "project-editor/zzx/zzx-family";
+import { isZexWidget } from "project-editor/zex/zex-family";
 
 export class FlowDocument implements IDocument {
     constructor(
@@ -129,7 +129,7 @@ export class FlowDocument implements IDocument {
                 // make sure we can select action components with the widgets that are immediate children of LVGLScreenWidget/ZzxScreenWidget
                 if (
                     editorObject.object instanceof ProjectEditor.LVGLWidgetClass ||
-                    isZzxWidget(editorObject.object)
+                    isZexWidget(editorObject.object)
                 ) {
                     const page = ProjectEditor.getPage(parent);
                     if (
@@ -160,12 +160,12 @@ export class FlowDocument implements IDocument {
             return [];
         }
 
-        // if single LVGL/ZZX widget is selected and this widget is not with its page bounds, exclude it from selection
+        // if single LVGL/ZEX widget is selected and this widget is not with its page bounds, exclude it from selection
         const lvglWidgets = maxLengthGroup.filter(
             editorObject =>
                 editorObject.object instanceof
                     ProjectEditor.LVGLWidgetClass ||
-                isZzxWidget(editorObject.object)
+                isZexWidget(editorObject.object)
         );
         if (
             lvglWidgets.length == 1 &&
