@@ -208,6 +208,7 @@ export const ZZX_BUILTIN_COMMANDS: ZzxBuiltinCommand[] = [
     { code: 0x47, name: "WIDGET_CLOCK_GET", direction: "input" },
     { code: 0x48, name: "WIDGET_STATUSBAR_SET_SLOT", direction: "input" },
     { code: 0x49, name: "WIDGET_STEP", direction: "input" },
+    { code: 0x4a, name: "WIDGET_KEYBOARD_VISIBLE", direction: "input" },
 
     { code: 0x60, name: "IMG_SHOW", direction: "input" },
     { code: 0x61, name: "DRAW_RECT", direction: "input" },
