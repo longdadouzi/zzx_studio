@@ -220,7 +220,7 @@ export class Assets {
         this.map.displayWidth = rootProject.settings.general.displayWidth;
         this.map.displayHeight = rootProject.settings.general.displayHeight;
 
-        if (rootProject.projectTypeTraits.isLVGL || rootProject.projectTypeTraits.isZZX) {
+        if (rootProject.projectTypeTraits.isLVGL || rootProject.projectTypeTraits.isZEX) {
             this.lvglBuild = new LVGLBuild(this);
             this.lvglBuild.firtsPassStart();
         }
@@ -1348,7 +1348,7 @@ export class Assets {
         if (
             this.projectStore.projectTypeTraits.isDashboard ||
             this.projectStore.projectTypeTraits.isLVGL ||
-            this.projectStore.projectTypeTraits.isZZX
+            this.projectStore.projectTypeTraits.isZEX
         ) {
             this.map.dashboardComponentTypeToNameMap =
                 this.dashboardComponentTypeToNameMap;
@@ -1371,7 +1371,7 @@ export class Assets {
 
         this.map.bitmaps = this.bitmaps.map(bitmap => bitmap.name);
 
-        if (this.projectStore.projectTypeTraits.isLVGL || this.projectStore.projectTypeTraits.isZZX) {
+        if (this.projectStore.projectTypeTraits.isLVGL || this.projectStore.projectTypeTraits.isZEX) {
             this.lvglBuild.lvglObjectIdentifiers.fromPage.identifiers.forEach(
                 (identifier, widgetIndex) =>
                     (this.map.lvglWidgetIndexes[identifier] = widgetIndex)
@@ -1384,7 +1384,7 @@ export class Assets {
             return 1;
         }
 
-        if (this.projectStore.projectTypeTraits.isLVGL || this.projectStore.projectTypeTraits.isZZX) {
+        if (this.projectStore.projectTypeTraits.isLVGL || this.projectStore.projectTypeTraits.isZEX) {
             return this.projectStore.project.settings.general.displayWidth;
         }
 
@@ -1407,7 +1407,7 @@ export class Assets {
             return 1;
         }
 
-        if (this.projectStore.projectTypeTraits.isLVGL || this.projectStore.projectTypeTraits.isZZX) {
+        if (this.projectStore.projectTypeTraits.isLVGL || this.projectStore.projectTypeTraits.isZEX) {
             return this.projectStore.project.settings.general.displayHeight;
         }
 
@@ -1504,7 +1504,7 @@ export async function buildGuiAssetsData(
         dataBuffer.writeUint16(assets.map.displayHeight);
     });
 
-    if (!assets.projectStore.projectTypeTraits.isLVGL && !assets.projectStore.projectTypeTraits.isZZX) {
+    if (!assets.projectStore.projectTypeTraits.isLVGL && !assets.projectStore.projectTypeTraits.isZEX) {
         // pages
         buildGuiDocumentData(assets, dataBuffer);
         // styles
@@ -1605,11 +1605,11 @@ export async function buildAssets(
 
     const assets = new Assets(project, buildConfiguration, option);
 
-    if (project.projectTypeTraits.isLVGL || project.projectTypeTraits.isZZX) {
+    if (project.projectTypeTraits.isLVGL || project.projectTypeTraits.isZEX) {
         await assets.lvglBuild.firstPassFinish();
     }
 
-    if (!project.projectTypeTraits.isLVGL && !project.projectTypeTraits.isZZX) {
+    if (!project.projectTypeTraits.isLVGL && !project.projectTypeTraits.isZEX) {
         assets.reportUnusedAssets();
     }
 

@@ -453,7 +453,7 @@ function anythingToBuild(projectStore: ProjectStore) {
         projectStore.masterProject ||
         project.projectTypeTraits.isDashboard ||
         project.projectTypeTraits.isLVGL ||
-        project.projectTypeTraits.isZZX
+        project.projectTypeTraits.isZEX
     );
 }
 
@@ -622,7 +622,7 @@ export async function build(
 
             if (
                 project.projectTypeTraits.isLVGL ||
-                project.projectTypeTraits.isZZX
+                project.projectTypeTraits.isZEX
             ) {
                 await generateSourceCodeForEezFramework(
                     project,

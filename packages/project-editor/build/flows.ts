@@ -99,7 +99,7 @@ function getComponentIdOfComponent(assets: Assets, component: Component) {
         flowComponentId == undefined &&
         (assets.projectStore.projectTypeTraits.isDashboard ||
             assets.projectStore.projectTypeTraits.isLVGL ||
-            assets.projectStore.projectTypeTraits.isZZX)
+            assets.projectStore.projectTypeTraits.isZEX)
     ) {
         const name = component.type;
         if (name) {
@@ -109,7 +109,7 @@ function getComponentIdOfComponent(assets: Assets, component: Component) {
                 if (component instanceof ProjectEditor.ActionComponentClass) {
                     flowComponentId = assets.nextDashboardActionComponentId++;
                 } else {
-                    if (assets.projectStore.projectTypeTraits.isLVGL || assets.projectStore.projectTypeTraits.isZZX) {
+                    if (assets.projectStore.projectTypeTraits.isLVGL || assets.projectStore.projectTypeTraits.isZEX) {
                         flowComponentId = assets.nextLVGLWidgetComponentId++;
                     } else {
                         flowComponentId =
