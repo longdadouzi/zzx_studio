@@ -8,6 +8,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { zzxOwnPropertyDefaultFn } from "project-editor/zzx/widget-style-defaults";
 import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
@@ -31,7 +32,11 @@ export class ZzxTextEditWidget extends ZzxWidget {
             {
                 name: "cursorColor",
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxTextEditWidget",
+                    "cursorColor"
+                )
             },
             {
                 name: "cursorPos",
@@ -52,7 +57,6 @@ export class ZzxTextEditWidget extends ZzxWidget {
             height: 120,
             clickableFlag: true,
             text: "",
-            cursorColor: "#000000",
             cursorPos: 0,
             mode: 0
         },

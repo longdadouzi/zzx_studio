@@ -20,6 +20,22 @@ import { isArray } from "eez-studio-shared/util";
 
 ////////////////////////////////////////////////////////////////////////////////
 
+/** 属性默认值：常量，或按工程算的函数（ZZX 的专有外观属性按深浅主题给） */
+export function getPropertyDefaultValue(
+    propertyInfo: PropertyInfo,
+    project: any
+): any {
+    const defaultValue = propertyInfo.defaultValue;
+    if (typeof defaultValue === "function") {
+        try {
+            return defaultValue(project);
+        } catch (err) {
+            return undefined;
+        }
+    }
+    return defaultValue;
+}
+
 export function getObjectPropertyValue(
     object: IEezObject,
     propertyInfo: PropertyInfo

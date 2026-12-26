@@ -26,6 +26,10 @@ export const WIDGET_SELECTED_STYLE_DEFAULTS: {
     ZzxStatusIndicatorWidget: {
         bg_color: "#2196F3",
         bg_opa: 255
+    },
+    // 下拉列表：展开后高亮那一行的底色（设备端跟强调色走）
+    ZzxDropdownWidget: {
+        bg_color: "#2196F3"
     }
 };
 
@@ -116,17 +120,13 @@ export const WIDGET_STYLE_DEFAULTS: {
         radius: 0,
         text_color: { dark: "#FAFAFA", light: "#212121" }
     },
-    // 滚轮：底色 / 文字 / 边框跟 ZZX 色板一致，内边距默认 0
+    // 滚轮：底色 / 文字 / 边框跟 ZZX 色板一致
     ZzxRollerWidget: {
         bg_color: { dark: "#262626", light: "#FFFFFF" },
         bg_opa: 255,
         border_color: { dark: "#5A5A5A", light: "#9A9A9A" },
         border_width: 0,
-        text_color: { dark: "#E8E8E8", light: "#202020" },
-        pad_left: 0,
-        pad_right: 0,
-        pad_top: 0,
-        pad_bottom: 0
+        text_color: { dark: "#E8E8E8", light: "#202020" }
     },
     // 进度条：MAIN 是轨道（20% 不透明的蓝），进度色在 INDICATOR 部件
     ZzxBarWidget: {
@@ -146,6 +146,70 @@ export const WIDGET_STYLE_DEFAULTS: {
         border_color: { dark: "#2F3237", light: "#E0E0E0" },
         border_width: 0,
         radius: 0
+    }
+};
+
+// 控件专有外观属性的默认值（不进样式，走控件自己的字段）
+// 值与设备端 unpack_v1 的 zzx_widget_set_theme() 用的 SGL_DEFAULT_* 宏一致
+export const WIDGET_OWN_PROPERTY_DEFAULTS: {
+    [widgetType: string]: ZzxWidgetStyleDefaults;
+} = {
+    ZzxNumberKbdWidget: {
+        btnColor: { dark: "#282B30", light: "#FFFFFF" },
+        btnBorderColor: { dark: "#2F3237", light: "#E0E0E0" }
+    },
+    ZzxMessageBoxWidget: {
+        leftBtnColor: { dark: "#2F3237", light: "#E0E0E0" },
+        rightBtnColor: "#2196F3",
+        leftBtnTextColor: { dark: "#FAFAFA", light: "#212121" },
+        rightBtnTextColor: "#FFFFFF"
+    },
+    ZzxAnalogClockWidget: {
+        scaleColor: "#9E9E9E",
+        hourPtrColor: { dark: "#FAFAFA", light: "#212121" },
+        minutePtrColor: { dark: "#FAFAFA", light: "#212121" },
+        secondPtrColor: "#F44336",
+        hubColor: { dark: "#FAFAFA", light: "#212121" }
+    },
+    ZzxTextEditWidget: {
+        cursorColor: "#000000"
+    },
+    ZzxTextListWidget: {
+        selectedColor: "#2196F3"
+    },
+    ZzxListWidget: {
+        selectedColor: "#2196F3"
+    },
+    ZzxBoxWidget: {
+        scrollbarColor: "#9E9E9E"
+    },
+    ZzxScrollViewWidget: {
+        scrollbarColor: "#9E9E9E"
+    },
+    ZzxQRCodeWidget: {
+        darkColor: "#20429F",
+        lightColor: "#E2F5FE"
+    },
+    // 仪表：主刻度跟文字色、次刻度跟灰线色
+    ZzxMeterWidget: {
+        majorTickColor: { dark: "#FAFAFA", light: "#212121" },
+        minorTickColor: { dark: "#2F3237", light: "#E0E0E0" }
+    },
+    ZzxMeterIndicatorNeedleLine: {
+        color: "#2196F3"
+    },
+    // V3 的仪表用设备端自己的色板（unpack_v3 的 ZZX_C_METER_*），不跟 V1 一套
+    ZzxV3MeterWidget: {
+        majorTickColor: { dark: "#E8E8E8", light: "#202020" },
+        minorTickColor: { dark: "#6A6A6A", light: "#909090" }
+    },
+    ZzxV3MeterIndicatorNeedleLine: {
+        color: { dark: "#FF4040", light: "#C00000" }
+    },
+    // V3 的二维码不跟主题：码点黑、背景白
+    ZzxV3QRCodeWidget: {
+        darkColor: "#000000",
+        lightColor: "#FFFFFF"
     }
 };
 
@@ -178,4 +242,41 @@ export function getWidgetStyleDefault(
         return dark ? value.dark : value.light;
     }
     return value;
+}
+
+/** 控件专有外观属性的默认值（属性面板没设值时显示它） */
+export function getWidgetOwnPropertyDefault(
+    widgetType: string | undefined,
+    propertyName: string,
+    dark: boolean = true
+): string | number | undefined {
+    if (!widgetType) {
+        return undefined;
+    }
+    // 先按原类名查（V1 / V3 同名控件的设备默认值可能不同），再按归一后的 V1 名查
+    let value = WIDGET_OWN_PROPERTY_DEFAULTS[widgetType]?.[propertyName];
+    if (value == undefined) {
+        const name = zzxRenderTypeName(widgetType);
+        value = WIDGET_OWN_PROPERTY_DEFAULTS[name]?.[propertyName];
+    }
+    if (value == undefined) {
+        return undefined;
+    }
+    if (typeof value == "object") {
+        return dark ? value.dark : value.light;
+    }
+    return value;
+}
+
+/** 给控件属性定义用：按工程深浅主题取默认值 */
+export function zzxOwnPropertyDefaultFn(
+    widgetType: string,
+    propertyName: string
+): (project: any) => string | number | undefined {
+    return project =>
+        getWidgetOwnPropertyDefault(
+            widgetType,
+            propertyName,
+            !!project?.settings?.general?.darkTheme
+        );
 }

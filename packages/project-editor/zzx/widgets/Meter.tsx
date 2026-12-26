@@ -27,6 +27,7 @@ import {
     makeLvglExpressionProperty
 } from "../expression-property";
 import { checkWidgetTypeLvglVersion, getExpressionPropertyData, getFlowStateAddressIndex } from "project-editor/zzx/widget-common";
+import { zzxOwnPropertyDefaultFn } from "project-editor/zzx/widget-style-defaults";
 import {
     createObject,
     getAncestorOfType,
@@ -442,7 +443,11 @@ export class ZzxMeterIndicatorNeedleLine extends ZzxMeterIndicator {
             },
             {
                 name: "color",
-                type: PropertyType.ThemedColor
+                type: PropertyType.ThemedColor,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxMeterIndicatorNeedleLine",
+                    "color"
+                )
             },
             {
                 name: "radiusModifier",
@@ -464,7 +469,6 @@ export class ZzxMeterIndicatorNeedleLine extends ZzxMeterIndicator {
 
         defaultValue: {
             width: 3,
-            color: "#0000FF",
             radiusModifier: -28,
             value: 30,
             valueType: "literal"
@@ -494,7 +498,10 @@ export class ZzxMeterIndicatorNeedleLine extends ZzxMeterIndicator {
             }
 
             const project = ProjectEditor.getProject(indicator);
-            if (!ColorFormat.isValid(indicator.color, project)) {
+            if (
+                indicator.color &&
+                !ColorFormat.isValid(indicator.color, project)
+            ) {
                 messages.push(
                     new Message(
                         MessageType.ERROR,
@@ -941,7 +948,10 @@ export class ZzxMeterIndicatorArc extends ZzxMeterIndicator {
             }
 
             const project = ProjectEditor.getProject(indicator);
-            if (!ColorFormat.isValid(indicator.color, project)) {
+            if (
+                indicator.color &&
+                !ColorFormat.isValid(indicator.color, project)
+            ) {
                 messages.push(
                     new Message(
                         MessageType.ERROR,
@@ -1091,7 +1101,14 @@ class ZzxMeterScale extends EezObject {
             { name: "minorTickCount", type: PropertyType.Number },
             { name: "minorTickLineWidth", type: PropertyType.Number },
             { name: "minorTickLength", type: PropertyType.Number },
-            { name: "minorTickColor", type: PropertyType.ThemedColor },
+            {
+                name: "minorTickColor",
+                type: PropertyType.ThemedColor,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxMeterWidget",
+                    "minorTickColor"
+                )
+            },
 
             {
                 name: "nthMajor",
@@ -1104,7 +1121,14 @@ class ZzxMeterScale extends EezObject {
                 type: PropertyType.Number
             },
             { name: "majorTickLength", type: PropertyType.Number },
-            { name: "majorTickColor", type: PropertyType.ThemedColor },
+            {
+                name: "majorTickColor",
+                type: PropertyType.ThemedColor,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxMeterWidget",
+                    "majorTickColor"
+                )
+            },
 
             makeExpressionProperty(
                 {
@@ -1139,12 +1163,10 @@ class ZzxMeterScale extends EezObject {
             minorTickCount: 41,
             minorTickLineWidth: 1,
             minorTickLength: 5,
-            minorTickColor: "#a0a0a0",
 
             nthMajor: 8,
             majorTickWidth: 3,
             majorTickLength: 10,
-            majorTickColor: "#000000",
 
             labelGap: 10,
 
@@ -1188,7 +1210,11 @@ class ZzxMeterScale extends EezObject {
 
             const project = ProjectEditor.getProject(scale);
 
-            if (!ColorFormat.isValid(scale.minorTickColor, project)) {
+            // 没设值就是走设备端主题默认，不算错误
+            if (
+                scale.minorTickColor &&
+                !ColorFormat.isValid(scale.minorTickColor, project)
+            ) {
                 messages.push(
                     new Message(
                         MessageType.ERROR,
@@ -1198,7 +1224,10 @@ class ZzxMeterScale extends EezObject {
                 );
             }
 
-            if (!ColorFormat.isValid(scale.majorTickColor, project)) {
+            if (
+                scale.majorTickColor &&
+                !ColorFormat.isValid(scale.majorTickColor, project)
+            ) {
                 messages.push(
                     new Message(
                         MessageType.ERROR,

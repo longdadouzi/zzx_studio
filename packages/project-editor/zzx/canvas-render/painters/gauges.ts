@@ -7,6 +7,7 @@ import {
     measureText
 } from "../draw";
 import { ZzxPainter } from "../types";
+import { getWidgetOwnPropertyDefault } from "project-editor/zzx/widget-style-defaults";
 
 ////////////////////////////////////////////////////////////////////////////////
 // 模拟时钟
@@ -41,7 +42,15 @@ export const paintAnalogClock: ZzxPainter = (
     const scaleOut = innerR - 2;
     const scaleIn = scaleOut - 4;
 
-    const scaleColor = resolveColor(runtime, w.scaleColor ?? "#9E9E9E");
+    const scaleColor = resolveColor(
+        runtime,
+        w.scaleColor ??
+            getWidgetOwnPropertyDefault(
+                "ZzxAnalogClockWidget",
+                "scaleColor",
+                theme.dark
+            )
+    );
     const subScaleColor = mixColor(scaleColor, style.bgColor, 128);
 
     const font = resolveFont(widget, theme);
@@ -98,10 +107,42 @@ export const paintAnalogClock: ZzxPainter = (
     const minute = w.minute ?? 0;
     const second = w.second ?? 0;
 
-    const hourPtrColor = resolveColor(runtime, w.hourPtrColor ?? "#212121");
-    const minPtrColor = resolveColor(runtime, w.minutePtrColor ?? "#212121");
-    const secPtrColor = resolveColor(runtime, w.secondPtrColor ?? "#F44336");
-    const hubColor = resolveColor(runtime, w.hubColor ?? "#212121");
+    const hourPtrColor = resolveColor(
+        runtime,
+        w.hourPtrColor ??
+            getWidgetOwnPropertyDefault(
+                "ZzxAnalogClockWidget",
+                "hourPtrColor",
+                theme.dark
+            )
+    );
+    const minPtrColor = resolveColor(
+        runtime,
+        w.minutePtrColor ??
+            getWidgetOwnPropertyDefault(
+                "ZzxAnalogClockWidget",
+                "minutePtrColor",
+                theme.dark
+            )
+    );
+    const secPtrColor = resolveColor(
+        runtime,
+        w.secondPtrColor ??
+            getWidgetOwnPropertyDefault(
+                "ZzxAnalogClockWidget",
+                "secondPtrColor",
+                theme.dark
+            )
+    );
+    const hubColor = resolveColor(
+        runtime,
+        w.hubColor ??
+            getWidgetOwnPropertyDefault(
+                "ZzxAnalogClockWidget",
+                "hubColor",
+                theme.dark
+            )
+    );
 
     const hAngle = ((hour % 12) * 30 + minute / 2 - 90) * (Math.PI / 180);
     const mAngle = (minute * 6 - 90) * (Math.PI / 180);

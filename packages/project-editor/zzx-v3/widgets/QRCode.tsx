@@ -9,6 +9,7 @@ import { ZzxV3Widget } from "./internal";
 import type { LVGLCode } from "project-editor/lvgl/to-lvgl-code";
 import { QR_CODE_ICON } from "project-editor/ui-components/icons";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { zzxOwnPropertyDefaultFn } from "project-editor/zzx/widget-style-defaults";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -29,12 +30,20 @@ export class ZzxV3QRCodeWidget extends ZzxV3Widget {
             {
                 name: "darkColor",
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxV3QRCodeWidget",
+                    "darkColor"
+                )
             },
             {
                 name: "lightColor",
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxV3QRCodeWidget",
+                    "lightColor"
+                )
             }
         ],
 
@@ -45,8 +54,8 @@ export class ZzxV3QRCodeWidget extends ZzxV3Widget {
             height: 160,
             clickableFlag: true,
             text: "https://envox.eu/",
-            darkColor: "#20429F",
-            lightColor: "#E2F5FE"
+            darkColor: "#000000",
+            lightColor: "#FFFFFF"
         },
 
         icon: QR_CODE_ICON,

@@ -8,6 +8,7 @@ import {
     strokeRect
 } from "../draw";
 import { ZzxPainter, ZzxRect } from "../types";
+import { getWidgetOwnPropertyDefault } from "project-editor/zzx/widget-style-defaults";
 
 ////////////////////////////////////////////////////////////////////////////////
 // 状态栏 / 单行输入框 / 多行输入框 / 文本列表
@@ -180,7 +181,15 @@ export const paintTextEdit: ZzxPainter = (
     // 光标
     const cursorPos = w.cursorPos ?? 0;
     if (cursorPos > 0 && cursorPos <= text.length) {
-        const cursorColor = resolveColor(runtime, w.cursorColor ?? "#000000");
+        const cursorColor = resolveColor(
+            runtime,
+            w.cursorColor ??
+                getWidgetOwnPropertyDefault(
+                    "ZzxTextEditWidget",
+                    "cursorColor",
+                    theme.dark
+                )
+        );
         const prefix = text.substring(0, cursorPos);
 
         let cursorX = areaX;
@@ -242,7 +251,15 @@ export const paintTextList: ZzxPainter = (
     const textX = rect.x + itemPad;
     const textRight = rect.x + rect.w - itemPad;
 
-    const selectedColor = resolveColor(runtime, w.selectedColor ?? "#2196F3");
+    const selectedColor = resolveColor(
+        runtime,
+        w.selectedColor ??
+            getWidgetOwnPropertyDefault(
+                "ZzxTextListWidget",
+                "selectedColor",
+                theme.dark
+            )
+    );
     const selected = w.selectedIndex ?? -1;
 
     for (let i = 0; i < items.length; i++) {

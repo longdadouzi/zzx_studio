@@ -13,14 +13,13 @@ import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
 // 状态指示器：一排条目，当前选中的那个用高亮色，用来表示「现在是第几个」
-// 形状在属性面板里设，颜色分 MAIN（未选中）与 SELECTED（选中）
+// 条目尺寸用宽高定，形状（圆 / 方 / 胶囊）由样式里的圆角决定
 ////////////////////////////////////////////////////////////////////////////////
 
 export class ZzxStatusIndicatorWidget extends ZzxWidget {
     itemCount: number;
     itemLayout: "EVEN" | "CENTER";
-    itemShape: "CIRCLE" | "RECT";
-    itemSize: number;
+    itemWidth: number;
     itemHeight: number;
     itemGap: number;
     selectedIndex: number;
@@ -37,7 +36,8 @@ export class ZzxStatusIndicatorWidget extends ZzxWidget {
                 name: "itemCount",
                 type: PropertyType.Number,
                 displayName: _("zzx.statusIndicator.count", "Item Count"),
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: 5
             },
             {
                 name: "itemLayout",
@@ -53,47 +53,36 @@ export class ZzxStatusIndicatorWidget extends ZzxWidget {
                     }
                 ],
                 enumDisallowUndefined: true,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: "EVEN"
             },
             {
-                name: "itemShape",
-                type: PropertyType.Enum,
-                enumItems: [
-                    {
-                        id: "CIRCLE",
-                        label: _("zzx.statusIndicator.shape.circle", "Circle")
-                    },
-                    {
-                        id: "RECT",
-                        label: _("zzx.statusIndicator.shape.rect", "Rectangle")
-                    }
-                ],
-                enumDisallowUndefined: true,
-                propertyGridGroup: specificGroup
-            },
-            {
-                name: "itemSize",
+                name: "itemWidth",
                 type: PropertyType.Number,
-                displayName: _("zzx.statusIndicator.itemSize", "Item Size (px)"),
-                propertyGridGroup: specificGroup
+                displayName: _("zzx.statusIndicator.itemWidth", "Item Width (px)"),
+                propertyGridGroup: specificGroup,
+                defaultValue: 10
             },
             {
                 name: "itemHeight",
                 type: PropertyType.Number,
                 displayName: _("zzx.statusIndicator.itemHeight", "Item Height (px)"),
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: 0
             },
             {
                 name: "itemGap",
                 type: PropertyType.Number,
                 displayName: _("zzx.statusIndicator.gap", "Item Gap (px)"),
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: 0
             },
             {
                 name: "selectedIndex",
                 type: PropertyType.Number,
                 displayName: _("zzx.statusIndicator.selected", "Selected Item"),
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: 0
             }
         ],
 
@@ -105,8 +94,7 @@ export class ZzxStatusIndicatorWidget extends ZzxWidget {
             clickableFlag: true,
             itemCount: 5,
             itemLayout: "EVEN",
-            itemShape: "CIRCLE",
-            itemSize: 10,
+            itemWidth: 10,
             itemHeight: 0,
             itemGap: 0,
             selectedIndex: 0
@@ -134,8 +122,7 @@ export class ZzxStatusIndicatorWidget extends ZzxWidget {
         makeObservable(this, {
             itemCount: observable,
             itemLayout: observable,
-            itemShape: observable,
-            itemSize: observable,
+            itemWidth: observable,
             itemHeight: observable,
             itemGap: observable,
             selectedIndex: observable

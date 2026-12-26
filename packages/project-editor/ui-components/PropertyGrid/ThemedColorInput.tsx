@@ -1153,6 +1153,8 @@ export const ThemedColorInput = observer(
     class ThemedColorInput extends React.Component<{
         inputRef?: (ref: any) => void;
         value: any;
+        /** 没设值时显示的默认值（ZZX 控件按主题给的设备真实默认） */
+        defaultValue?: any;
         onChange: (newValue: any) => void;
         readOnly: boolean;
         onClick?: (event: React.MouseEvent) => void;
@@ -1392,6 +1394,12 @@ export const ThemedColorInput = observer(
                 ? "transparent"
                 : colorStringToHex(color);
 
+            // 没设值时把默认值显示成灰字（灰色 = 设备上的默认，不是用户设的）
+            const defaultText =
+                !value && this.props.defaultValue
+                    ? String(this.props.defaultValue)
+                    : undefined;
+
             return (
                 <div className="input-group">
                     <input
@@ -1403,6 +1411,8 @@ export const ThemedColorInput = observer(
                         }}
                         type="text"
                         value={value}
+                        placeholder={defaultText}
+                        title={defaultText}
                         onChange={this.onChange}
                         readOnly={readOnly}
                         onDrop={this.onDrop}

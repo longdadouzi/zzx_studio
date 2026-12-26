@@ -8,6 +8,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { zzxOwnPropertyDefaultFn } from "project-editor/zzx/widget-style-defaults";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 import type { ProjectStore } from "project-editor/store";
 import { zzxModelById } from "project-editor/zzx/model-catalog";
@@ -30,7 +31,11 @@ export class ZzxScrollViewWidget extends ZzxWidget {
                     "Scrollbar color"
                 ),
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxScrollViewWidget",
+                    "scrollbarColor"
+                )
             },
             {
                 name: "showScrollbar",
@@ -93,7 +98,6 @@ export class ZzxScrollViewWidget extends ZzxWidget {
             width: 200,
             height: 150,
             clickableFlag: true,
-            scrollbarColor: "#616161",
             showScrollbar: true,
             contentHeight: 0,
             contentWidth: 0,

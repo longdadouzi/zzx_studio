@@ -94,6 +94,11 @@ export class ZzxCheckboxWidget extends ZzxWidget {
     override toLVGLCode(code: ZzxCode) {
         code.createObject("lv_checkbox_create");
 
+        // 工程里没写 text 时不设（文字由专属的 Label 子控件画）
+        if (this.text == undefined) {
+            return;
+        }
+
         if (code.lvglBuild) {
             code.callObjectFunction(
                 "lv_checkbox_set_text_static",

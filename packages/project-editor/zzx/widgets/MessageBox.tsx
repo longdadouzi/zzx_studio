@@ -9,6 +9,7 @@ import { ProjectType } from "project-editor/project/project";
 import { ZzxWidget } from "./internal";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { zzxOwnPropertyDefaultFn } from "project-editor/zzx/widget-style-defaults";
 import type { ProjectStore } from "project-editor/store";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -56,13 +57,21 @@ export class ZzxMessageBoxWidget extends ZzxWidget {
                 name: "leftBtnColor",
                 displayName: _("zzx.msgbox.leftBtnColor", "Left button color"),
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxMessageBoxWidget",
+                    "leftBtnColor"
+                )
             },
             {
                 name: "rightBtnColor",
                 displayName: _("zzx.msgbox.rightBtnColor", "Right button color"),
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxMessageBoxWidget",
+                    "rightBtnColor"
+                )
             },
             {
                 name: "leftBtnTextColor",
@@ -71,7 +80,11 @@ export class ZzxMessageBoxWidget extends ZzxWidget {
                     "Left button text color"
                 ),
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxMessageBoxWidget",
+                    "leftBtnTextColor"
+                )
             },
             {
                 name: "rightBtnTextColor",
@@ -80,7 +93,11 @@ export class ZzxMessageBoxWidget extends ZzxWidget {
                     "Right button text color"
                 ),
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxMessageBoxWidget",
+                    "rightBtnTextColor"
+                )
             },
             {
                 name: "titleHeight",
@@ -101,10 +118,6 @@ export class ZzxMessageBoxWidget extends ZzxWidget {
             showButtons: true,
             leftBtnText: "YES",
             rightBtnText: "NO",
-            leftBtnColor: "#2F3237",
-            rightBtnColor: "#2196F3",
-            leftBtnTextColor: "#FAFAFA",
-            rightBtnTextColor: "#FFFFFF",
             titleHeight: 0,
             localStyles: {
                 definition: {

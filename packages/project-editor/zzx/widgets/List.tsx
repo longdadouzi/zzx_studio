@@ -8,6 +8,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { zzxOwnPropertyDefaultFn } from "project-editor/zzx/widget-style-defaults";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -43,7 +44,11 @@ export class ZzxListWidget extends ZzxWidget {
                 name: "selectedColor",
                 displayName: _("zzx.list.selectedColor", "Selected color"),
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxListWidget",
+                    "selectedColor"
+                )
             },
             {
                 name: "selectedAlpha",
@@ -68,7 +73,6 @@ export class ZzxListWidget extends ZzxWidget {
             itemHeight: 20,
             itemMargin: 1,
             selectedIndex: 0,
-            selectedColor: "#2196F3",
             selectedAlpha: 255,
             showScrollbar: true
         },

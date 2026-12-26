@@ -2,6 +2,7 @@ import { readLocalStyle, resolveColor } from "../style";
 import { clipRoundRect, fillRect, strokeRect } from "../draw";
 import { ZzxPainter } from "../types";
 import { getListMetrics } from "../../list-layout";
+import { getWidgetOwnPropertyDefault } from "project-editor/zzx/widget-style-defaults";
 import { bgImageElement } from "./shapes";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -47,7 +48,15 @@ export const paintList: ZzxPainter = (ctx, widget, rect, style, theme, runtime) 
                 ctx,
                 { x: rect.x + border, y: y1, w: rect.w - border * 2, h: y2 - y1 },
                 0,
-                resolveColor(runtime, w.selectedColor || "#2196F3"),
+                resolveColor(
+                    runtime,
+                    w.selectedColor ||
+                        getWidgetOwnPropertyDefault(
+                            "ZzxListWidget",
+                            "selectedColor",
+                            theme.dark
+                        )
+                ),
                 typeof w.selectedAlpha == "number" ? w.selectedAlpha : 255
             );
         }

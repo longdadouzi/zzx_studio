@@ -38,6 +38,7 @@ import {
     getEnumItems,
     getFormText,
     getObjectPropertyValue,
+    getPropertyDefaultValue,
     getPropertyValue,
     getPropertyValueAsString
 } from "./utils";
@@ -998,6 +999,10 @@ export const Property = observer(
                 }
             } else if (propertyInfo.type === PropertyType.Number) {
                 const formText = getFormText(this.props);
+                const defaultValue = getPropertyDefaultValue(
+                    propertyInfo,
+                    this.context.project
+                );
 
                 return (
                     <div style={{ width: "100%" }}>
@@ -1006,6 +1011,11 @@ export const Property = observer(
                             type="text"
                             className="form-control"
                             value={this._value != undefined ? this._value : ""}
+                            placeholder={
+                                this._value == undefined && defaultValue != undefined
+                                    ? String(defaultValue)
+                                    : undefined
+                            }
                             onChange={this.onChange}
                             onKeyDown={this.onKeyDown}
                             readOnly={readOnly}
@@ -1032,6 +1042,10 @@ export const Property = observer(
                     <ThemedColorInput
                         inputRef={(ref: any) => (this.input = ref)}
                         value={this._value || ""}
+                        defaultValue={getPropertyDefaultValue(
+                            propertyInfo,
+                            this.context.project
+                        )}
                         onChange={this.changeValue}
                         readOnly={readOnly}
                         onClick={this.props.onClick}

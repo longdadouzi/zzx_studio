@@ -366,6 +366,12 @@ const STATUSIND_SELECTED_SCOPE: ZzxPropertyPartScope = {
     widgetTypes: ["ZzxStatusIndicatorWidget"]
 };
 
+// 下拉列表的选中项（展开后高亮的那一行）
+const DROPDOWN_SELECTED_SCOPE: ZzxPropertyPartScope = {
+    part: "SELECTED",
+    widgetTypes: ["ZzxDropdownWidget"]
+};
+
 ////////////////////////////////////////////////////////////////////////////////
 //
 // ALIGNMENT
@@ -525,7 +531,8 @@ export const radius_property_info: ZzxPropertyInfo = {
         KNOB_SCOPE,
         ROLLER_SELECTED_SCOPE,
         BAR_INDICATOR_SCOPE,
-        STATUSIND_SELECTED_SCOPE
+        STATUSIND_SELECTED_SCOPE,
+        DROPDOWN_SELECTED_SCOPE
     ],
     lvglStyleProp: {
         code: LVGL_STYLE_PROP_CODES.LV_STYLE_RADIUS,
@@ -548,6 +555,7 @@ const bg_color_property_info: ZzxPropertyInfo = {
         ARC_KNOB_SCOPE,
         ROLLER_SELECTED_SCOPE,
         STATUSIND_SELECTED_SCOPE,
+        DROPDOWN_SELECTED_SCOPE,
         BAR_INDICATOR_SCOPE,
         SLIDER_INDICATOR_SCOPE,
         SLIDER_KNOB_SCOPE

@@ -10,6 +10,7 @@ import { zzxTierOfProject } from "project-editor/zzx/model-catalog";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { zzxOwnPropertyDefaultFn } from "project-editor/zzx/widget-style-defaults";
 import { makeZzxTextLangsProperty } from "project-editor/zzx/text-langs";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
@@ -46,7 +47,11 @@ export class ZzxTextListWidget extends ZzxWidget {
             {
                 name: "selectedColor",
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxTextListWidget",
+                    "selectedColor"
+                )
             }
         ],
 
@@ -57,8 +62,7 @@ export class ZzxTextListWidget extends ZzxWidget {
             height: 120,
             clickableFlag: true,
             items: "",
-            selectedIndex: 0,
-            selectedColor: "#2196F3"
+            selectedIndex: 0
         },
 
         icon: (

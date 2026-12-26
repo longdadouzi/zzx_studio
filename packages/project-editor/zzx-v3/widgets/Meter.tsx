@@ -27,6 +27,7 @@ import {
     makeLvglExpressionProperty
 } from "project-editor/lvgl/expression-property";
 import { checkWidgetTypeLvglVersion, getExpressionPropertyData, getFlowStateAddressIndex } from "project-editor/lvgl/widget-common";
+import { zzxOwnPropertyDefaultFn } from "project-editor/zzx/widget-style-defaults";
 import {
     createObject,
     getAncestorOfType,
@@ -442,7 +443,11 @@ export class ZzxV3MeterIndicatorNeedleLine extends ZzxV3MeterIndicator {
             },
             {
                 name: "color",
-                type: PropertyType.ThemedColor
+                type: PropertyType.ThemedColor,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxV3MeterIndicatorNeedleLine",
+                    "color"
+                )
             },
             {
                 name: "radiusModifier",
@@ -464,7 +469,6 @@ export class ZzxV3MeterIndicatorNeedleLine extends ZzxV3MeterIndicator {
 
         defaultValue: {
             width: 3,
-            color: "#0000FF",
             radiusModifier: -28,
             value: 30,
             valueType: "literal"
@@ -1091,7 +1095,14 @@ class ZzxV3MeterScale extends EezObject {
             { name: "minorTickCount", type: PropertyType.Number },
             { name: "minorTickLineWidth", type: PropertyType.Number },
             { name: "minorTickLength", type: PropertyType.Number },
-            { name: "minorTickColor", type: PropertyType.ThemedColor },
+            {
+                name: "minorTickColor",
+                type: PropertyType.ThemedColor,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxV3MeterWidget",
+                    "minorTickColor"
+                )
+            },
 
             {
                 name: "nthMajor",
@@ -1104,7 +1115,14 @@ class ZzxV3MeterScale extends EezObject {
                 type: PropertyType.Number
             },
             { name: "majorTickLength", type: PropertyType.Number },
-            { name: "majorTickColor", type: PropertyType.ThemedColor },
+            {
+                name: "majorTickColor",
+                type: PropertyType.ThemedColor,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxV3MeterWidget",
+                    "majorTickColor"
+                )
+            },
 
             makeExpressionProperty(
                 {
@@ -1139,12 +1157,10 @@ class ZzxV3MeterScale extends EezObject {
             minorTickCount: 41,
             minorTickLineWidth: 1,
             minorTickLength: 5,
-            minorTickColor: "#a0a0a0",
 
             nthMajor: 8,
             majorTickWidth: 3,
             majorTickLength: 10,
-            majorTickColor: "#000000",
 
             labelGap: 10,
 

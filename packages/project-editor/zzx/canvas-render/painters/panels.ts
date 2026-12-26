@@ -1,6 +1,7 @@
 import { resolveColor, resolveFont } from "../style";
 import { drawText, fillRect, measureText, strokeRect } from "../draw";
 import { ZzxPainter } from "../types";
+import { getWidgetOwnPropertyDefault } from "project-editor/zzx/widget-style-defaults";
 
 ////////////////////////////////////////////////////////////////////////////////
 // 数字键盘
@@ -39,8 +40,24 @@ export const paintNumberKbd: ZzxPainter = (
     const bodyW = boxW * KBD_COLS + (KBD_COLS + 1) * KBD_MARGIN;
     const bodyH = boxH * KBD_ROWS + (KBD_ROWS + 1) * KBD_MARGIN;
 
-    const btnColor = resolveColor(runtime, w.btnColor ?? "#E0E0E0");
-    const btnBorderColor = resolveColor(runtime, w.btnBorderColor ?? "#9E9E9E");
+    const btnColor = resolveColor(
+        runtime,
+        w.btnColor ??
+            getWidgetOwnPropertyDefault(
+                "ZzxNumberKbdWidget",
+                "btnColor",
+                theme.dark
+            )
+    );
+    const btnBorderColor = resolveColor(
+        runtime,
+        w.btnBorderColor ??
+            getWidgetOwnPropertyDefault(
+                "ZzxNumberKbdWidget",
+                "btnBorderColor",
+                theme.dark
+            )
+    );
     const btnBorderWidth = w.btnBorderWidth ?? 1;
     const btnRadius = w.btnRadius ?? 4;
 

@@ -8,6 +8,7 @@ import { ProjectType } from "project-editor/project/project";
 
 import { ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { zzxOwnPropertyDefaultFn } from "project-editor/zzx/widget-style-defaults";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -39,7 +40,11 @@ export class ZzxAnalogClockWidget extends ZzxWidget {
             {
                 name: "scaleColor",
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxAnalogClockWidget",
+                    "scaleColor"
+                )
             },
             {
                 name: "scaleWidth",
@@ -49,7 +54,11 @@ export class ZzxAnalogClockWidget extends ZzxWidget {
             {
                 name: "hourPtrColor",
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxAnalogClockWidget",
+                    "hourPtrColor"
+                )
             },
             {
                 name: "hourPtrWidth",
@@ -59,7 +68,11 @@ export class ZzxAnalogClockWidget extends ZzxWidget {
             {
                 name: "minutePtrColor",
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxAnalogClockWidget",
+                    "minutePtrColor"
+                )
             },
             {
                 name: "minutePtrWidth",
@@ -69,7 +82,11 @@ export class ZzxAnalogClockWidget extends ZzxWidget {
             {
                 name: "secondPtrColor",
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxAnalogClockWidget",
+                    "secondPtrColor"
+                )
             },
             {
                 name: "secondPtrWidth",
@@ -79,7 +96,8 @@ export class ZzxAnalogClockWidget extends ZzxWidget {
             {
                 name: "hubColor",
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn("ZzxAnalogClockWidget", "hubColor")
             },
             {
                 name: "hubRadius",
@@ -97,15 +115,10 @@ export class ZzxAnalogClockWidget extends ZzxWidget {
             hour: 0,
             minute: 0,
             second: 0,
-            scaleColor: "#9E9E9E",
             scaleWidth: 1,
-            hourPtrColor: "#212121",
             hourPtrWidth: 4,
-            minutePtrColor: "#212121",
             minutePtrWidth: 3,
-            secondPtrColor: "#F44336",
             secondPtrWidth: 1,
-            hubColor: "#212121",
             hubRadius: 3
         },
 

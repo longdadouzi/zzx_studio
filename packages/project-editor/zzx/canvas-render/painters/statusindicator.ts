@@ -1,6 +1,6 @@
 import { getWidgetStyleDefault } from "project-editor/zzx/widget-style-defaults";
 import { readLocalStyle, resolveColor } from "../style";
-import { fillCircle, fillRect, strokeCircle, strokeRect } from "../draw";
+import { fillRect, strokeRect } from "../draw";
 import { ZzxPainter, ZzxRect } from "../types";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -43,24 +43,19 @@ export const paintStatusIndicator: ZzxPainter = (
 ) => {
     const w = widget as any;
 
-    const shape = w.itemShape == "RECT" ? "RECT" : "CIRCLE";
     const layout = w.itemLayout == "CENTER" ? "CENTER" : "EVEN";
 
     const count = clamp(Math.round(num(w.itemCount, 5)), 1, 64);
     const selected = clamp(Math.round(num(w.selectedIndex, 0)), 0, count - 1);
 
-    let itemW = clamp(Math.round(num(w.itemSize, 10)), 1, 4096);
+    /* 老工程用 itemSize，这里按宽度读；没写宽度就沿用老字段 */
+    let itemW = clamp(Math.round(num(w.itemWidth ?? w.itemSize, 10)), 1, 4096);
     let itemH = Math.round(num(w.itemHeight, 0));
 
-    if (shape == "CIRCLE") {
-        if (itemW > rect.h) itemW = rect.h;
-        itemH = itemW;
-    } else {
-        /* 高度没设就与宽度一样 —— 正方形 */
-        if (itemH <= 0) itemH = itemW;
-        if (itemH < 1) itemH = 1;
-        if (itemH > rect.h) itemH = rect.h;
-    }
+    /* 高度没设就与宽度一样 —— 正方形 */
+    if (itemH <= 0) itemH = itemW;
+    if (itemH < 1) itemH = 1;
+    if (itemH > rect.h) itemH = rect.h;
 
     let gap = Math.round(num(w.itemGap, 0));
     if (gap < 0) gap = 0;
@@ -101,27 +96,7 @@ export const paintStatusIndicator: ZzxPainter = (
 
         const item: ZzxRect = { x, y: itemY, w: itemW, h: itemH };
 
-        if (shape == "CIRCLE") {
-            const cx = item.x + Math.floor(itemW / 2);
-            const cy = item.y + Math.floor(itemH / 2);
-            const r = Math.floor(itemW / 2);
-            if (borderWidth > 0) {
-                strokeCircle(
-                    ctx,
-                    cx,
-                    cy,
-                    r,
-                    style.borderColor,
-                    255,
-                    borderWidth
-                );
-            } else {
-                fillCircle(ctx, cx, cy, r, color, alpha);
-            }
-            return;
-        }
-
-        /* 矩形：圆角矩形，先填内框再描边，跟设备端的 sgl_draw_rect 一致 */
+        /* 条目一律画圆角矩形：圆角给到宽高的一半就是圆 */
         const radius = clamp(
             isSelected ? selectedRadius : mainRadius,
             0,
