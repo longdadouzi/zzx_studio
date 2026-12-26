@@ -2,14 +2,26 @@ import React from "react";
 import { _ } from "eez-studio-shared/i18n";
 import { makeObservable, observable } from "mobx";
 
-import { makeDerivedClassInfo, PropertyType } from "project-editor/core/object";
+import {
+    IMessage,
+    makeDerivedClassInfo,
+    MessageType,
+    PropertyType
+} from "project-editor/core/object";
 
 import { ProjectType } from "project-editor/project/project";
+import {
+    getChildOfObject,
+    Message,
+    propertyNotFoundMessage
+} from "project-editor/store";
 import type { ProjectStore } from "project-editor/store";
 import { zzxTierOfProject } from "project-editor/zzx/model-catalog";
 
-import { ZzxWidget } from "./internal";
+import { ZzxTextBoxWidget, ZzxTextEditWidget, ZzxWidget } from "./internal";
 import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups";
+import { zzxOwnPropertyDefaultFn } from "project-editor/zzx/widget-style-defaults";
+import { getZzxWidgetTargets } from "project-editor/zzx/widget-common";
 import type { ZzxCode } from "project-editor/zzx/to-lvgl-code";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -32,14 +44,33 @@ export class ZzxNumberKbdWidget extends ZzxWidget {
 
         properties: [
             {
+                name: "textarea",
+                type: PropertyType.Enum,
+                enumItems: (widget: ZzxNumberKbdWidget) => {
+                    return getZzxWidgetTargets(widget, [
+                        "TextBox",
+                        "TextEdit"
+                    ]).map(target => ({
+                        id: target.id,
+                        label: target.label
+                    }));
+                },
+                propertyGridGroup: specificGroup
+            },
+            {
                 name: "btnColor",
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn("ZzxNumberKbdWidget", "btnColor")
             },
             {
                 name: "btnBorderColor",
                 type: PropertyType.ThemedColor,
-                propertyGridGroup: specificGroup
+                propertyGridGroup: specificGroup,
+                defaultValue: zzxOwnPropertyDefaultFn(
+                    "ZzxNumberKbdWidget",
+                    "btnBorderColor"
+                )
             },
             {
                 name: "btnBorderWidth",
@@ -59,10 +90,36 @@ export class ZzxNumberKbdWidget extends ZzxWidget {
             width: 240,
             height: 160,
             clickableFlag: true,
-            btnColor: "#E0E0E0",
-            btnBorderColor: "#9E9E9E",
             btnBorderWidth: 1,
             btnRadius: 4
+        },
+
+        check: (widget: ZzxNumberKbdWidget, messages: IMessage[]) => {
+            if (widget.textarea) {
+                const target = getZzxWidgetTargets(widget, [
+                    "TextBox",
+                    "TextEdit"
+                ]).find(target => target.id == widget.textarea);
+                if (!target) {
+                    messages.push(propertyNotFoundMessage(widget, "textarea"));
+                } else if (
+                    !(
+                        target.widget instanceof ZzxTextBoxWidget ||
+                        target.widget instanceof ZzxTextEditWidget
+                    )
+                ) {
+                    messages.push(
+                        new Message(
+                            MessageType.ERROR,
+                            _(
+                                "lvgl.keyboard.notTextarea",
+                                `Widget "${widget.textarea}" is not a Textarea`
+                            ),
+                            getChildOfObject(widget, "textarea")
+                        )
+                    );
+                }
+            }
         },
 
         icon: (
@@ -81,6 +138,7 @@ export class ZzxNumberKbdWidget extends ZzxWidget {
         }
     });
 
+    textarea: string;
     btnColor: string;
     btnBorderColor: string;
     btnBorderWidth: number;
@@ -90,6 +148,7 @@ export class ZzxNumberKbdWidget extends ZzxWidget {
         super.makeEditable();
 
         makeObservable(this, {
+            textarea: observable,
             btnColor: observable,
             btnBorderColor: observable,
             btnBorderWidth: observable,

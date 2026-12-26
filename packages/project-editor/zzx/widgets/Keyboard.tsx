@@ -15,7 +15,12 @@ import { specificGroup } from "project-editor/ui-components/PropertyGrid/groups"
 import { ZzxPageViewerRuntime } from "project-editor/zzx/page-runtime";
 import { KEYBOARD_MODES } from "project-editor/zzx/lvgl-constants";
 
-import { ZzxTextareaWidget, ZzxWidget } from "./internal";
+import {
+    ZzxTextBoxWidget,
+    ZzxTextEditWidget,
+    ZzxTextareaWidget,
+    ZzxWidget
+} from "./internal";
 import {
     getChildOfObject,
     Message,
@@ -43,7 +48,10 @@ export class ZzxKeyboardWidget extends ZzxWidget {
                 name: "textarea",
                 type: PropertyType.Enum,
                 enumItems: (widget: ZzxKeyboardWidget) => {
-                    return getZzxWidgetTargets(widget, "Textarea").map(target => ({
+                    return getZzxWidgetTargets(widget, [
+                        "TextBox",
+                        "TextEdit"
+                    ]).map(target => ({
                         id: target.id,
                         label: target.label
                     }));
@@ -134,12 +142,18 @@ export class ZzxKeyboardWidget extends ZzxWidget {
 
         check: (widget: ZzxKeyboardWidget, messages: IMessage[]) => {
             if (widget.textarea) {
-                const target = getZzxWidgetTargets(widget, "").find(
-                    target => target.id == widget.textarea
-                );
+                const target = getZzxWidgetTargets(widget, [
+                    "TextBox",
+                    "TextEdit"
+                ]).find(target => target.id == widget.textarea);
                 if (!target) {
                     messages.push(propertyNotFoundMessage(widget, "textarea"));
-                } else if (!(target.widget instanceof ZzxTextareaWidget)) {
+                } else if (
+                    !(
+                        target.widget instanceof ZzxTextBoxWidget ||
+                        target.widget instanceof ZzxTextEditWidget
+                    )
+                ) {
                     messages.push(
                         new Message(
                             MessageType.ERROR,

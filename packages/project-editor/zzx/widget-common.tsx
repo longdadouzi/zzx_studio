@@ -1,4 +1,5 @@
 import {
+    EezClass,
     getParent,
     getProperty,
     IEezObject,
@@ -52,7 +53,7 @@ export function getZzxWidgetTargetLabel(widget: ZzxWidget) {
 // 控件目标候选：只取目标所在页面的控件，打包端也只在本页里按 identifier / objID 查找
 export function getZzxWidgetTargets(
     object: IEezObject,
-    widgetType: string
+    widgetType: string | string[]
 ): ZzxWidgetTarget[] {
     const page = ProjectEditor.getPage(object);
     if (!page) {
@@ -61,9 +62,18 @@ export function getZzxWidgetTargets(
 
     const projectStore = getProjectStore(object);
     const projectType = projectStore.project.settings.general.projectType;
-    const widgetClass = widgetType
-        ? findZzxWidgetClass(widgetType, projectType)
-        : undefined;
+    const typeNames = widgetType
+        ? Array.isArray(widgetType)
+            ? widgetType
+            : [widgetType]
+        : [];
+    const widgetClasses: EezClass[] = [];
+    for (const name of typeNames) {
+        const cls = findZzxWidgetClass(name, projectType);
+        if (cls) {
+            widgetClasses.push(cls);
+        }
+    }
 
     const result: ZzxWidgetTarget[] = [];
     const usedIds = new Set<string>();
@@ -78,7 +88,10 @@ export function getZzxWidgetTargets(
             continue;
         }
 
-        if (widgetClass && !(widget instanceof widgetClass)) {
+        if (
+            widgetClasses.length > 0 &&
+            !widgetClasses.some(cls => widget instanceof cls)
+        ) {
             continue;
         }
 
@@ -233,6 +246,11 @@ export function escapeCString(unescaped: string) {
 
 export function unescapeCString(escaped: string) {
     let result = "";
+
+    // 工程里没写这个字段时是 undefined，按空串处理（别在这里抛异常打断控件创建）
+    if (!escaped) {
+        return result;
+    }
 
     for (let i = 0; i < escaped.length; i++) {
         if (escaped[i] == "\\") {
